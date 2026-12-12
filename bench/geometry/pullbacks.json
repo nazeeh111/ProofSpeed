@@ -1,0 +1,6 @@
+{
+  "LineBundle.pull_comp": "by\n  -- ProofSpeed changed this proof. See UPSTREAM.txt.\n  apply LineBundle.ext\n  · exact funext fun i ↦ Scheme.Hom.comp_preimage q p (K.opens i)\n  · exact funext fun i ↦ funext fun j ↦ funext fun R ↦ funext fun t ↦\n      congrArg (K.transition i j R) (Category.assoc t q p).symm",
+  "LineBundle.pull_id": "by\n  -- ProofSpeed changed this proof. See UPSTREAM.txt.\n  apply LineBundle.ext\n  · exact funext fun i ↦ Scheme.Hom.id_preimage (K.opens i)\n  · exact funext fun i ↦ funext fun j ↦ funext fun R ↦ funext fun t ↦\n      congrArg (K.transition i j R) (Category.comp_id t)",
+  "Pic.pull_comp": "by\n  -- ProofSpeed changed this proof. See UPSTREAM.txt.\n  obtain ⟨ι, L⟩ := c\n  change Pic.pull (q ≫ p) (LineBundle.picClass L) = Pic.pull q (Pic.pull p (LineBundle.picClass L))\n  simp only [Pic.pull_picClass, LineBundle.pull_comp]",
+  "Pic.pull_id": "by\n  -- ProofSpeed changed this proof. See UPSTREAM.txt.\n  obtain ⟨ι, L⟩ := c\n  change Pic.pull (𝟙 X) (LineBundle.picClass L) = LineBundle.picClass L\n  simp only [Pic.pull_picClass, LineBundle.pull_id]"
+}
