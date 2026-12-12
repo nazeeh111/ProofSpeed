@@ -2,7 +2,7 @@
 # Prepare a clean 4.35.0 probe and pinned external dependencies for an Actions job.
 set -euo pipefail
 case "$1" in
-  grh-compact-geometry|grh-compact-pullbacks) edition=grh-compact ;;
+  grh-compact-geometry|grh-compact-pullbacks|grh-compact-combined) edition=grh-compact ;;
   grh-pullbacks) edition=grh ;;
   *) exit 2 ;;
 esac

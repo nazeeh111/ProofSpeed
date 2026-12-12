@@ -39,9 +39,9 @@ def proof_data(report, names):
     return summary
 
 
-def summarize(report, out, project, hints, completed):
+def summarize(report, out, project, hints, completed, recipe):
     choices = {e["name"] for e in report["edits"]}
-    final = {"case": "pullbacks", "selected": "pullbacks", "accepted": completed and report["accepted"],
+    final = {"case": recipe, "selected": recipe, "accepted": completed and report["accepted"],
              "reasons": report["reasons"] + ([] if completed else ["incomplete package"]),
              "original": proof_data(report["original"], hints), "contract": report.get("contract"),
              "tried": sorted(hints), "selected_names": sorted(choices),
@@ -51,7 +51,7 @@ def summarize(report, out, project, hints, completed):
     save(out / "geometry.json", final)
     for variant, rows in report.get("samples", {}).items():
         save(out / (variant + ".json"), compressed_samples(rows))
-    announce("pullbacks", {k: final[k] for k in ["accepted", "reasons", "selected_names", "contract"]})
+    announce(recipe, {k: final[k] for k in ["accepted", "reasons", "selected_names", "contract"]})
 
 
 def attribute(root, project, out):
@@ -66,7 +66,7 @@ def attribute(root, project, out):
         "The package manifest selects only the target and its local imports.\n")
 
 
-def run(root, out):
+def run(root, out, recipe="pullbacks"):
     if root.name not in PIN["editions"] or subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=root, text=True).strip() != PIN["rev"]:
         raise ValueError("wrong GRH checkout")
@@ -75,10 +75,17 @@ def run(root, out):
     h = HERE / "pullbacks.json"
     # Both editions give the lemmas the same local names under different namespaces.
     hints = {("New." if readable else "") + name: term for name, term in read(h).items()}
+    if recipe not in {"pullbacks", "combined"} or recipe == "combined" and readable:
+        raise ValueError("unsupported recipe")
+    extra = {}
+    if recipe == "combined":
+        term = HERE / "section.lean.in"
+        hints["ProjSpace.exists_isHomogCoords"] = term.read_text()
+        extra["term_sha256"] = sha(term)
     p = Trace(root, module, 5400)
     out.mkdir(parents=True, exist_ok=True)
     save(out / "screen.json", {"module": module, "edition": root.name, "rev": PIN["rev"],
-         "input": sha(p.file), "commit": os.environ.get("GITHUB_SHA"), "selected": "pullbacks",
+         "input": sha(p.file), "commit": os.environ.get("GITHUB_SHA"), "selected": recipe, **extra,
          "hints_sha256": sha(h), "workflow_run": os.environ.get("GITHUB_RUN_ID")})
     with tempfile.TemporaryDirectory(dir=root / ".lake", ignore_cleanup_errors=True) as td:
         work = Path(td)
@@ -86,23 +93,23 @@ def run(root, out):
         check.write_text("".join(f"#check {name}\n#print axioms {name}\n" for name in hints))
         try:
             report = build_package(p, out / "library", work, engines=ENGINES,
-                                   repeats=3, consumer=check, hints=hints)
+                                   repeats=5 if recipe == "combined" else 3, consumer=check, hints=hints)
         except Exception:
             journals = list(work.glob("run-*.json"))
             if journals and "original" in (last := read(journals[-1])):
-                summarize(last, out, p, hints, False)
+                summarize(last, out, p, hints, False, recipe)
             raise
-        summarize(report, out, p, hints, True)
+        summarize(report, out, p, hints, True, recipe)
         if report["accepted"]:
             attribute(root, p, out / "library")
             (out / "publish").mkdir()
-            shutil.make_archive(str(out / "publish" / (root.name + "-pullbacks")), "gztar",
+            shutil.make_archive(str(out / "publish" / (root.name + "-" + recipe)), "gztar",
                                 root_dir=out, base_dir="library")
 
 
 if __name__ == "__main__":
     try:
-        run(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve())
+        run(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), *sys.argv[3:])
     except Exception as exc:
         diagnostic("pullbacks", exc)
         raise

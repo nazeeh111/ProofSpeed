@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 env:
   TAG: v0.1.0
   LEAN_NUM_THREADS: "3"
@@ -33,12 +34,23 @@ jobs:
           python3 tests/contracts.py
           python3 tests/layout.py
           python3 tests/fallback.py
-          python3 tests/checker_scope.py
+      - name: Validate module counts and exported bytes
+        run: |
+          if ! python3 tests/checker_scope.py > "$RUNNER_TEMP/scope.log" 2>&1; then
+            cat "$RUNNER_TEMP/scope.log"
+            python3 -c 'import pathlib,sys; print("::error title=Checker coverage::" + pathlib.Path(sys.argv[1]).read_text()[-2200:].replace("%", "%25").replace("\n", "%0A"))' "$RUNNER_TEMP/scope.log"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/scope.log"
       - name: Verify both libraries against upstream and build a new client
         run: python3 bench/recheck.py --work "$RUNNER_TEMP/verified"
+      - name: Retrieve and verify the pinned GRH distributions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 bench/geometry/archives.py --fetch "$RUNNER_TEMP/grh"
       - name: Build and validate release files
         run: |
-          python3 bench/release.py "$RUNNER_TEMP/assets" --build "$RUNNER_TEMP/verified"
+          python3 bench/release.py "$RUNNER_TEMP/assets" --build "$RUNNER_TEMP/verified" --grh "$RUNNER_TEMP/grh"
           python3 bench/release.py "$RUNNER_TEMP/assets" --verify "$GITHUB_SHA"
           (cd "$RUNNER_TEMP/assets" && sha256sum --check SHA256SUMS)
           sha256sum "$RUNNER_TEMP/assets/SHA256SUMS" | awk '{print "digest="$1}' >> "$GITHUB_OUTPUT"
@@ -94,6 +106,10 @@ jobs:
                     measurements.csv counts.ndjson.gz raft.ndjson.gz release.json SHA256SUMS; do
             curl --fail --silent --show-error --location --retry 3 -O "$base/$file"
           done
+          while read -r file; do
+            [[ "$file" =~ ^grh(-compact)?-(geometry|pullbacks|combined)\.tar\.gz$ ]]
+            curl --fail --silent --show-error --location --retry 3 -O "$base/$file"
+          done < <(jq -r '.grh_libraries|keys[]' release.json)
           if [[ -n "$SUMS" ]]; then echo "$SUMS  SHA256SUMS" | sha256sum --check -; fi
           sha256sum --check SHA256SUMS
           test "$(jq -r .commit release.json)" = "$GITHUB_SHA"
@@ -101,6 +117,8 @@ jobs:
           tar -xzf "ProofSpeed-$TAG-libraries.tar.gz" -C "$RUNNER_TEMP/packages"
           diff -rq "$RUNNER_TEMP/packages/ProofSpeed/checked" "$RUNNER_TEMP/tree/ProofSpeed/checked"
           echo "::notice title=Verified public downloads::$(sha256sum SHA256SUMS)"
+          echo "packages=$(jq -c '[.grh_libraries[] | .package]' release.json)" >> "$GITHUB_OUTPUT"
+        id: downloads
       - name: Rebuild the downloaded compiler
         run: |
           cd "$RUNNER_TEMP/tree/ProofSpeed"
@@ -110,3 +128,33 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/tree/ProofSpeed"
           python3 bench/recheck.py --work "$RUNNER_TEMP/replay" --assets "$RUNNER_TEMP/assets"
+    outputs:
+      packages: ${{ steps.downloads.outputs.packages }}
+
+  grh:
+    needs: verify
+    if: always() && needs.verify.result == 'success' && needs.verify.outputs.packages != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.verify.outputs.packages || '[]') }}
+    env:
+      PACKAGE: ${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check the public GRH package digest
+        run: |
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$PACKAGE.tar.gz"
+          curl -fsSL --retry 3 "$url" -o "$RUNNER_TEMP/package.tar.gz"
+          echo "$(jq -r .archive_sha256 "results/packages/$PACKAGE.json")  $RUNNER_TEMP/package.tar.gz" | sha256sum --check -
+          tar -xzf "$RUNNER_TEMP/package.tar.gz" -C "$RUNNER_TEMP"
+      - name: Prepare external Mathlib imports
+        run: bench/grh-tools.sh "$PACKAGE"
+      - name: Rebuild the source, compare to upstream and recompile an unedited importer
+        run: |
+          ulimit -s unlimited
+          python3 bench/geometry/rebuild.py "$PACKAGE" "$GRH_PROJECT" "$RUNNER_TEMP/client" --package "$RUNNER_TEMP/ProofSpeed"

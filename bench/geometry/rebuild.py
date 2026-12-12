@@ -5,7 +5,6 @@ import argparse
 from dataclasses import asdict
 import gzip
 import io
-import json
 import os
 from pathlib import Path
 import shutil
@@ -29,14 +28,14 @@ from proofspeed_cli.project import Project
 from proofspeed_cli.run import digest, read, save, sha
 from proofspeed_cli.verify import verify
 
-CASES = ["grh-compact-geometry", "grh-pullbacks", "grh-compact-pullbacks"]
+CASES = ["grh-compact-geometry", "grh-pullbacks", "grh-compact-pullbacks", "grh-compact-combined"]
 
 
 def recipe(name):
     file = ROOT / "results/geometry" / (name + ".json")
     doc = read(file)
     info = doc["data"]
-    samples = accepted(info, 3)
+    samples = accepted(info, 5 if name.endswith("-combined") else 3)
     screen, decision = info["screen"], info["decision"]
     need(screen["edition"] == name.rsplit("-", 1)[0] and screen["rev"] == PIN["rev"], "wrong edition")
     need(screen["input"] == decision["original"]["source"]["sha256"], "wrong original")
@@ -51,6 +50,11 @@ def recipe(name):
         prefix = "New." if screen["edition"] == "grh" else ""
         hints = {prefix + k: v for k, v in read(terms).items()
                  if prefix + k in decision["selected_names"]}
+        if name.endswith("-combined") and "ProjSpace.exists_isHomogCoords" in decision["selected_names"]:
+            term = HERE / "section.lean.in"
+            need(sha(term) == screen["term_sha256"], "section term changed")
+            hints["ProjSpace.exists_isHomogCoords"] = term.read_text()
+        need(set(hints) == set(decision["selected_names"]), "unrecognized hint")
     need(hints and decision["contract"]["changed"], "missing change")
     return file, doc, samples, hints
 
@@ -142,6 +146,24 @@ def distribute(p, name, out, work, receipt, doc, samples, hints, consumer):
             "leanchecker": checks["candidate"][0]["leanchecker"]["accepted"]}
 
 
+def downstream(p, src, out):
+    """Compile a real, unedited direct importer against only the distributed local objects."""
+    clients = {"Lib.General.Geometry.ProjectiveSpace": "Lib.General.Geometry.TensorPowers",
+               "Lib.General.Geometry.LineBundles": "Lib.General.Geometry.ProjectiveSpace"}
+    client = Project(p.path, clients[p.module], p.timeout)
+    package = Project(src, p.module, p.timeout)
+    package.require_resolution(p.module, package.cached_olean, package.env, out)
+    obj = out / client.rel.with_suffix(".olean")
+    obj.parent.mkdir(parents=True, exist_ok=True)
+    _, cost = client.run("real-downstream", [client.bin / "lean", "-j1", *client.flags,
+                       *["-D" + arg for arg in client.args], "-R", client.path / client.src,
+                       "-o", obj, client.file], env=package.env)
+    proof, _ = client.json("downstream-contract", [client.probe, "compare", client.cached_olean, obj],
+                           env=package.env)
+    need(not proof["changed"], "replayed downstream proofs differ")
+    return {"module": client.module, "sha256": sha(client.file), "contract": proof, "process": cost}
+
+
 def main(a):
     receipt, doc, samples, hints = recipe(a.name)
     screen = doc["data"]["screen"]
@@ -167,6 +189,7 @@ def main(a):
             need(check["export"]["sha256"] == samples["candidate"][0]["export"]["sha256"],
                  "different export after download")
             notice = {"name": a.name, "source_sha256": result["emitted"],
+                      "downstream": downstream(project, src, out),
                       "export_sha256": check["export"]["sha256"], "local_modules": len(result["contract"]),
                       "roots": len(result["axioms"]), "nanoda": check["nanoda"]["declarations"],
                       "lean4lean": check["lean4lean"]["declarations"], "leanchecker": check["leanchecker"]["accepted"]}

@@ -98,17 +98,32 @@ def closure (env : Kernel.Environment) (roots : Array Name) : IO Graph := do
     for p in parents.getD n #[] do queue := queue.push (p, ax)
   return { axioms, size := seen.size }
 
-/-- Lean emits an unsafe code generator companion for some recursive definitions.
-    It must compare exactly, and is never placed in the mathematical environment. -/
-def compilerOnly (c : ConstantInfo) : Bool :=
-  (c.isPartial || c.isUnsafe) && c.name.toString.endsWith "._unsafe_rec"
+/-- Compiler-only values must be identical on both sides. No mathematical
+    dependency can reach them. Lean 4.36 generates a runtime tag function
+    beside the logical constructor-index definition for multi-constructor types. -/
+def compilerOnly (input : Input) (c : ConstantInfo) : Bool := Id.run do
+  let .defnInfo code := c | return false
+  if !c.isUnsafe || c.isPartial then return false
+  match code.name with
+  | .str base "_unsafe_rec" =>
+    let some (.defnInfo logical) := input.constants[base]? | return false
+    return logical.safety == .safe
+  | .str (.str base "ctorIdx") "_impl" =>
+    let some (.inductInfo info) := input.constants[base]? | return false
+    let some (.defnInfo logical) := input.constants[Name.str base "ctorIdx"]? | return false
+    let body := code.value.getLambdaBody
+    return info.ctors.length > 1 && logical.safety == .safe &&
+      logical.levelParams == code.levelParams && logical.type.equal code.type &&
+      body.getAppFn.isConstOf "getObjTagNat".toName && body.getAppNumArgs == 2 &&
+      body.appArg!.equal (mkBVar 0)
+  | _ => return false
 
 def roots (i : Input) :=
-  (i.data.constants.filter (fun c => !compilerOnly c)).map (·.name)
+  (i.data.constants.filter (fun c => !compilerOnly i c)).map (·.name)
 
 def checkInput (base : Kernel.Environment) (input : Input) : IO Unit := do
   for ci in input.data.constants do
-    if (ci.isUnsafe || ci.isPartial) && !compilerOnly ci then
+    if (ci.isUnsafe || ci.isPartial) && !compilerOnly input ci then
       throw (IO.userError s!"cannot certify unsafe or partial declaration {ci.name}")
     if let .axiomInfo _ := ci then
       throw (IO.userError s!"new axiom {ci.name}")
@@ -230,7 +245,7 @@ def replayModule (file : System.FilePath) (detail : Bool) : IO Json := do
       | none => pure 0
     rows := rows.push (Json.mkObj [
       ("name", toJson ci.name.toString), ("kind", toJson (kind ci)),
-      ("kernel_replayed", toJson (!compilerOnly ci)),
+      ("kernel_replayed", toJson (!compilerOnly input ci)),
       ("private", toJson (isPrivateName ci.name)), ("internal", toJson ci.name.isInternal),
       ("universes", toJson (ci.levelParams.map toString)),
       ("type_hash", toJson (toString (hash ci.type))),

@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.cases import ROOT
 from bench.recheck import require
 from bench.evidence import distribution
+from bench.geometry.archives import registered, validate
 from proofspeed_cli import __version__
 from proofspeed_cli.run import digest, read, save, sha
 
@@ -73,14 +74,18 @@ def inspect_arc(path):
 
 
 def verify(out, ref):
+    packages = registered()
     files = set(p.name for p in out.iterdir())
-    require(files == FIXED | {arc_name(k) for k in ARCS} | {k + ".ndjson.gz" for k in PROOFS},
+    require(files == FIXED | packages.keys() | {arc_name(k) for k in ARCS} | {k + ".ndjson.gz" for k in PROOFS},
             f"unexpected file list {sorted(files)}")
     require(all(p.is_file() and not p.is_symlink() and p.stat().st_size for p in out.iterdir()),
             "asset is empty, indirect or not a regular file")
     record = read(out / "release.json")
     require(record["commit"] == ref and record["version"] == VERSION, "release identity mismatch")
     require(record["assets"] == manifest(out), "asset digest mismatch")
+    require(record["grh_libraries"] == packages, "unexpected GRH package index")
+    for name, info in packages.items():
+        validate(out / name, info)
     sums = "".join(f"{sha(out / name)}  {name}\n" for name in sorted(files - {"SHA256SUMS"}))
     require(sums == (out / "SHA256SUMS").read_text(), "checksum file mismatch")
     entries = {k: inspect_arc(out / arc_name(k)) for k in ARCS}
@@ -101,7 +106,7 @@ def verify(out, ref):
     print("SHA256SUMS", sha(out / "SHA256SUMS"), flush=True)
 
 
-def build(out, work):
+def build(out, work, grh=None):
     ref = git("rev-parse", "HEAD").decode().strip()
     require(not git("status", "--porcelain", "--untracked-files=no"), "tracked changes in build tree")
     require(not os.environ.get("GITHUB_SHA") or ref == os.environ["GITHUB_SHA"], "wrong checkout")
@@ -112,6 +117,11 @@ def build(out, work):
     out.mkdir(parents=True, exist_ok=False)
     for name, paths in ARCS.items():
         archive(ref, paths, out / arc_name(name))
+    packages = registered()
+    for name, info in packages.items():
+        require(grh is not None, "supply --grh with the checked package archive directory")
+        validate(grh / name, info)
+        shutil.copyfile(grh / name, out / name)
     for name in PROOFS:
         case = ROOT / "checked" / name.capitalize()
         report = distribution(name, case)
@@ -123,7 +133,8 @@ def build(out, work):
     save(out / "release.json", {"version": VERSION, "commit": ref, "schema": 1,
             "repository": "https://github.com/nazeeh111/ProofSpeed",
             "toolchains": {"libraries": "4.36.0", "grh": "4.35.0"},
-            "pins": read(ROOT / "bench/pins.json"), "assets": manifest(out), "replay": replay})
+            "pins": read(ROOT / "bench/pins.json"), "assets": manifest(out), "replay": replay,
+            "grh_libraries": packages})
     (out / "SHA256SUMS").write_text("".join(f"{sha(p)}  {p.name}\n" for p in sorted(out.iterdir())))
     verify(out, ref)
 
@@ -131,11 +142,12 @@ def build(out, work):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser()
     cli.add_argument("out", type=Path)
+    cli.add_argument("--grh", type=Path, help="directory of hash-pinned GRH packages")
     mode = cli.add_mutually_exclusive_group(required=True)
     mode.add_argument("--build", type=Path, help="recheck output directory")
     mode.add_argument("--verify", metavar="SHA", help="expected source commit")
     args = cli.parse_args()
     if args.build:
-        build(args.out.resolve(), args.build.resolve())
+        build(args.out.resolve(), args.build.resolve(), args.grh)
     else:
         verify(args.out.resolve(), args.verify)

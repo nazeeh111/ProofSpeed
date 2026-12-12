@@ -41,9 +41,12 @@ permission.
 
 Local axiom declarations, admissions, native evaluation trust primitives,
 unsafe or partial mathematical declarations and unknown dependencies fail.
-Lean can emit a compiler companion ending in `._unsafe_rec`. It has to stay
-structurally identical, is marked `kernel_replayed: false` in the map and
-cannot be used by replayed mathematics. This exception covers code generation.
+Lean can emit a recursive compiler companion ending in `._unsafe_rec` or
+a constructor-index implementation ending in `.ctorIdx._impl`. The probe
+requires a corresponding safe declaration. For the index implementation
+it also checks the multi-constructor type, matching signature and runtime
+tag expression. These values must stay structurally identical, are marked
+`kernel_replayed: false` in the map and cannot be used by replayed mathematics. This exception covers code generation.
 The tool makes no runtime equivalence claim for generated native code.
 
 ## Propose, isolate, retest
