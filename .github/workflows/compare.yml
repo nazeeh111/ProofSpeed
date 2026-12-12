@@ -5,7 +5,7 @@ on:
       cohort:
         description: Named preset or individual case
         type: choice
-        options: [all, development, held_out, counts, raft, fin, cantor, landauer, stones]
+        options: [all, development, held_out, counts, raft, fin, cantor, landauer, stones, exploratory, a000224, a008578, a071685, a077866]
         default: all
       suite:
         description: Comparison block
@@ -31,7 +31,7 @@ jobs:
           import json, os
           with open("bench/cohort.json") as stream:
               data = json.load(stream)
-          all_cases = data["development"] | data["held_out"]
+          all_cases = data["development"] | data["held_out"] | data["exploratory"]
           requested = os.environ["COHORT"]
           cases = list(all_cases) if requested == "all" else (
               [requested] if requested in all_cases else list(data[requested]))

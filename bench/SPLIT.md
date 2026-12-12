@@ -24,3 +24,13 @@ The two standalone adapters compile unmodified files under the recorded module
 names in dependency-free Lake projects. Raft's project pins Lean 4.28.0, so the
 measurement is a source port to 4.36.0. Landauer has no imports and its original
 monorepo uses a local package path. The adapter needs only the standard library.
+
+## Exploratory extension
+
+The four files in the OEIS repository form a separate, single-project
+experiment. We selected the repository after looking for arithmetic-heavy
+Lean proofs with no imports and included every Lean file at the pinned
+revision. Its README identifies Lean 4.36.0. Each standalone package uses
+that release, checks the exact upstream source bytes, and imports a named
+result in a small consumer. There is no independent holdout claim for this
+selection. It cannot increase the number of held-out successes.

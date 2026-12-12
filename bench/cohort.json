@@ -46,5 +46,47 @@
       "sha256": "247cc3e1d97a281623557d250b9813edb8f2a51a87e317c9848112db28032070",
       "upstream_lean": "4.36.0", "adapter": "project", "license": "MIT"
     }
+  },
+  "exploratory": {
+    "a000224": {
+      "repo": "wuyoumo666/oeis-lean4-proofs",
+      "rev": "cf3de22391b680e9dcde506428461c37fa370d00",
+      "source": "A000224/OEIS_A000224_Proof.lean",
+      "module": "OEIS_A000224_Proof",
+      "sha256": "1f4c04291bd6b078a593b0c6ff8c7657204bfde5ea742e695e6fee308f7fa921",
+      "upstream_lean": "4.36.0",
+      "adapter": "standalone",
+      "license": "MIT"
+    },
+    "a008578": {
+      "repo": "wuyoumo666/oeis-lean4-proofs",
+      "rev": "cf3de22391b680e9dcde506428461c37fa370d00",
+      "source": "A008578/OEIS_A008578_Proof.lean",
+      "module": "OEIS_A008578_Proof",
+      "sha256": "ea74213b450a1b4e3e377114f16d96fdec9756abe7389b42c495f31f435c2223",
+      "upstream_lean": "4.36.0",
+      "adapter": "standalone",
+      "license": "MIT"
+    },
+    "a071685": {
+      "repo": "wuyoumo666/oeis-lean4-proofs",
+      "rev": "cf3de22391b680e9dcde506428461c37fa370d00",
+      "source": "A071685/OEIS_A071685_Proof.lean",
+      "module": "OEIS_A071685_Proof",
+      "sha256": "6f4998c52e173374ead2817f67f9e20dbdd5ef06d87f0a19c5c2d9ad43d30725",
+      "upstream_lean": "4.36.0",
+      "adapter": "standalone",
+      "license": "MIT"
+    },
+    "a077866": {
+      "repo": "wuyoumo666/oeis-lean4-proofs",
+      "rev": "cf3de22391b680e9dcde506428461c37fa370d00",
+      "source": "A077866/OEIS_A077866_Proof.lean",
+      "module": "OEIS_A077866_Proof",
+      "sha256": "65eaac5bc36f445b610f9bbb64b089d8af39b46cf479317f7dbd1c6afc1a2b82",
+      "upstream_lean": "4.36.0",
+      "adapter": "standalone",
+      "license": "MIT"
+    }
   }
 }

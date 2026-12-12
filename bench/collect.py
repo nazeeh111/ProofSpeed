@@ -67,7 +67,7 @@ def cohort(messages):
               "package_check": messages.get("package-check"), "blocks": {}}
     if decision["accepted"]:
         edits = []
-        for k in sorted(key for key in messages if key.startswith("edits.")):
+        for k in sorted((x for x in messages if x.startswith("edits.")), key=lambda x: int(x.split(".")[1])):
             edits.extend(messages[k])
         if len(edits) != decision["edit_count"]:
             raise ValueError("missing accepted edits")
@@ -115,7 +115,7 @@ def grh(messages):
 def collect(run, cache, out, source_run):
     for job, messages in fetch(run, cache):
         dataset = job["name"]
-        if not re.fullmatch(r"(?:grh(?:-compact)?-(?:full|sample)|proofspeed-[a-z]+)", dataset):
+        if not re.fullmatch(r"(?:grh(?:-compact)?-(?:full|sample)|proofspeed-[a-z0-9]+)", dataset):
             raise ValueError("unknown receipt job")
         data = cohort(messages) if dataset.startswith("proofspeed-") else grh(messages)
         if data.get("environment") and str(data["environment"]["workflow_run"]) != str(source_run):

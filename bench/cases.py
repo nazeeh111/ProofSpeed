@@ -15,7 +15,7 @@ from bench.fetch import checkout
 from proofspeed_cli.run import read, sha
 
 COHORT = read(HERE / "cohort.json")
-CASES = COHORT["development"] | COHORT["held_out"]
+CASES = COHORT["development"] | COHORT["held_out"] | COHORT["exploratory"]
 
 
 def prepare(case: str, directory: Path, checkout_path=None):
@@ -32,7 +32,7 @@ def prepare(case: str, directory: Path, checkout_path=None):
     # This file has no external imports. Copy exactly the selected source bytes.
     root = directory / "standalone"
     rel = Path(*spec["module"].split(".")).with_suffix(".lean")
-    name = rel.parts[0]
+    name = spec["module"].split(".")[0]
     (root / rel).parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(src, root / rel)
     (root / "lean-toolchain").write_text("leanprover/lean4:v" + COHORT["lean"] + "\n")
