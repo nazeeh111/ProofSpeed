@@ -14,6 +14,37 @@ dependency check consumes the export locally before deleting it. Only
 restore checkpoints you trust. A digest detects accidental damage and
 does not establish that compiled objects are trustworthy.
 
+## Inspect the maps without building Lean
+
+Download `ProofSpeed-v0.1.0-maps.tar.gz` from the
+[release](https://github.com/nazeeh111/ProofSpeed/releases/tag/v0.1.0).
+Use the matching checkout or extracted evidence archive. The first
+command checks the raw JSON digests, every module count, the list of
+changed proofs and each transitive axiom allowance against the recorded
+comparison. It needs Python 3.11 or newer. The second example uses
+`jq` to list the affected proofs in the automatic readable run.
+
+```sh
+python3 -I bench/maps.py --verify ProofSpeed-v0.1.0-maps.tar.gz
+tar -xOf ProofSpeed-v0.1.0-maps.tar.gz ProofSpeed/maps/grh-lift.json |
+  jq -r 'to_entries[] | .key as $module | .value[] | select(.changed) |
+         [$module, .name, .original_value_nodes, .value_nodes] | @tsv'
+```
+
+The archive index maps recipe names to builds, structural comparisons,
+entry counts and file digests. Each file is keyed by module. The same
+name can occur in two sibling modules. Each entry records its universe
+parameters, type and value hashes, sizes, original and final axiom lists,
+and whether its body changed. The `changed` bit comes from comparing
+actual Lean expressions. A runtime-only entry has null axiom lists.
+
+These maps are evidence for experiments, including trials whose complete
+source archives may be withheld. Check `grh_complete` and
+`grh_complete_withheld` in `release.json` for distribution decisions.
+Checking a map against the published records does not run a kernel.
+Use [verify-tree](cli.md#compare-two-complete-projects) to reconstruct
+one from two independently built projects.
+
 ## Build both alternatives
 
 Use new output directories. Local runs create a temporary clone at the
@@ -102,6 +133,17 @@ times** and the **maximum per-process peak RSS**. These aggregates include
 repeated startup and import costs. They are distinct from elapsed time on
 one machine and from the memory used by two concurrent checkers. The raw
 records retain each process and its module.
+
+Single-process attempts on the
+[readable automatic](https://github.com/nazeeh111/ProofSpeed/actions/runs/48965664589),
+[readable supplied](https://github.com/nazeeh111/ProofSpeed/actions/runs/48965067855),
+[compact original](https://github.com/nazeeh111/ProofSpeed/actions/runs/48965670101),
+[compact automatic](https://github.com/nazeeh111/ProofSpeed/actions/runs/48965676536)
+and [compact combined](https://github.com/nazeeh111/ProofSpeed/actions/runs/48965682609)
+builds ended with exit 143. The runner notices do not establish a cause.
+There is no time or memory estimate from a terminated process. The
+isolated jobs check both originals and all four variants with the same
+per-module protocol.
 
 For a compact run, use `grh-compact` for the fetcher and project directory,
 a separate set of work paths, and `grh-compact-lift` or

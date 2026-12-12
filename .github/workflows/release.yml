@@ -79,6 +79,7 @@ jobs:
         run: |
           python3 bench/geometry/archives.py --fetch "$RUNNER_TEMP/grh"
           python3 bench/fullcheck.py --fetch --out "$RUNNER_TEMP/grh"
+          python3 bench/maps.py --fetch "$RUNNER_TEMP/grh"
       - name: Build and validate release files
         run: |
           python3 bench/release.py "$RUNNER_TEMP/assets" --build "$RUNNER_TEMP/verified" --grh "$RUNNER_TEMP/grh"
@@ -116,6 +117,7 @@ jobs:
           test "$(jq -r .commit assets/release.json)" = "$GITHUB_SHA"
           test "$(jq -r .version assets/release.json)" = "$TAG"
           jq -e '(.grh_complete + .grh_complete_withheld) | keys == ["grh-compact-full.tar.gz","grh-full.tar.gz"]' assets/release.json
+          jq -e '.grh_maps | keys == ["grh-compact-combined","grh-compact-lift","grh-lift","grh-pullbacks"]' assets/release.json
           gh api -H 'Accept: application/vnd.github.raw+json' \
             "repos/$GITHUB_REPOSITORY/contents/docs/release.md?ref=$GITHUB_SHA" > notes.md
           gh release create "$TAG" assets/* --target "$GITHUB_SHA" \
@@ -135,7 +137,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/assets" "$RUNNER_TEMP/tree" "$RUNNER_TEMP/packages"
           cd "$RUNNER_TEMP/assets"
           base="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
-          for file in ProofSpeed-$TAG-{source,libraries,evidence}.tar.gz ProofSpeed.html \
+          for file in ProofSpeed-$TAG-{source,libraries,evidence,maps}.tar.gz ProofSpeed.html \
                     measurements.csv counts.ndjson.gz raft.ndjson.gz release.json SHA256SUMS; do
             curl --fail --silent --show-error --location --retry 3 -O "$base/$file"
           done

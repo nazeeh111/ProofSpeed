@@ -16,6 +16,7 @@ import tarfile
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from bench import maps
 from bench.cases import ROOT
 from bench.bundles import verify_archive
 from bench.fullcheck import selection as complete_libraries
@@ -112,7 +113,7 @@ def verify(out, ref):
     runs = project_runs()
     complete, vetoes = complete_libraries(runs)
     files = set(p.name for p in out.iterdir())
-    require(files == FIXED | packages.keys() | complete.keys() | {arc_name(k) for k in ARCS}
+    require(files == FIXED | packages.keys() | complete.keys() | {arc_name(k) for k in (*ARCS, "maps")}
             | {k + ".ndjson.gz" for k in PROOFS},
             f"unexpected file list {sorted(files)}")
     require(all(p.is_file() and not p.is_symlink() and p.stat().st_size for p in out.iterdir()),
@@ -128,6 +129,8 @@ def verify(out, ref):
     for name, pair in complete.items():
         verify_archive(out / name, pair["assembly"])
     require(record["grh_projects"] == run_index(runs), "wrong project verification index")
+    require(record["grh_maps"] == maps.index(runs), "incorrect declaration map records")
+    maps.verify(out / arc_name("maps"), runs)
     require(record["grh_imports"] == downstream_checks(packages), "unexpected GRH downstream checks")
     for name, info in packages.items():
         validate(out / name, info, record["grh_installs"][name])
@@ -168,6 +171,8 @@ def build(out, work, grh=None):
     packages = registered()
     runs = project_runs()
     complete, vetoes = complete_libraries(runs)
+    require(grh is not None, "supply --grh with the checked map directory")
+    maps.bundle(grh / "maps", out / arc_name("maps"), runs)
     for name, pair in complete.items():
         require(grh is not None, "supply --grh for complete libraries")
         verify_archive(grh / name, pair["assembly"])
@@ -189,7 +194,7 @@ def build(out, work, grh=None):
             "toolchains": {"libraries": "4.36.0", "grh": "4.35.0"},
             "pins": read(ROOT / "bench/pins.json"), "assets": manifest(out), "replay": replay,
             "grh_libraries": packages, "grh_imports": downstream_checks(packages),
-            "grh_installs": installations(packages), "grh_projects": run_index(runs),
+            "grh_installs": installations(packages), "grh_projects": run_index(runs), "grh_maps": maps.index(runs),
             "grh_complete": complete, "grh_complete_withheld": vetoes,
             "withheld": withheld()})
     (out / "SHA256SUMS").write_text("".join(f"{sha(p)}  {p.name}\n" for p in sorted(out.iterdir())))

@@ -24,6 +24,7 @@ all three held-out projects.
 
 [Getting started](https://github.com/nazeeh111/ProofSpeed/tree/v0.1.0) ·
 [GRH instructions](https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/docs/grh.md) ·
+[Whole-project results](https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/docs/projects.md) ·
 [All comparisons](https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/docs/results.md) ·
 [What is verified](https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/docs/contract.md)
 
@@ -34,6 +35,7 @@ all three held-out projects.
 - **grh-lift.tar.gz** and **grh-compact-lift.tar.gz** contain the automatically selected field and quotient rewrites in their respective GRH editions.
 - **grh-compact-combined.tar.gz** contains the five supplied edits for Lean 4.35.0 with the pinned Mathlib. **grh-compact-pullbacks.tar.gz** and **grh-pullbacks.tar.gz** contain the four supplied pullback edits in the compact and readable editions respectively. Use one GRH archive at a time. The packages reuse module names and require the external dependencies.
 - Open **ProofSpeed.html** locally to compare time, peak RSS and proof sizes. **measurements.csv** gives the same data in native units. **ProofSpeed-v0.1.0-evidence.tar.gz** contains the records, inputs and analysis scripts.
+- **ProofSpeed-v0.1.0-maps.tar.gz** contains the complete [declaration maps](https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/docs/project-checks.md#inspect-the-maps-without-building-lean) for all four GRH comparisons. They include every local module, generated declarations and transitive axiom sets. The maps record experiments independently of which source packages passed the distribution checks.
 - **release.json** binds the source commit, toolchains, check results and asset digests. **SHA256SUMS** covers every other uploaded file.
 
 ## Verify a proof

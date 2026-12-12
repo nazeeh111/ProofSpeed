@@ -72,12 +72,22 @@ def source_size(build):
     return size
 
 
+def inventory_source(parts):
+    """Return the recorded map whether or not a source archive was approved."""
+    if "library" in parts:
+        return parts["library"], parts["library"]["library"]
+    if "inventory" in parts.get("effects", {}):
+        return parts["effects"], parts["effects"]["inventory"]
+    return None
+
+
 def term_sizes(runs):
     result = {}
     for entry in runs.values():
-        if "library" not in entry:
+        indexed = inventory_source(entry)
+        if indexed is None:
             continue
-        counts = entry["library"]["library"]["counts"]
+        counts = indexed[1]["counts"]
         for which, prefix in (("reference_run", "original_"), ("build_run", "")):
             run = entry["interfaces"][which]
             size = {k: counts[prefix + k] for k in ("theorem_nodes", "value_nodes")}
