@@ -109,9 +109,13 @@ def validate(path, info):
              "incorrect declaration map")
 
 
-def fetch(out):
+def fetch(out, only=None):
     out.mkdir(parents=True, exist_ok=False)
-    for file, info in registered().items():
+    selected = registered()
+    if only:
+        need(only + ".tar.gz" in selected, "package is not registered")
+        selected = {only + ".tar.gz": selected[only + ".tar.gz"]}
+    for file, info in selected.items():
         with tempfile.TemporaryDirectory(dir=out) as td:
             subprocess.run(["gh", "run", "download", str(info["package_run"]), "-R", REPO,
                             "-n", info["package"], "-D", td], check=True)
@@ -127,10 +131,11 @@ if __name__ == "__main__":
     mode.add_argument("--collect", type=int)
     mode.add_argument("--fetch", type=Path)
     mode.add_argument("--list", action="store_true")
+    parser.add_argument("--only", choices=CASES)
     args = parser.parse_args()
     if args.collect:
         collect(args.collect)
     elif args.fetch:
-        fetch(args.fetch)
+        fetch(args.fetch, args.only)
     else:
         print(json.dumps([v["package"] for v in registered().values()]))

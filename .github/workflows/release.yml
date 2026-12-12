@@ -55,6 +55,7 @@ jobs:
         run: |
           python3 bench/release.py "$RUNNER_TEMP/assets" --build "$RUNNER_TEMP/verified" --grh "$RUNNER_TEMP/grh"
           python3 bench/release.py "$RUNNER_TEMP/assets" --verify "$GITHUB_SHA"
+          node tests/report.mjs "$RUNNER_TEMP/assets/ProofSpeed.html"
           (cd "$RUNNER_TEMP/assets" && sha256sum --check SHA256SUMS)
           sha256sum "$RUNNER_TEMP/assets/SHA256SUMS" | awk '{print "digest="$1}' >> "$GITHUB_OUTPUT"
         id: sums

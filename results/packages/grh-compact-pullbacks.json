@@ -1,0 +1,33 @@
+{
+  "archive": "grh-compact-pullbacks.tar.gz",
+  "archive_sha256": "37a6df9b2d018709c1e0d87af4a7e61f90fc4aff80bb2d923a894aa3a458b9f9",
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "contract": {
+    "changed": [
+      "Pic.pull_id",
+      "LineBundle.exists_picClass_eq_pull_hyperplane",
+      "Pic.pull_comp",
+      "LineBundle.pull_comp",
+      "LineBundle.pull_id"
+    ],
+    "checked": 145
+  },
+  "export_sha256": "0e4f334fb627ebcc416419671b256ce641bd15df743af284b91062963d9650a8",
+  "lean4lean": 143,
+  "leanchecker": true,
+  "local_modules": 4,
+  "module": "Lib.General.Geometry.ProjectiveSpace",
+  "nanoda": 49247,
+  "nanoda_printer_errors": 0,
+  "package": "grh-compact-pullbacks",
+  "package_run": "48944888999",
+  "packager": "232b58b68ad4f42a78e9dffc9498d36e056c8da8",
+  "received_source": "130c93fb216a4e01f547863bbd12852ec008ed7ac8a9f7e5a7e441252e306b4b",
+  "roots": 49,
+  "source_run": 48941537612,
+  "source_sha256": "ad4b862bbacd92a87ea7d9edc965e6717e96a64143d92fcbfcc89d3e9fbe052c"
+}

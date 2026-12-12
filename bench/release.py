@@ -24,7 +24,7 @@ from proofspeed_cli.run import digest, read, save, sha
 
 VERSION = "v" + __version__
 ARCS = {"source": [], "libraries": ["checked", "LICENSE", "NOTICE"],
-        "evidence": ["results", "bench", "LICENSE", "NOTICE"]}
+        "evidence": ["results", "bench", "docs", "LICENSE", "NOTICE"]}
 PROOFS = ["counts", "raft"]
 FIXED = {"ProofSpeed.html", "measurements.csv", "release.json", "SHA256SUMS"}
 FORBIDDEN = {".lake", ".work", ".git", ".proofspeed", ".stackplus-review", ".DS_Store",

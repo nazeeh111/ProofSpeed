@@ -1,0 +1,333 @@
+# Comparison index
+
+Each project name links to the raw readings. Each paired cell shows the
+reference → trial median. An em dash means the corresponding measurement is
+unavailable. Observed upstream editions can have different roots. Checked
+controls do not supply a release package. The [protocol](measurements.md)
+explains the design, thresholds, failed attempts and limitations.
+
+The first comparison of the three held-out projects is the primary result.
+Rechecks, validation, extra tools and exploratory files have separate rows.
+Each timed phase runs in its own process, except that kernel replay is
+measured inside the Lean process. Timing components overlap.
+
+## Coverage and decisions
+
+### GRH
+
+| Project | Run and method | Readings per side¹ | Changed bodies in trial | Outcome |
+| --- | --- | ---: | ---: | --- |
+| [GRH GaloisDefs](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 3 | — | Observed |
+| [GRH LineBundles](../results/geometry/grh-pullbacks.json) | pullbacks · Manual hint | 3 | 4 | Accepted |
+| [GRH ProjectiveSpace](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 3 | — | Observed |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | section · Manual hint | 3 | 1 | Accepted |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | pullbacks · Manual hint | 3 | 5 | Accepted |
+
+### Held out
+
+| Project | Run and method | Readings per side¹ | Changed bodies in trial | Outcome |
+| --- | --- | ---: | ---: | --- |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · ProofSpeed | — | — | Original retained. No applicable proof-body rewrite |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 5 | 0 | Checked. Kernel replay failed the 5% gain threshold. Kernel allocations did not decrease |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Same-model refactor | — | — | Rejected. Stopped at contract |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 5 | 1 | Checked |
+| [Cantor](../results/validation/proofspeed-cantor.json) | Validation · ProofSpeed | 5 / 0 | — | Original retained. No applicable proof-body rewrite |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · ProofSpeed | — | — | Original retained. No applicable proof-body rewrite |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · Layout only | 5 | 0 | Checked. Kernel replay failed the 5% gain threshold. Kernel allocations did not decrease |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · Same-model refactor | 5 | 2 | Checked. Kernel replay failed the 5% gain threshold |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · tryAtEachStep | — | — | Rejected. Stopped at contract |
+| [Landauer](../results/validation/proofspeed-landauer.json) | Validation · ProofSpeed | 5 / 0 | — | Original retained. No applicable proof-body rewrite |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · ProofSpeed | 5 | 3 | Original retained. Kernel replay failed the 5% gain threshold |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · Layout only | 5 | 0 | Checked. Kernel replay failed the 5% gain threshold. Kernel allocations did not decrease |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · Same-model refactor | — | — | Rejected. Stopped at compile |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · tryAtEachStep | — | — | Rejected. Stopped at contract |
+| [Stepping Stones](../results/validation/proofspeed-stones.json) | Validation · ProofSpeed | 5 | 3 | Original retained. Kernel replay failed the 5% gain threshold |
+
+### Development
+
+| Project | Run and method | Readings per side¹ | Changed bodies in trial | Outcome |
+| --- | --- | ---: | ---: | --- |
+| [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 5 | 2 | Package failed. Kernel replay failed the 5% gain threshold. Package check missing |
+| [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 5 | 2 | Original retained. Kernel replay failed the 5% gain threshold |
+| [Batteries Fin](../results/validation/proofspeed-fin.json) | Validation · ProofSpeed | 5 | 2 | Original retained. Kernel replay failed the 5% gain threshold |
+| [Counts](../results/first-run/proofspeed-counts.json) | First run · ProofSpeed | 5 | 3 | Accepted |
+| [Counts](../results/recheck/proofspeed-counts.json) | Recheck · ProofSpeed | 5 | 3 | Accepted |
+| [Counts](../results/validation/proofspeed-counts.json) | Validation · ProofSpeed | 5 | 3 | Accepted |
+| [Counts](../results/macos/counts-3.json) | macOS · 3 rounds · ProofSpeed | 3 | 2 | Package failed. Export wall time regressed. Packaging failed |
+| [Counts](../results/macos/counts-5.json) | macOS · 5 rounds · ProofSpeed | 5 | 2 | Original retained. Export peak RSS regressed |
+| [Raft](../results/first-run/proofspeed-raft.json) | First run · ProofSpeed | 5 | 3 | Accepted |
+| [Raft](../results/recheck/proofspeed-raft.json) | Recheck · ProofSpeed | 5 | 3 | Accepted |
+| [Raft](../results/validation/proofspeed-raft.json) | Validation · ProofSpeed | 5 | 3 | Accepted |
+| [Raft](../results/macos/raft-3.json) | macOS · 3 rounds · ProofSpeed | 3 | 3 | Original retained. Lean wall time regressed |
+
+### Exploratory
+
+| Project | Run and method | Readings per side¹ | Changed bodies in trial | Outcome |
+| --- | --- | ---: | ---: | --- |
+| [OEIS A000224](../results/exploratory/proofspeed-a000224.json) | First run · ProofSpeed | — | — | Original retained. No applicable proof-body rewrite |
+| [OEIS A000224](../results/validation/proofspeed-a000224.json) | Validation · ProofSpeed | 5 / 0 | — | Original retained. No applicable proof-body rewrite |
+| [OEIS A008578](../results/exploratory/proofspeed-a008578.json) | First run · ProofSpeed | — | — | Original retained. Contract rejected the candidate |
+| [OEIS A008578](../results/validation/proofspeed-a008578.json) | Validation · ProofSpeed | 5 / 0 | — | Original retained. Contract rejected the candidate |
+| [OEIS A071685](../results/exploratory/proofspeed-a071685.json) | First run · ProofSpeed | — | — | Original retained. Tactic search failed |
+| [OEIS A071685](../results/validation/proofspeed-a071685.json) | Validation · ProofSpeed | 5 / 0 | — | Original retained. Tactic search failed |
+| [OEIS A071685](../results/search-retry/proofspeed-a071685.json) | Batched search · ProofSpeed | 5 / 0 | — | Original retained. Contract rejected the candidate |
+| [OEIS A077866](../results/exploratory/proofspeed-a077866.json) | First run · ProofSpeed | — | — | Original retained. Tactic search failed |
+| [OEIS A077866](../results/validation/proofspeed-a077866.json) | Validation · ProofSpeed | 5 / 0 | — | Original retained. Tactic search failed |
+| [OEIS A077866](../results/search-retry/proofspeed-a077866.json) | Batched search · ProofSpeed | 5 / 0 | — | Original retained. Partial search, completed 21 sites. Contract rejected the candidate |
+
+¹ Fresh kernel samples. A slash separates unequal counts for the two sides.
+A failed candidate can have no time even when source compilation was attempted.
+
+## Replay and export in milliseconds
+
+| Project | Comparison | Kernel | Lean process | Export |
+| --- | --- | ---: | ---: | ---: |
+| [GRH GaloisDefs](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 105.04 → 135.41 | 1,970.84 → 3,269.48 | 6,219.90 → 8,936.09 |
+| [GRH LineBundles](../results/geometry/grh-pullbacks.json) | pullbacks · Manual hint | 5,237.66 → 2,165.15 | 8,185.48 → 5,117.33 | 22,975.27 → 23,184.92 |
+| [GRH ProjectiveSpace](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 2,226.27 → 12,587.22 | 4,165.32 → 15,820.14 | 25,740.44 → 27,264.59 |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | section · Manual hint | 8,850.85 → 5,941.94 | 10,701.80 → 7,843.50 | 19,514.78 → 19,722.31 |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | pullbacks · Manual hint | 7,806.74 → 5,248.85 | 9,486.24 → 6,925.74 | 18,436.57 → 18,451.93 |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 1.01 → 1.02 | 132.88 → 132.77 | 335.06 → 333.94 |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 1.02 → 0.87 | 137.37 → 134.07 | 336.98 → 337.94 |
+| [Cantor](../results/validation/proofspeed-cantor.json) | Validation · ProofSpeed | 1.06 → — | 181.46 → — | 380.53 → — |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · Layout only | 10.89 → 10.83 | 150.16 → 151.38 | 575.19 → 575.44 |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · Same-model refactor | 10.84 → 10.77 | 150.34 → 149.97 | 579.76 → 572.63 |
+| [Landauer](../results/validation/proofspeed-landauer.json) | Validation · ProofSpeed | 10.33 → — | 173.87 → — | 605.79 → — |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · ProofSpeed | 13,401.00 → 13,324.15 | 13,611.90 → 13,530.13 | 1,109.92 → 1,102.16 |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · Layout only | 13,175.57 → 13,166.37 | 13,378.07 → 13,368.66 | 1,095.39 → 1,096.19 |
+| [Stepping Stones](../results/validation/proofspeed-stones.json) | Validation · ProofSpeed | 12,718.62 → 12,666.01 | 12,970.34 → 12,912.66 | 1,175.12 → 1,173.03 |
+| [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 93.65 → 93.38 | 230.18 → 230.77 | 779.10 → 777.82 |
+| [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 115.71 → 115.99 | 278.12 → 277.19 | 937.51 → 941.82 |
+| [Batteries Fin](../results/validation/proofspeed-fin.json) | Validation · ProofSpeed | 121.69 → 122.02 | 293.16 → 296.55 | 996.76 → 994.19 |
+| [Counts](../results/first-run/proofspeed-counts.json) | First run · ProofSpeed | 48.11 → 24.74 | 242.34 → 227.04 | 476.84 → 480.03 |
+| [Counts](../results/recheck/proofspeed-counts.json) | Recheck · ProofSpeed | 36.87 → 18.88 | 210.92 → 188.43 | 367.48 → 367.25 |
+| [Counts](../results/validation/proofspeed-counts.json) | Validation · ProofSpeed | 34.90 → 18.65 | 172.34 → 157.83 | 347.61 → 344.16 |
+| [Counts](../results/macos/counts-3.json) | macOS · 3 rounds · ProofSpeed | 2,916.14 → 1,663.33 | 7,970.26 → 6,460.66 | 10,352.24 → 11,388.44 |
+| [Counts](../results/macos/counts-5.json) | macOS · 5 rounds · ProofSpeed | 2,955.68 → 1,448.30 | 8,527.13 → 7,517.54 | 14,486.37 → 11,984.09 |
+| [Raft](../results/first-run/proofspeed-raft.json) | First run · ProofSpeed | 12.91 → 7.01 | 185.61 → 181.34 | 613.03 → 510.71 |
+| [Raft](../results/recheck/proofspeed-raft.json) | Recheck · ProofSpeed | 10.42 → 5.72 | 144.23 → 138.72 | 489.14 → 402.56 |
+| [Raft](../results/validation/proofspeed-raft.json) | Validation · ProofSpeed | 10.01 → 5.62 | 176.57 → 170.43 | 532.02 → 440.10 |
+| [Raft](../results/macos/raft-3.json) | macOS · 3 rounds · ProofSpeed | 354.35 → 12.66 | 4,079.06 → 5,088.08 | 11,235.99 → 11,294.91 |
+| [OEIS A000224](../results/validation/proofspeed-a000224.json) | Validation · ProofSpeed | 6,379.61 → — | 6,550.65 → — | 1,196.58 → — |
+| [OEIS A008578](../results/validation/proofspeed-a008578.json) | Validation · ProofSpeed | 432.58 → — | 569.77 → — | 576.31 → — |
+| [OEIS A071685](../results/validation/proofspeed-a071685.json) | Validation · ProofSpeed | 1,817.53 → — | 1,955.32 → — | 603.09 → — |
+| [OEIS A071685](../results/search-retry/proofspeed-a071685.json) | Batched search · ProofSpeed | 1,857.15 → — | 1,995.53 → — | 628.21 → — |
+| [OEIS A077866](../results/validation/proofspeed-a077866.json) | Validation · ProofSpeed | 748.83 → — | 933.60 → — | 794.95 → — |
+| [OEIS A077866](../results/search-retry/proofspeed-a077866.json) | Batched search · ProofSpeed | 733.15 → — | 904.47 → — | 754.09 → — |
+
+## Additional checkers in milliseconds
+
+| Project | Comparison | Lean4Lean | Nanoda | Lean from export |
+| --- | --- | ---: | ---: | ---: |
+| [GRH GaloisDefs](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 3,882.44 → 8,936.63 | 6,699.85 → 9,373.79 | 13,715.11 → 18,081.14 |
+| [GRH LineBundles](../results/geometry/grh-pullbacks.json) | pullbacks · Manual hint | 10,119.37 → 9,769.47 | 62,893.59 → 61,215.60 | 131,819.52 → 127,116.28 |
+| [GRH ProjectiveSpace](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 4,447.35 → 12,832.06 | 102,811.12 → 93,999.60 | 201,774.05 → 194,641.35 |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | section · Manual hint | 6,509.73 → 6,442.84 | 63,407.97 → 65,708.08 | 145,104.09 → 139,700.87 |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | pullbacks · Manual hint | 6,067.19 → 5,718.74 | 51,732.68 → 51,096.19 | 133,454.88 → 129,432.98 |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 314.89 → 313.80 | 3.13 → 3.15 | 38.12 → 38.52 |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 315.91 → 316.56 | 3.15 → 4.20 | 38.65 → 40.82 |
+| [Cantor](../results/validation/proofspeed-cantor.json) | Validation · ProofSpeed | 510.25 → — | 3.60 → — | 41.57 → — |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · Layout only | 340.91 → 339.94 | 272.44 → 272.15 | 585.34 → 587.36 |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · Same-model refactor | 340.29 → 344.80 | 271.40 → 273.34 | 589.19 → 589.75 |
+| [Landauer](../results/validation/proofspeed-landauer.json) | Validation · ProofSpeed | 504.79 → — | 282.75 → — | 590.01 → — |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · ProofSpeed | 18,110.13 → 17,918.27 | 10,859.99 → 10,641.62 | 14,871.78 → 14,724.69 |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · Layout only | 17,870.85 → 17,766.53 | 10,322.64 → 10,475.31 | 14,506.68 → 14,576.96 |
+| [Stepping Stones](../results/validation/proofspeed-stones.json) | Validation · ProofSpeed | 18,731.58 → 18,756.82 | 11,190.81 → 11,214.03 | 14,219.47 → 14,249.63 |
+| [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 440.73 → 442.87 | 521.05 → 524.17 | 1,139.42 → 1,138.47 |
+| [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 546.97 → 538.43 | 620.17 → 630.36 | 1,361.73 → 1,364.81 |
+| [Batteries Fin](../results/validation/proofspeed-fin.json) | Validation · ProofSpeed | 572.70 → 574.78 | 678.02 → 678.13 | 1,460.06 → 1,453.13 |
+| [Counts](../results/first-run/proofspeed-counts.json) | First run · ProofSpeed | 525.53 → 483.99 | 43.24 → 22.44 | 101.29 → 78.64 |
+| [Counts](../results/recheck/proofspeed-counts.json) | Recheck · ProofSpeed | 675.62 → 649.33 | 39.51 → 20.82 | 76.00 → 56.51 |
+| [Counts](../results/validation/proofspeed-counts.json) | Validation · ProofSpeed | 384.38 → 363.91 | 31.58 → 17.15 | 75.15 → 54.29 |
+| [Counts](../results/macos/counts-3.json) | macOS · 3 rounds · ProofSpeed | — | 1,646.47 → 653.94 | 4,248.93 → 2,635.76 |
+| [Counts](../results/macos/counts-5.json) | macOS · 5 rounds · ProofSpeed | 59,570.86 → 52,373.22 | 1,580.92 → 878.38 | 4,245.10 → 3,071.52 |
+| [Raft](../results/first-run/proofspeed-raft.json) | First run · ProofSpeed | 419.59 → 411.54 | 205.72 → 82.52 | 472.53 → 221.66 |
+| [Raft](../results/recheck/proofspeed-raft.json) | Recheck · ProofSpeed | 329.38 → 328.44 | 153.56 → 62.47 | 369.54 → 173.32 |
+| [Raft](../results/validation/proofspeed-raft.json) | Validation · ProofSpeed | 620.04 → 608.72 | 164.48 → 66.96 | 374.11 → 174.61 |
+| [Raft](../results/macos/raft-3.json) | macOS · 3 rounds · ProofSpeed | 44,978.26 → 44,126.83 | 5,235.57 → 1,788.03 | 13,573.18 → 5,974.23 |
+| [OEIS A000224](../results/validation/proofspeed-a000224.json) | Validation · ProofSpeed | 11,929.46 → — | 5,219.66 → — | 7,493.72 → — |
+| [OEIS A008578](../results/validation/proofspeed-a008578.json) | Validation · ProofSpeed | 980.09 → — | 487.89 → — | 883.54 → — |
+| [OEIS A071685](../results/validation/proofspeed-a071685.json) | Validation · ProofSpeed | 3,497.86 → — | 1,518.66 → — | 2,263.12 → — |
+| [OEIS A071685](../results/search-retry/proofspeed-a071685.json) | Batched search · ProofSpeed | 3,588.73 → — | 1,611.10 → — | 2,329.41 → — |
+| [OEIS A077866](../results/validation/proofspeed-a077866.json) | Validation · ProofSpeed | 1,680.25 → — | 791.88 → — | 1,404.24 → — |
+| [OEIS A077866](../results/search-retry/proofspeed-a077866.json) | Batched search · ProofSpeed | 1,642.64 → — | 814.55 → — | 1,372.69 → — |
+
+## Peak resident memory in MiB
+
+| Project | Comparison | Lean | Lean4Lean | Nanoda | Lean from export | Export |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [GRH GaloisDefs](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 6,722.91 → 6,724.56 | 6,343.46 → 6,349.47 | 139.24 → 139.16 | 304.75 → 304.59 | 7,081.58 → 7,084.08 |
+| [GRH LineBundles](../results/geometry/grh-pullbacks.json) | pullbacks · Manual hint | 6,830.29 → 6,816.92 | 6,357.50 → 6,355.32 | 546.98 → 547.09 | 780.81 → 780.75 | 7,304.20 → 7,304.14 |
+| [GRH ProjectiveSpace](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 6,820.97 → 7,058.46 | 6,353.06 → 6,371.01 | 694.33 → 586.32 | 1,015.96 → 836.77 | 7,444.99 → 7,353.05 |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | section · Manual hint | 7,060.74 → 6,841.87 | 6,372.88 → 6,372.34 | 586.49 → 581.38 | 836.73 → 836.78 | 7,354.34 → 7,354.32 |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | pullbacks · Manual hint | 7,060.70 → 7,050.75 | 6,364.29 → 6,365.26 | 586.43 → 586.41 | 836.75 → 836.77 | 7,345.39 → 7,347.93 |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 434.72 → 434.69 | 420.79 → 421.05 | 22.34 → 22.34 | 110.41 → 110.46 | 726.02 → 726.02 |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 434.82 → 435.13 | 420.91 → 420.73 | 22.34 → 22.34 | 110.41 → 110.33 | 726.00 → 726.03 |
+| [Cantor](../results/validation/proofspeed-cantor.json) | Validation · ProofSpeed | 435.17 → — | 421.04 → — | 22.93 → — | 110.35 → — | 725.98 → — |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · Layout only | 436.45 → 436.17 | 420.36 → 420.17 | 24.79 → 24.79 | 124.54 → 124.60 | 732.53 → 732.51 |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · Same-model refactor | 437.27 → 435.88 | 420.42 → 420.99 | 24.86 → 24.86 | 124.54 → 124.54 | 732.43 → 732.54 |
+| [Landauer](../results/validation/proofspeed-landauer.json) | Validation · ProofSpeed | 436.31 → — | 421.67 → — | 24.99 → — | 124.61 → — | 732.43 → — |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · ProofSpeed | 2,189.29 → 2,189.80 | 2,154.09 → 2,153.79 | 824.15 → 824.15 | 1,630.27 → 1,630.33 | 993.54 → 993.48 |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · Layout only | 2,190.13 → 2,189.72 | 2,153.83 → 2,153.84 | 824.18 → 824.16 | 1,630.32 → 1,630.27 | 993.54 → 993.52 |
+| [Stepping Stones](../results/validation/proofspeed-stones.json) | Validation · ProofSpeed | 2,189.28 → 2,189.07 | 2,153.57 → 2,153.81 | 824.15 → 824.14 | 1,630.35 → 1,630.32 | 993.54 → 992.83 |
+| [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 440.14 → 440.38 | 425.38 → 424.79 | 28.23 → 28.23 | 136.43 → 136.45 | 738.27 → 738.27 |
+| [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 441.05 → 441.25 | 426.61 → 426.41 | 28.37 → 28.37 | 136.48 → 136.43 | 738.24 → 738.21 |
+| [Batteries Fin](../results/validation/proofspeed-fin.json) | Validation · ProofSpeed | 440.07 → 441.70 | 426.70 → 426.49 | 28.45 → 28.45 | 136.44 → 136.44 | 738.22 → 738.20 |
+| [Counts](../results/first-run/proofspeed-counts.json) | First run · ProofSpeed | 440.12 → 440.36 | 426.70 → 427.19 | 22.43 → 22.43 | 118.70 → 116.70 | 726.03 → 726.00 |
+| [Counts](../results/recheck/proofspeed-counts.json) | Recheck · ProofSpeed | 441.17 → 441.10 | 426.38 → 426.50 | 22.02 → 22.02 | 118.66 → 116.70 | 726.04 → 726.11 |
+| [Counts](../results/validation/proofspeed-counts.json) | Validation · ProofSpeed | 440.74 → 440.68 | 426.92 → 427.55 | 21.93 → 21.93 | 118.72 → 116.66 | 726.04 → 726.09 |
+| [Counts](../results/macos/counts-3.json) | macOS · 3 rounds · ProofSpeed | 351.16 → 351.25 | — | 9.27 → 9.36 | 59.03 → 58.83 | 890.73 → 894.55 |
+| [Counts](../results/macos/counts-5.json) | macOS · 5 rounds · ProofSpeed | 348.66 → 348.64 | 324.03 → 323.86 | 9.69 → 9.06 | 58.88 → 58.81 | 732.17 → 884.83 |
+| [Raft](../results/first-run/proofspeed-raft.json) | First run · ProofSpeed | 436.90 → 435.63 | 421.41 → 420.34 | 24.48 → 24.48 | 122.60 → 116.56 | 730.34 → 728.13 |
+| [Raft](../results/recheck/proofspeed-raft.json) | Recheck · ProofSpeed | 436.75 → 434.88 | 420.66 → 420.22 | 24.18 → 24.18 | 122.59 → 116.54 | 730.33 → 728.13 |
+| [Raft](../results/validation/proofspeed-raft.json) | Validation · ProofSpeed | 436.75 → 435.11 | 420.41 → 420.61 | 24.52 → 24.52 | 122.58 → 116.56 | 730.29 → 728.20 |
+| [Raft](../results/macos/raft-3.json) | macOS · 3 rounds · ProofSpeed | 348.22 → 347.92 | 320.95 → 320.80 | 10.81 → 8.02 | 62.78 → 58.73 | 892.86 → 895.31 |
+| [OEIS A000224](../results/validation/proofspeed-a000224.json) | Validation · ProofSpeed | 534.57 → — | 521.15 → — | 122.41 → — | 212.44 → — | 749.26 → — |
+| [OEIS A008578](../results/validation/proofspeed-a008578.json) | Validation · ProofSpeed | 443.00 → — | 428.56 → — | 25.59 → — | 126.59 → — | 733.68 → — |
+| [OEIS A071685](../results/validation/proofspeed-a071685.json) | Validation · ProofSpeed | 478.79 → — | 463.49 → — | 56.38 → — | 170.03 → — | 736.74 → — |
+| [OEIS A071685](../results/search-retry/proofspeed-a071685.json) | Batched search · ProofSpeed | 478.54 → — | 462.83 → — | 56.38 → — | 169.62 → — | 736.79 → — |
+| [OEIS A077866](../results/validation/proofspeed-a077866.json) | Validation · ProofSpeed | 444.57 → — | 434.94 → — | 25.77 → — | 126.47 → — | 734.21 → — |
+| [OEIS A077866](../results/search-retry/proofspeed-a077866.json) | Batched search · ProofSpeed | 443.43 → — | 434.44 → — | 25.59 → — | 126.50 → — | 734.31 → — |
+
+## Source and theorem size
+
+| Project | Comparison | Lines | Source bytes | Theorem nodes | All value nodes |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [GRH GaloisDefs](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 256 → 137 | 12,473 → 6,322 | — | 18,419 → 20,076 |
+| [GRH LineBundles](../results/geometry/grh-pullbacks.json) | pullbacks · Manual hint | 1,001 → 1,015 | 54,530 → 55,480 | 96,784 → 97,541 | 103,286 → 104,043 |
+| [GRH ProjectiveSpace](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 866 → 299 | 54,183 → 18,093 | — | 62,867 → 296,878 |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | section · Manual hint | 299 → 319 | 18,093 → 19,395 | 293,889 → 292,983 | 296,878 → 295,972 |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | pullbacks · Manual hint | 299 → 317 | 18,093 → 19,071 | 293,889 → 294,788 | 296,878 → 297,777 |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · ProofSpeed | 75 → — | 3,366 → — | 325 → — | 635 → — |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 75 → 55 | 3,366 → 3,346 | 325 → 325 | 635 → 635 |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Same-model refactor | 75 → — | 3,366 → — | 325 → — | 635 → — |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 75 → 74 | 3,366 → 3,350 | 325 → 243 | 635 → 553 |
+| [Cantor](../results/validation/proofspeed-cantor.json) | Validation · ProofSpeed | 75 → — | 3,366 → — | 325 → — | 635 → — |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · ProofSpeed | 122 → — | 4,675 → — | 3,449 → — | 3,792 → — |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · Layout only | 122 → 101 | 4,675 → 4,654 | 3,449 → 3,449 | 3,792 → 3,792 |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · Same-model refactor | 122 → 120 | 4,675 → 4,629 | 3,449 → 3,412 | 3,792 → 3,755 |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · tryAtEachStep | 122 → — | 4,675 → — | 3,449 → — | 3,792 → — |
+| [Landauer](../results/validation/proofspeed-landauer.json) | Validation · ProofSpeed | 122 → — | 4,675 → — | 3,449 → — | 3,792 → — |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · ProofSpeed | 722 → 723 | 34,458 → 34,633 | 292,460 → 291,955 | 296,956 → 296,451 |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · Layout only | 722 → 636 | 34,458 → 34,372 | 292,460 → 292,460 | 296,956 → 296,956 |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · Same-model refactor | 722 → — | 34,458 → — | 292,460 → — | 296,956 → — |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · tryAtEachStep | 722 → — | 34,458 → — | 292,460 → — | 296,956 → — |
+| [Stepping Stones](../results/validation/proofspeed-stones.json) | Validation · ProofSpeed | 722 → 723 | 34,458 → 34,633 | 292,460 → 291,955 | 296,956 → 296,451 |
+| [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 419 → 419 | 17,169 → 17,110 | 41,360 → 40,998 | 41,726 → 41,364 |
+| [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 419 → 419 | 17,169 → 17,110 | 41,360 → 40,998 | 41,726 → 41,364 |
+| [Batteries Fin](../results/validation/proofspeed-fin.json) | Validation · ProofSpeed | 419 → 419 | 17,169 → 17,110 | 41,360 → 40,998 | 41,726 → 41,364 |
+| [Counts](../results/first-run/proofspeed-counts.json) | First run · ProofSpeed | 19 → 19 | 532 → 558 | 140 → 57 | 298 → 215 |
+| [Counts](../results/recheck/proofspeed-counts.json) | Recheck · ProofSpeed | 19 → 19 | 532 → 558 | 140 → 57 | 298 → 215 |
+| [Counts](../results/validation/proofspeed-counts.json) | Validation · ProofSpeed | 19 → 19 | 532 → 558 | 140 → 57 | 298 → 215 |
+| [Counts](../results/macos/counts-3.json) | macOS · 3 rounds · ProofSpeed | 19 → 19 | 532 → 561 | 140 → 83 | 298 → 241 |
+| [Counts](../results/macos/counts-5.json) | macOS · 5 rounds · ProofSpeed | 19 → 19 | 532 → 561 | 140 → 83 | 298 → 241 |
+| [Raft](../results/first-run/proofspeed-raft.json) | First run · ProofSpeed | 115 → 117 | 4,896 → 5,064 | 2,388 → 1,732 | 2,766 → 2,110 |
+| [Raft](../results/recheck/proofspeed-raft.json) | Recheck · ProofSpeed | 115 → 117 | 4,896 → 5,064 | 2,388 → 1,732 | 2,766 → 2,110 |
+| [Raft](../results/validation/proofspeed-raft.json) | Validation · ProofSpeed | 115 → 117 | 4,896 → 5,064 | 2,388 → 1,732 | 2,766 → 2,110 |
+| [Raft](../results/macos/raft-3.json) | macOS · 3 rounds · ProofSpeed | 115 → 117 | 4,896 → 5,064 | 2,388 → 1,732 | 2,766 → 2,110 |
+| [OEIS A000224](../results/exploratory/proofspeed-a000224.json) | First run · ProofSpeed | 1,901 → — | 96,865 → — | 437,750 → — | 442,356 → — |
+| [OEIS A000224](../results/validation/proofspeed-a000224.json) | Validation · ProofSpeed | 1,901 → — | 96,865 → — | 437,750 → — | 442,356 → — |
+| [OEIS A008578](../results/exploratory/proofspeed-a008578.json) | First run · ProofSpeed | 736 → — | 30,684 → — | 67,579 → — | 71,957 → — |
+| [OEIS A008578](../results/validation/proofspeed-a008578.json) | Validation · ProofSpeed | 736 → — | 30,684 → — | 67,579 → — | 71,957 → — |
+| [OEIS A071685](../results/exploratory/proofspeed-a071685.json) | First run · ProofSpeed | 805 → — | 35,820 → — | 140,591 → — | 146,560 → — |
+| [OEIS A071685](../results/validation/proofspeed-a071685.json) | Validation · ProofSpeed | 805 → — | 35,820 → — | 140,591 → — | 146,560 → — |
+| [OEIS A071685](../results/search-retry/proofspeed-a071685.json) | Batched search · ProofSpeed | 805 → — | 35,820 → — | 140,591 → — | 146,560 → — |
+| [OEIS A077866](../results/exploratory/proofspeed-a077866.json) | First run · ProofSpeed | 589 → — | 23,144 → — | 83,101 → — | 87,318 → — |
+| [OEIS A077866](../results/validation/proofspeed-a077866.json) | Validation · ProofSpeed | 589 → — | 23,144 → — | 83,101 → — | 87,318 → — |
+| [OEIS A077866](../results/search-retry/proofspeed-a077866.json) | Batched search · ProofSpeed | 589 → — | 23,144 → — | 83,101 → — | 87,318 → — |
+
+## Replay work
+
+| Project | Comparison | Kernel allocations | Diagnostic unfolds | Local declarations |
+| --- | --- | ---: | ---: | ---: |
+| [GRH GaloisDefs](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 1,214,424 → 1,197,122 | 12,907 → 11,494 | 123 → 121 |
+| [GRH LineBundles](../results/geometry/grh-pullbacks.json) | pullbacks · Manual hint | 48,536,185 → 19,923,352 | 1,141,976 → 441,187 | 191 → 191 |
+| [GRH ProjectiveSpace](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 24,787,348 → 95,404,175 | 504,402 → 2,163,932 | 104 → 145 |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | section · Manual hint | 95,404,175 → 63,548,210 | 2,163,932 → 1,484,295 | 145 → 145 |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | pullbacks · Manual hint | 95,404,175 → 63,504,553 | 2,163,932 → 1,383,237 | 145 → 145 |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · ProofSpeed | — | 47 → — | 10 → — |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 8,519 → 8,519 | 47 → 47 | 10 → 10 |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Same-model refactor | — | 47 → — | 10 → — |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 8,519 → 7,354 | 47 → 16 | 10 → 10 |
+| [Cantor](../results/validation/proofspeed-cantor.json) | Validation · ProofSpeed | 8,519 → — | 47 → — | 10 → — |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · ProofSpeed | — | 2,109 → — | 28 → — |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · Layout only | 99,306 → 99,306 | 2,109 → 2,109 | 28 → 28 |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · Same-model refactor | 99,306 → 99,084 | 2,109 → 2,114 | 28 → 28 |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · tryAtEachStep | — | 2,109 → — | 28 → — |
+| [Landauer](../results/validation/proofspeed-landauer.json) | Validation · ProofSpeed | 99,306 → — | 2,109 → — | 28 → — |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · ProofSpeed | 100,112,848 → 100,073,718 | 4,684,132 → 4,682,664 | 389 → 389 |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · Layout only | 100,112,848 → 100,112,848 | 4,684,132 → 4,684,132 | 389 → 389 |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · Same-model refactor | — | 4,684,132 → — | 389 → — |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · tryAtEachStep | — | 4,684,132 → — | 389 → — |
+| [Stepping Stones](../results/validation/proofspeed-stones.json) | Validation · ProofSpeed | 100,112,848 → 100,073,718 | 4,684,132 → 4,682,664 | 389 → 389 |
+| [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 930,680 → 924,820 | 10,977 → 10,989 | 175 → 175 |
+| [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 930,680 → 924,820 | 10,977 → 10,989 | 175 → 175 |
+| [Batteries Fin](../results/validation/proofspeed-fin.json) | Validation · ProofSpeed | 930,680 → 924,820 | 10,977 → 10,989 | 175 → 175 |
+| [Counts](../results/first-run/proofspeed-counts.json) | First run · ProofSpeed | 475,218 → 238,789 | 21,587 → 10,791 | 9 → 9 |
+| [Counts](../results/recheck/proofspeed-counts.json) | Recheck · ProofSpeed | 475,218 → 238,789 | 21,587 → 10,791 | 9 → 9 |
+| [Counts](../results/validation/proofspeed-counts.json) | Validation · ProofSpeed | 475,218 → 238,789 | 21,587 → 10,791 | 9 → 9 |
+| [Counts](../results/macos/counts-3.json) | macOS · 3 rounds · ProofSpeed | 475,218 → 239,000 | 21,587 → 10,795 | 9 → 9 |
+| [Counts](../results/macos/counts-5.json) | macOS · 5 rounds · ProofSpeed | 475,218 → 239,000 | 21,587 → 10,795 | 9 → 9 |
+| [Raft](../results/first-run/proofspeed-raft.json) | First run · ProofSpeed | 94,811 → 54,359 | 1,794 → 423 | 18 → 18 |
+| [Raft](../results/recheck/proofspeed-raft.json) | Recheck · ProofSpeed | 94,811 → 54,359 | 1,794 → 423 | 18 → 18 |
+| [Raft](../results/validation/proofspeed-raft.json) | Validation · ProofSpeed | 94,811 → 54,359 | 1,794 → 423 | 18 → 18 |
+| [Raft](../results/macos/raft-3.json) | macOS · 3 rounds · ProofSpeed | 94,811 → 54,359 | 1,794 → 423 | 18 → 18 |
+| [OEIS A000224](../results/exploratory/proofspeed-a000224.json) | First run · ProofSpeed | — | 1,766,687 → — | 439 → — |
+| [OEIS A000224](../results/validation/proofspeed-a000224.json) | Validation · ProofSpeed | 58,792,299 → — | 1,766,687 → — | 439 → — |
+| [OEIS A008578](../results/exploratory/proofspeed-a008578.json) | First run · ProofSpeed | — | 146,385 → — | 213 → — |
+| [OEIS A008578](../results/validation/proofspeed-a008578.json) | Validation · ProofSpeed | 4,632,348 → — | 146,385 → — | 213 → — |
+| [OEIS A071685](../results/exploratory/proofspeed-a071685.json) | First run · ProofSpeed | — | 660,307 → — | 188 → — |
+| [OEIS A071685](../results/validation/proofspeed-a071685.json) | Validation · ProofSpeed | 21,677,795 → — | 660,307 → — | 188 → — |
+| [OEIS A071685](../results/search-retry/proofspeed-a071685.json) | Batched search · ProofSpeed | 21,677,795 → — | 660,307 → — | 188 → — |
+| [OEIS A077866](../results/exploratory/proofspeed-a077866.json) | First run · ProofSpeed | — | 193,363 → — | 197 → — |
+| [OEIS A077866](../results/validation/proofspeed-a077866.json) | Validation · ProofSpeed | 6,564,108 → — | 193,363 → — | 197 → — |
+| [OEIS A077866](../results/search-retry/proofspeed-a077866.json) | Batched search · ProofSpeed | 6,564,108 → — | 193,363 → — | 197 → — |
+
+## Loading and command processing in milliseconds
+
+| Project | Comparison | Frontend imports¹ | Commands¹ | Object read | Replay imports |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [GRH GaloisDefs](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 2,579.61 → 4,092.38 | 1,992.69 → 4,302.49 | 0.10 → 0.13 | 1,399.09 → 2,557.62 |
+| [GRH LineBundles](../results/geometry/grh-pullbacks.json) | pullbacks · Manual hint | 3,744.89 → 3,812.17 | 29,903.93 → 26,934.06 | 0.13 → 0.18 | 2,452.78 → 2,425.37 |
+| [GRH ProjectiveSpace](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 2,632.77 → 4,076.48 | 9,387.28 → 89,139.80 | 0.11 → 0.19 | 1,406.13 → 2,629.36 |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | section · Manual hint | 2,442.69 → 2,385.76 | 55,567.45 → 51,358.00 | 0.14 → 0.18 | 1,381.65 → 1,389.09 |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | pullbacks · Manual hint | 2,383.38 → 2,366.62 | 53,140.45 → 50,059.54 | 0.14 → 0.14 | 1,300.83 → 1,300.48 |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · ProofSpeed | 81.82 → — | 66.41 → — | — | — |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 81.05 → 81.34 | 66.98 → 67.39 | 0.05 → 0.06 | 53.16 → 53.01 |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Same-model refactor | 81.05 → — | 66.98 → — | — | — |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 81.05 → 79.86 | 66.98 → 65.18 | 0.06 → 0.06 | 53.66 → 53.69 |
+| [Cantor](../results/validation/proofspeed-cantor.json) | Validation · ProofSpeed | 110.90 → — | 77.59 → — | 0.06 → — | 82.17 → — |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · ProofSpeed | 98.68 → — | 116.81 → — | — | — |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · Layout only | 85.43 → 85.01 | 117.58 → 114.63 | 0.08 → 0.08 | 56.95 → 56.45 |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · Same-model refactor | 85.43 → 89.09 | 117.58 → 117.17 | 0.08 → 0.07 | 56.66 → 55.77 |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · tryAtEachStep | 85.43 → — | 117.58 → — | — | — |
+| [Landauer](../results/validation/proofspeed-landauer.json) | Validation · ProofSpeed | 103.98 → — | 116.45 → — | 0.07 → — | 75.36 → — |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · ProofSpeed | 151.96 → 139.78 | 35,203.66 → 34,164.76 | 0.21 → 0.21 | 100.97 → 101.27 |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · Layout only | 150.86 → 148.47 | 35,517.39 → 35,192.18 | 0.17 → 0.20 | 97.19 → 98.68 |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · Same-model refactor | 150.86 → — | 35,517.39 → — | — | — |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · tryAtEachStep | 150.86 → — | 35,517.39 → — | — | — |
+| [Stepping Stones](../results/validation/proofspeed-stones.json) | Validation · ProofSpeed | 177.15 → 179.43 | 36,828.68 → 37,013.27 | 0.22 → 0.22 | 136.83 → 137.89 |
+| [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 71.08 → 74.14 | 1,199.35 → 1,208.24 | 0.11 → 0.12 | 52.44 → 53.07 |
+| [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 85.66 → 83.13 | 1,527.53 → 1,459.78 | 0.12 → 0.12 | 61.67 → 62.71 |
+| [Batteries Fin](../results/validation/proofspeed-fin.json) | Validation · ProofSpeed | 91.46 → 89.88 | 1,623.09 → 1,608.29 | 0.14 → 0.14 | 65.70 → 66.28 |
+| [Counts](../results/first-run/proofspeed-counts.json) | First run · ProofSpeed | 111.62 → 115.59 | 216.69 → 157.42 | 0.07 → 0.07 | 77.77 → 73.95 |
+| [Counts](../results/recheck/proofspeed-counts.json) | Recheck · ProofSpeed | 112.28 → 107.13 | 168.62 → 125.08 | 0.07 → 0.06 | 79.40 → 78.65 |
+| [Counts](../results/validation/proofspeed-counts.json) | Validation · ProofSpeed | 80.62 → 81.14 | 154.45 → 114.64 | 0.06 → 0.06 | 54.91 → 54.34 |
+| [Counts](../results/macos/counts-3.json) | macOS · 3 rounds · ProofSpeed | 1,336.88 → 2,926.89 | 4,052.07 → 4,463.62 | 0.98 → 1.16 | 1,623.26 → 1,922.68 |
+| [Counts](../results/macos/counts-5.json) | macOS · 5 rounds · ProofSpeed | 2,715.38 → 3,282.24 | 7,980.57 → 6,012.94 | 0.82 → 1.35 | 2,576.97 → 2,731.92 |
+| [Raft](../results/first-run/proofspeed-raft.json) | First run · ProofSpeed | 101.47 → 97.95 | 110.20 → 101.29 | 0.08 → 0.08 | 67.50 → 67.48 |
+| [Raft](../results/recheck/proofspeed-raft.json) | Recheck · ProofSpeed | 77.12 → 78.72 | 77.42 → 74.47 | 0.06 → 0.06 | 52.47 → 53.60 |
+| [Raft](../results/validation/proofspeed-raft.json) | Validation · ProofSpeed | 104.32 → 105.64 | 82.41 → 77.37 | 0.07 → 0.07 | 76.94 → 77.72 |
+| [Raft](../results/macos/raft-3.json) | macOS · 3 rounds · ProofSpeed | 7,967.40 → 8,511.39 | 9,056.98 → 3,317.01 | 1.60 → 2.24 | 1,820.88 → 2,241.06 |
+| [OEIS A000224](../results/exploratory/proofspeed-a000224.json) | First run · ProofSpeed | 76.20 → — | 13,132.77 → — | — | — |
+| [OEIS A000224](../results/validation/proofspeed-a000224.json) | Validation · ProofSpeed | 93.37 → — | 17,523.26 → — | 0.25 → — | 65.76 → — |
+| [OEIS A008578](../results/exploratory/proofspeed-a008578.json) | First run · ProofSpeed | 93.51 → — | 1,290.25 → — | — | — |
+| [OEIS A008578](../results/validation/proofspeed-a008578.json) | Validation · ProofSpeed | 79.58 → — | 1,471.85 → — | 0.12 → — | 53.05 → — |
+| [OEIS A071685](../results/exploratory/proofspeed-a071685.json) | First run · ProofSpeed | 82.14 → — | 11,235.90 → — | — | — |
+| [OEIS A071685](../results/validation/proofspeed-a071685.json) | Validation · ProofSpeed | 75.77 → — | 10,756.72 → — | 0.11 → — | 52.36 → — |
+| [OEIS A071685](../results/search-retry/proofspeed-a071685.json) | Batched search · ProofSpeed | 84.38 → — | 11,247.92 → — | 0.12 → — | 54.77 → — |
+| [OEIS A077866](../results/exploratory/proofspeed-a077866.json) | First run · ProofSpeed | 79.60 → — | 1,937.16 → — | — | — |
+| [OEIS A077866](../results/validation/proofspeed-a077866.json) | Validation · ProofSpeed | 98.32 → — | 2,553.64 → — | 0.14 → — | 67.31 → — |
+| [OEIS A077866](../results/search-retry/proofspeed-a077866.json) | Batched search · ProofSpeed | 97.62 → — | 2,535.92 → — | 0.11 → — | 62.89 → — |
+
+¹ The frontend was profiled once per file, separately from fresh checker rounds.

@@ -1,0 +1,59 @@
+// Exercise every generated record and UI selection without network or a browser.
+import {readFileSync} from "node:fs";
+import vm from "node:vm";
+import assert from "node:assert/strict";
+
+const html = readFileSync(process.argv[2], "utf8");
+const script = html.match(/<script>([\s\S]+)<\/script>/)?.[1];
+assert(script);
+class Option {
+  constructor(text, value, original, selected) {
+    Object.assign(this, {text, value, original, selected});
+  }
+}
+class Control {
+  constructor(view) {
+    this.dataset = {view};
+    this.value = "";
+    this.innerHTML = "";
+    this.textContent = "";
+  }
+  replaceChildren(...options) {
+    this.options = options;
+    this.length = options.length;
+    this.value = options.find(o => o.selected)?.value;
+  }
+  setAttribute(name, value) { this[name] = value; }
+  querySelectorAll() { return Array.from({length: 5}, () => ({})); }
+  focus() {}
+}
+const ids = new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(([,id])=>[id,new Control()]));
+const tabs = ["time","memory","size"].map(n=>new Control(n));
+const document = {
+  getElementById: id => ids.get(id),
+  querySelectorAll: key => {
+    assert.equal(key, ".tabs button");
+    return tabs;
+  },
+};
+const context = vm.createContext({document, Option});
+vm.runInContext(script, context);
+const rows = vm.runInContext("records", context);
+for (const [n, row] of rows.entries()) {
+  const click = {target: {closest: () => ({dataset:{id:n}})}};
+  ids.get("comparisons").onclick(click);
+  for (const [control, key] of [["project","case"],["run","revision"],["method","method"]]) {
+    assert.equal(ids.get(control).value, row[key]);
+    ids.get(control).onchange();
+  }
+  for (const tab of tabs) {
+    tab.onclick();
+    assert.equal(tab["aria-pressed"], "true");
+    assert.equal(ids.get("name").textContent, row.module);
+    const rendered = [...ids.values()].map(c => c.textContent + c.innerHTML).join("");
+    assert(!/undefined|NaN|Infinity/.test(rendered), row.record);
+    assert(rendered.includes(row.record));
+    assert(ids.get("metrics").innerHTML.includes("<tr>"));
+  }
+}
+console.log("PASS", rows.length, "records in all three views");

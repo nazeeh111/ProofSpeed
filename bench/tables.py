@@ -1,0 +1,105 @@
+"""GitHub tables from the release receipts, with the same units and scopes as the CSV."""
+from __future__ import annotations
+
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from bench.report import ROOT, catalog, measure
+
+
+def display(value, scale):
+    if value is None:
+        return "—"
+    if scale == 1:
+        return f"{value:,.0f}"
+    return f"{value/scale:,.2f}"
+
+
+def paired(row, key, scale=1):
+    a, b = (measure(row[k].get(key)) for k in "AB")
+    if a is None and b is None:
+        return "—"
+    return f"{display(a, scale)} → {display(b, scale)}"
+
+
+def records():
+    rows = catalog()
+    order = ["GRH", "Held out", "Development", "Exploratory"]
+    return sorted(rows, key=lambda x: (order.index(x["group"]), x["case"]))
+
+
+def link(row):
+    suffix = " · [compact](../" + row["other"] + ")" if "other" in row else ""
+    return f"[{row['case']}](../{row['record']}){suffix}"
+
+
+def title(row):
+    if row["method"] == "Upstream editions":
+        return "Readable → compact"
+    return row["revision"] + " · " + row["method"]
+
+
+def render():
+    rows = records()
+    text = ['''# Comparison index
+
+Each project name links to the raw readings. Each paired cell shows the
+reference → trial median. An em dash means the corresponding measurement is
+unavailable. Observed upstream editions can have different roots. Checked
+controls do not supply a release package. The [protocol](measurements.md)
+explains the design, thresholds, failed attempts and limitations.
+
+The first comparison of the three held-out projects is the primary result.
+Rechecks, validation, extra tools and exploratory files have separate rows.
+Each timed phase runs in its own process, except that kernel replay is
+measured inside the Lean process. Timing components overlap.
+
+## Coverage and decisions
+''']
+    for group in ["GRH", "Held out", "Development", "Exploratory"]:
+        text.extend([f"### {group}", "",
+                     "| Project | Run and method | Readings per side¹ | Changed bodies in trial | Outcome |",
+                     "| --- | --- | ---: | ---: | --- |"])
+        for row in rows:
+            if row["group"] != group:
+                continue
+            a, b = (len(row[x].get("kernel", [])) for x in "AB")
+            n = f"{a} / {b}" if a != b else str(a) if a else "—"
+            changed = len(row["changes"]) if row["B"] and not row.get("other") else "—"
+            reason = ". ".join(r[:1].upper() + r[1:] for r in row["reasons"])
+            verdict = row["status"] + (". " + reason if reason else "")
+            text.append(f"| {link(row)} | {title(row)} | {n} | {changed} | {verdict} |")
+        text.append("")
+    text.extend(["¹ Fresh kernel samples. A slash separates unequal counts for the two sides.",
+                 "A failed candidate can have no time even when source compilation was attempted.", ""])
+    rates = [
+        ("Replay and export in milliseconds", 10**6,
+         [("kernel", "Kernel"), ("lean", "Lean process"), ("export", "Export")]),
+        ("Additional checkers in milliseconds", 10**6,
+         [("lean4lean", "Lean4Lean"), ("nanoda", "Nanoda"), ("leanchecker", "Lean from export")]),
+        ("Peak resident memory in MiB", 1 << 20,
+         [("lean_rss", "Lean"), ("lean4lean_rss", "Lean4Lean"), ("nanoda_rss", "Nanoda"),
+          ("leanchecker_rss", "Lean from export"), ("export_rss", "Export")]),
+        ("Source and theorem size", 1,
+         [("lines", "Lines"), ("bytes", "Source bytes"), ("proofs", "Theorem nodes"), ("values", "All value nodes")]),
+        ("Replay work", 1, [("alloc", "Kernel allocations"), ("unfolds", "Diagnostic unfolds"),
+                             ("decl", "Local declarations")]),
+        ("Loading and command processing in milliseconds", 10**6,
+         [("load", "Frontend imports¹"), ("frontend", "Commands¹"), ("read", "Object read"),
+          ("imports", "Replay imports")])]
+    for desc, scale, fields in rates:
+        text.extend([f"## {desc}", "", "| Project | Comparison | " + " | ".join(s for _, s in fields) + " |",
+                     "| --- | --- |" + " ---: |" * len(fields)])
+        for row in rows:
+            if not any(k in row[x] for k, _ in fields for x in "AB"):
+                continue
+            text.append(f"| {link(row)} | {title(row)} | " +
+                        " | ".join(paired(row, k, scale) for k, _ in fields) + " |")
+        text.append("")
+    text.append("¹ The frontend was profiled once per file, separately from fresh checker rounds.\n")
+    return "\n".join(text)
+
+
+if __name__ == "__main__":
+    (ROOT / "docs/results.md").write_text(render())
