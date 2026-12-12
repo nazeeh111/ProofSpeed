@@ -2,6 +2,10 @@ name: Read benchmark receipts
 on:
   workflow_dispatch:
     inputs:
+      source_costs:
+        type: boolean
+        description: Extract theorem diagnostics from the fixed small or large compiler runs
+        default: false
       run:
         description: ProofSpeed GRH or comparison run number (Actions run ID)
         type: string
@@ -48,6 +52,12 @@ jobs:
           SOURCE_RUN: ${{ inputs.run }}
           DATASET: ${{ matrix.name }}
         run: gh run download "$SOURCE_RUN" -R "$GITHUB_REPOSITORY" -n "$DATASET" -D "$RUNNER_TEMP/data"
+      - name: Read original diagnostic counts for the structural comparisons
+        if: inputs.source_costs
+        env:
+          SOURCE_RUN: ${{ inputs.run }}
+          DATASET: ${{ matrix.name }}
+        run: python3 bench/costs.py --input "$RUNNER_TEMP/data" --run "$SOURCE_RUN" --dataset "$DATASET"
       - run: python3 bench/receipts.py "$RUNNER_TEMP/data" info
       - run: python3 bench/receipts.py "$RUNNER_TEMP/data" original
       - run: python3 bench/receipts.py "$RUNNER_TEMP/data" candidate
