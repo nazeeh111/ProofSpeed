@@ -5,13 +5,13 @@ on:
       mode:
         type: choice
         description: Reproduce a measured trial or verify a registered archive
-        options: [rebuild, import]
+        options: [rebuild, import, standalone]
         default: rebuild
       package:
         type: choice
         description: An accepted module with a recorded gate
-        options: [grh-compact-geometry, grh-pullbacks, grh-compact-pullbacks, grh-compact-combined, grh-ext, grh-compact-ext, grh-lift, grh-compact-lift]
-        default: grh-compact-geometry
+        options: [grh-compact-combined, grh-pullbacks, grh-compact-pullbacks, grh-lift, grh-compact-lift]
+        default: grh-compact-combined
 permissions:
   contents: read
   actions: read
@@ -27,15 +27,24 @@ jobs:
         with:
           persist-credentials: false
       - name: Install pinned tools and fetch the precise edition
+        if: inputs.mode != 'standalone'
         run: bench/grh-tools.sh "$PACKAGE"
       - name: Retrieve only the registered package
-        if: inputs.mode == 'import'
+        if: inputs.mode != 'rebuild'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 bench/geometry/archives.py --fetch "$RUNNER_TEMP/registered" --only "$PACKAGE"
           tar -xzf "$RUNNER_TEMP/registered/$PACKAGE.tar.gz" -C "$RUNNER_TEMP"
+      - name: Install from the archive alone and compile a new Lake client
+        if: inputs.mode == 'standalone'
+        run: |
+          ulimit -s unlimited
+          bench/toolchain.sh 4.35.0 "$RUNNER_TEMP/lean"
+          export PATH="$RUNNER_TEMP/lean/bin:$PATH"
+          python3 bench/geometry/standalone.py --install "$PACKAGE" "$RUNNER_TEMP/ProofSpeed"
       - name: Rebuild measured source and check the contract and closure
+        if: inputs.mode != 'standalone'
         env:
           MODE: ${{ inputs.mode }}
         run: |
