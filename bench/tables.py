@@ -31,7 +31,7 @@ def records():
 
 def link(row):
     suffix = " · [compact](../" + row["other"] + ")" if "other" in row else ""
-    if row.get("same_host"):
+    if row.get("same_host") or row.get("independent_pairs"):
         return f"[{row['case']} · pairs](../{row['record']}) · [interfaces](../{row['second']})"
     if row.get("whole"):
         return (f"[{row['case']} · {row['left'].lower()}](../{row['record']})"
@@ -69,15 +69,16 @@ measured inside the Lean process. Timing components overlap.
         for row in rows:
             if row["group"] != group:
                 continue
-            a, b = (len(row[x].get("kernel", [])) for x in "AB")
+            key = "nanoda" if row.get("independent_pairs") else "kernel"
+            a, b = (len(row[x].get(key, [])) for x in "AB")
             n = f"{a} / {b}" if a != b else str(a) if a else "—"
-            changed = (len(row["changes"]) if "decl" in row["B"] and
+            changed = (len(row["changes"]) if ("decl" in row["B"] or row.get("independent_pairs")) and
                        row["method"] != "Upstream editions" else "—")
             reason = ". ".join(r[:1].upper() + r[1:] for r in row["reasons"])
             verdict = row["status"] + (". " + reason if reason else "")
             text.append(f"| {link(row)} | {title(row)} | {n} | {changed} | {verdict} |")
         text.append("")
-    text.extend(["¹ Fresh kernel samples. A slash separates unequal counts for the two sides.",
+    text.extend(["¹ Fresh Lean kernel samples, or Nanoda processes in the paired Nanoda rows. A slash separates unequal counts.",
                  "A failed candidate can have no time even when source compilation was attempted.", ""])
     rates = [
         ("Replay and export in milliseconds", 10**6,

@@ -32,6 +32,43 @@ grows from 96,784 to 98,169 in readable `LineBundles`. Replay allocations
 fall from 48,536,185 to 16,831,054. In compact `ProjectiveSpace`, the
 corresponding allocation counts are 95,404,175 and 60,412,300.
 
+## Why an unedited file can get cheaper
+
+We compiled both complete projects through `Main`, compared the two versions
+within each edition and repeated every affected module's compilation
+against its own imports. The [full results](projects.md) separate the
+single graph readings from the paired runs. In each edition four source
+edits changed compiled proofs in eight modules. The unchanged files account
+for 287.77 million of the 319.48 million fewer replay allocations in the
+readable edition and 118.52 million of the 153.51 million in the compact
+edition. Those counts include work performed by the stock kernel.
+
+One example is [the final simplification in DenseComplexPoints](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/General/Geometry/DenseComplexPoints.lean#L182-L184).
+The source still calls `simp [pull_comp]`. In Lean 4.35.0, the simplifier
+can [omit the proof for a definitional equality](https://github.com/leanprover/lean4/blob/eb6cafb7290e8bd5f2937522d8d804f58f02bafc/src/Lean/Meta/Tactic/Simp/Rewrite.lean#L109-L130)
+under the [default configuration](https://github.com/leanprover/lean4/blob/eb6cafb7290e8bd5f2937522d8d804f58f02bafc/src/Init/MetaTypes.lean#L355-L358).
+The kernel must then check the conversion. In the original compiled value,
+the reference reader found no direct use of `New.LineBundle.pull_comp`.
+After the field proof replaced `rfl`, the new value refers to the theorem
+directly. Its diagnostic unfolds fell from **206,983 to 2,717** as the
+proof grew from 3,439 to 3,448 expression nodes.
+
+The largest observed downstream drop was in
+[`New.Variety.hasClassLaws_picClass`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Shimura/ThetaModuli/FamilyFromPoints.lean#L776-L814).
+It went from 4,209,922 to 5,070 unfolds. Neither body contains a direct
+reference to the four tracked names. The comparison isolates a change in
+the imports and does not identify an individual rewrite step responsible
+for the entire difference.
+
+The [readable diagnostic run](../results/downstream/48963079973.json)
+reproduced 1,017 entries per version and found 13 changed proofs. The
+[compact run](../results/downstream/48963901234.json) reproduced 823
+entries per version and found 15 changed proofs. **All 28 proof values
+grew.** One compact proof, `exists_isPullbackVia`, used 415 more diagnostic
+allocations out of nearly nine million and had an unchanged unfold count.
+The performance guard operates on modules, with diagnostic rechecks outside
+the timed process.
+
 ## Where the costs come from
 
 In the readable file, [two pullback theorems](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/General/Geometry/LineBundles.lean#L618-L622)

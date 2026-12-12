@@ -10,6 +10,7 @@ from .inspect import explanations, measure_original, measurements_text, replay_t
 from .package import rollback
 from .project import Project, path_entry
 from .verify import verify
+from .tree import verify_tree
 from .run import Rejected, read, report_target, write_report
 
 
@@ -69,6 +70,13 @@ def parser():
     v.add_argument("--engine", action="append", choices=["nanoda", "lean4lean", "leanchecker"])
     v.add_argument("--json", type=Path)
     v.add_argument("--export", type=Path, help="write the checked theorem closure to a new .ndjson or .gz file")
+    u = sub.add_parser("verify-tree", parents=[common], help="compare and recheck two complete local import graphs")
+    u.add_argument("package", type=Path, help="separately built candidate project")
+    u.add_argument("--map", type=Path, help="compare a supplied complete declaration map against the recomputed map")
+    u.add_argument("--check", type=Path, help="same additional consumer statements to check on both sides")
+    u.add_argument("--engine", action="append", choices=["nanoda", "lean4lean", "leanchecker"])
+    u.add_argument("--json", type=Path, help="write coverage, declaration map and kernel receipts")
+    u.add_argument("--export", type=Path, help="preserve the checked theorem closure")
     r = sub.add_parser("rollback", help="restore the original proof file in an emitted package")
     r.add_argument("package", type=Path)
     return cli
@@ -88,10 +96,16 @@ def main(argv=None):
             raise Rejected("usage", "--declarations requires a --json output path")
         work = (args.work or args.project / ".proofspeed").resolve()
         path_entry(work)
-        if args.command in {"survey", "profile", "verify", "replay-tree"}:
+        if args.command in {"survey", "profile", "verify", "replay-tree", "verify-tree"}:
             target = args.json or (work / "survey.json" if args.command == "survey" else None)
             if target:
                 report_target(target, args.command)
+        if args.command == "verify-tree":
+            if args.map and args.json and args.map.resolve() == args.json.resolve():
+                raise Rejected("output", "use separate paths for the input map and the JSON report")
+            if args.export and (args.export.is_symlink() or args.export.exists() or
+                                args.json and args.export.resolve() == args.json.resolve()):
+                raise Rejected("output", "use a new, separate export destination")
         project = Project(args.project, args.module, args.timeout)
         if args.command == "replay-tree":
             report = replay_tree(project, args.trace, declarations=args.declarations)
@@ -112,6 +126,17 @@ def main(argv=None):
             report = survey(project, work, target, fresh=args.fresh)
             print(f"Index written to {target}")
             return 0 if report["complete"] else 1
+        if args.command == "verify-tree":
+            data = verify_tree(project, args.package, work, args.engine or ["nanoda"],
+                               args.check, args.export, args.map)
+            if args.json:
+                write_report(args.json, args.command, data)
+            info = data["counts"]
+            print(f"Verified {info['modules']} local modules, {info['declarations']:,} entries, "
+                  f"{info['changed']} changed proofs and {len(data['axioms'])} public theorem roots")
+            for name, axioms in data["axioms"].items():
+                print(f"  {name}  " + (", ".join(axioms) or "axiom-free"))
+            return 0
         if args.command == "verify":
             if args.export and args.json and args.export.resolve() == args.json.resolve():
                 raise Rejected("output", "use separate paths for the export and the JSON report")

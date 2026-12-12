@@ -16,7 +16,7 @@ from bench.graph import expected, tracked, verify_graph
 from bench.paired import protocol, scope
 from bench.receipts import notice
 from bench.whole import PIN, STATEMENTS, TARGET, plan
-from proofspeed_cli.check import FOUNDATIONS
+from proofspeed_cli.tree import combine, counts
 from proofspeed_cli.inspect import replay_tree
 from proofspeed_cli.package import rollback
 from proofspeed_cli.project import module_path, pins
@@ -25,7 +25,6 @@ from proofspeed_cli.run import digest, save, sha
 FILES = {"lean-toolchain", "lake-manifest.json", "lakefile.toml", "LICENSE", "NOTICE", "UPSTREAM.txt",
          "ATTRIBUTION.md", "README.md", "proofspeed/original.txt", "proofspeed/change.diff",
          "proofspeed/state.json", "proofspeed/Check.lean", "proofspeed/declarations.json"}
-STABLE = ("name", "kind", "universes", "type_hash", "kernel_replayed", "private", "internal")
 
 
 def path(name):
@@ -35,52 +34,6 @@ def path(name):
 def client():
     return "import Main\n" + "".join(
         f"example : {goal} := {name}\n#print axioms {name}\n" for name, goal in STATEMENTS.items())
-
-
-def combine(left, right, changes):
-    """Use actual structural comparison results for the change bits.
-
-    Lean hashes are convenience labels. They never establish equality.
-    Repeated names in different modules have separate records.
-    """
-    need(left.keys() == right.keys() and changes.keys() <= right.keys(), "incomplete declaration tables")
-    result = {}
-    for module in sorted(left):
-        a, b = ({r["name"]: r for r in obj[module]} for obj in (left, right))
-        need(len(a) == len(left[module]) and len(b) == len(right[module]) and a.keys() == b.keys(),
-             f"unmatched declarations in {module}")
-        changed = set(changes.get(module, {}).get("changed", []))
-        need(changed <= b.keys(), "unknown changed declaration")
-        records = []
-        for name in sorted(b):
-            old, new = a[name], b[name]
-            need(all(old[k] == new[k] for k in STABLE), f"identity changed in {module}.{name}")
-            if new["kernel_replayed"]:
-                need(set(new["axioms"]) <= set(old["axioms"]) <= set(FOUNDATIONS),
-                     f"additional axiom for {module}.{name}")
-            else:
-                need(old["axioms"] is None and new["axioms"] is None, "runtime value has axioms")
-            if name in changed:
-                need(new["kind"] == "theorem" and new["kernel_replayed"], "unexpected body change")
-            else:
-                need(old["value_hash"] == new["value_hash"], f"unreported body change in {module}.{name}")
-            records.append({**new, "changed": name in changed, "original_axioms": old["axioms"],
-                            "original_value_hash": old["value_hash"], "original_value_nodes": old["value_nodes"]})
-        result[module] = records
-    return result
-
-
-def counts(rows):
-    entries = [r for batch in rows.values() for r in batch]
-    proofs = [r for r in entries if r["kind"] == "theorem"]
-    return {"modules": len(rows), "declarations": len(entries), "theorems": len(proofs),
-            "changed": sum(r["changed"] for r in entries),
-            "replayed": sum(r["kernel_replayed"] for r in entries),
-            "axioms_removed": sum(r["axioms"] != r["original_axioms"] for r in entries),
-            "original_theorem_nodes": sum(r["original_value_nodes"] for r in proofs),
-            "theorem_nodes": sum(r["value_nodes"] for r in proofs),
-            "original_value_nodes": sum(r["original_value_nodes"] for r in entries),
-            "value_nodes": sum(r["value_nodes"] for r in entries)}
 
 
 def credit(edition):

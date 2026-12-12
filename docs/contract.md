@@ -127,8 +127,9 @@ A hard error never authorizes an unverified rewrite.
 
 ## Comparing complete builds
 
-For GRH, the [project comparison](../bench/interfaces.py) reads both sets of
-compiled module parts. It compares the exported and full declaration tables
+The [complete project verifier](../proofspeed_cli/tree.py) reads both sets
+of compiled module parts. The [GRH comparison](../bench/interfaces.py)
+uses this same structural check. It compares the exported and full declaration tables
 for *every* local module, including generated names and all definition
 bodies. It collects changed proof names using actual expression equality.
 A changed module then goes through the module checker against the original

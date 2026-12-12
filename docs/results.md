@@ -89,7 +89,7 @@ measured inside the Lean process. Timing components overlap.
 | [OEIS A077866](../results/validation/proofspeed-a077866.json) | Validation · ProofSpeed | 5 / 0 | — | Original retained. Tactic search failed |
 | [OEIS A077866](../results/search-retry/proofspeed-a077866.json) | Batched search · ProofSpeed | 5 / 0 | — | Original retained. Partial search, completed 21 sites. Contract rejected the candidate |
 
-¹ Fresh kernel samples. A slash separates unequal counts for the two sides.
+¹ Fresh Lean kernel samples, or Nanoda processes in the paired Nanoda rows. A slash separates unequal counts.
 A failed candidate can have no time even when source compilation was attempted.
 
 ## Replay and export in milliseconds

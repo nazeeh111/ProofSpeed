@@ -29,6 +29,14 @@ jobs:
         run: bench/checked-tools.sh "$RUNNER_TEMP/tools"
       - name: Check decision rules, receipts and reports
         run: python3 -m unittest discover -s tests
+      - name: Compare a multi-module edit and reject map and dependency drift
+        run: |
+          if ! python3 tests/verify_tree.py > "$RUNNER_TEMP/verify-tree.log" 2>&1; then
+            cat "$RUNNER_TEMP/verify-tree.log"
+            python3 -c 'import pathlib,sys; print("::error title=Complete verification::" + pathlib.Path(sys.argv[1]).read_text()[-2200:].replace("%", "%25").replace("\n", "%0A"))' "$RUNNER_TEMP/verify-tree.log"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/verify-tree.log"
       - name: Reject altered statements and unapproved axioms
         run: python3 tests/contracts.py
       - name: Test import graphs and checkpoint reuse

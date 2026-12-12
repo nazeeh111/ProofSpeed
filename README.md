@@ -91,6 +91,8 @@ values fell from 2,388 to 1,732 expression nodes.
 ```sh
 bin/proofspeed survey examples/Triangles Bench --work .work/survey
 bin/proofspeed replay-tree checked/Counts Bench.Counts --trace Counts.edges
+bin/proofspeed verify-tree examples/Triangles Bench.Counts checked/Counts \
+  --check examples/Triangles/Check.lean --json .work/compared.json
 bin/proofspeed compile examples/Triangles Bench.Counts --repeat 5 \
   --check examples/Triangles/Check.lean --out .work/optimized
 cat .work/optimized/proofspeed/change.diff
@@ -99,6 +101,8 @@ bin/proofspeed rollback .work/optimized
 
 The output path must be new. Repeating the survey uses module checkpoints.
 The trace shows which public theorems actually use a local declaration.
+[`verify-tree`](docs/cli.md#compare-two-complete-projects) compares both
+compiled projects and recomputes the complete declaration map.
 Compilation collects fresh acceptance measurements. Use `#proofspeed`
 inside Lean for a read-only diagnostic on one theorem.
 

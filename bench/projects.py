@@ -7,6 +7,8 @@ from bench.cases import ROOT
 from bench.evidence import need
 from bench.geometry.rebuild import recipe
 from bench.graph import BASE, check_link
+from bench.paired import slowdowns
+from bench.export_pairs import slowdowns as export_slowdowns
 from proofspeed_cli.run import read
 
 
@@ -68,11 +70,25 @@ def source_size(build):
     return size
 
 
-def observation(parts):
+def term_sizes(runs):
+    result = {}
+    for entry in runs.values():
+        if "library" not in entry:
+            continue
+        counts = entry["library"]["library"]["counts"]
+        for which, prefix in (("reference_run", "original_"), ("build_run", "")):
+            run = entry["interfaces"][which]
+            size = {k: counts[prefix + k] for k in ("theorem_nodes", "value_nodes")}
+            need(result.setdefault(run, size) == size, "inconsistent expression counts")
+    return result
+
+
+def observation(parts, sizes=None):
     graph = parts["graph"]
     tree = graph["tree"]
     info = {"source": source_size(parts["build"]), "declarations": tree["count"],
             "closure_count": tree["closure_count"], "module_count": len(tree["modules"])}
+    info.update((sizes or {}).get(parts["build"]["source_run"], {}))
     sample = {"lean": {**graph["process"], **tree}}
     if "lean4lean" in parts:
         sample["lean4lean"] = parts["lean4lean"]["result"]
@@ -99,7 +115,9 @@ def comparisons():
     def path(entry):
         return "results/downstream/" + entry["source_run"] + ".json"
 
-    for a, b, editions in complete_pairs(project_runs()):
+    runs = project_runs()
+    sizes = term_sizes(runs)
+    for a, b, editions in complete_pairs(runs):
         left = a["build"]
         right = b["build"]
         changed = b.get("interfaces", {}).get("interfaces", {}).get("changes", {})
@@ -119,20 +137,33 @@ def comparisons():
                 "record": path(a["graph"]), "second": path(b["graph"]), "whole": True,
                 "modules": [left["total"], right["total"]], "extra": extra,
                 "run": a["graph"]["source_run"]}
-        yield fields, observation(a), observation(b)
+        yield fields, observation(a, sizes), observation(b, sizes)
+        if not editions and "export_pairs" in b:
+            trial = b["export_pairs"]
+            issues = export_slowdowns(trial)
+            labels = {**fields, "module": "Main · five-root closure", "method": "Paired Nanoda",
+                      "independent_pairs": True, "status": "Flagged" if issues else "Observed",
+                      "reasons": issues, "record": path(trial), "second": path(b["interfaces"]),
+                      "run": trial["source_run"], "extra": {"A": {"Nanoda": path(a["nanoda"])},
+                                                           "B": {"Nanoda": path(b["nanoda"])}}}
+            def rooted(side):
+                samples = [r["result"] for r in trial["export_pairs"] if r["side"] == side]
+                return {"export_count": samples[0]["nanoda"]["declarations"]}, samples
+            yield labels, rooted("original"), rooted("rewrite")
         if editions or "pairs" not in b:
             continue
         pairs = b["pairs"]
+        issues = slowdowns(pairs)
         labels = {**fields, "method": "Paired graph replay", "same_host": True,
-                  "status": "Observed", "reasons": [], "record": path(pairs),
+                  "status": "Flagged" if issues else "Observed", "reasons": issues, "record": path(pairs),
                   "second": path(b["interfaces"]), "run": pairs["source_run"],
                   "focus": len(pairs["protocol"]["focus"]),
                   "extra": {"A": {"graph": path(a["graph"])}, "B": {"graph": path(b["graph"])}}}
-        yield labels, paired_observation(a, pairs, "original"), paired_observation(b, pairs, "rewrite")
+        yield labels, paired_observation(a, pairs, "original", sizes), paired_observation(b, pairs, "rewrite", sizes)
 
 
-def paired_observation(parts, paired, label):
-    info = observation(parts)[0]
+def paired_observation(parts, paired, label, sizes=None):
+    info = observation(parts, sizes)[0]
     info.pop("export_count", None)
     rows = []
     for row in paired["pairs"]:

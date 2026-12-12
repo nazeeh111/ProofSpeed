@@ -82,6 +82,74 @@ modules the compiler accepts. [Reproduction instructions](project-checks.md#alte
     return text
 
 
+def export_tables(trials):
+    paired = [p for p in trials if "export_pairs" in p]
+    if not paired:
+        return []
+    text = ["""
+## Three independent checker pairs
+
+Each row uses one runner and three fresh pairs. Original leads in pairs
+one and three. Each version is exported anew and checked with single-threaded
+Nanoda. The five-root declaration counts, axioms and uncompressed SHA-256
+must match the separate reference for that build. We verify the digest
+outside the process timers. The rows give median process times and median
+peak RSS. These runs use different machines from the stock graph pairs.
+
+| Comparison | Export seconds | Export MiB | Nanoda seconds | Nanoda MiB | Faster Nanoda checks |
+| --- | ---: | ---: | ---: | ---: | ---: |"""]
+    for parts in paired:
+        rec = parts["export_pairs"]
+        a, b = ([row["result"] for row in rec["export_pairs"] if row["side"] == label]
+                for label in ("original", "rewrite"))
+        cells = []
+        for phase in ("export", "nanoda"):
+            for key, scale in (("wall_ns", 1e9), ("peak_rss_bytes", 2**20)):
+                cells.append(" → ".join(f"{median(r[phase][key] for r in side)/scale:,.2f}" for side in (a, b)))
+        n = sum(x["nanoda"]["wall_ns"] > y["nanoda"]["wall_ns"] for x, y in zip(a, b, strict=True))
+        text.append(f"| {link(rec, title(parts))} | " + " | ".join(cells) + f" | {n} / {len(a)} |")
+    return text
+
+
+def library_tables(runs, trials):
+    from bench.fullcheck import selection
+    ready = [p for p in trials if "library" in p]
+    if not ready:
+        return []
+    accepted, vetoes = selection(runs)
+    text = ["""
+## Complete automatic libraries
+
+The [archive builder](../bench/bundles.py) checks each module-qualified
+entry, including generated names. The proof-node counts sum expression
+objects within each theorem value, including internal helpers. Total value
+nodes also include definitions and compiler-only entries. Repeated names
+in sibling modules are counted separately. These measurements and physical
+source lengths answer different questions.
+
+| Comparison | Theorems | Original → emitted proof nodes | Original → emitted value nodes | Fewer axioms¹ | Release |
+| --- | ---: | ---: | ---: | ---: | --- |"""]
+    for item in ready:
+        rec = item["library"]
+        archive = rec["library"]["archive"]
+        observed = rec["library"]["counts"]
+        install = f"../results/full-libraries/{rec['edition']}.json"
+        outcome = f"[Checked]({install})" if archive in accepted else (
+            "Withheld. " + ". ".join(vetoes[archive]["reasons"]) if archive in vetoes else "Pending")
+        text.append(f"| {link(rec, title(item))} | {observed['theorems']:,} | "
+                    f"{observed['original_theorem_nodes']:,} → {observed['theorem_nodes']:,} | "
+                    f"{observed['original_value_nodes']:,} → {observed['value_nodes']:,} | "
+                    f"{observed['axioms_removed']:,} | {outcome} |")
+    text.append("""
+¹ Count of local entries with a strict decrease in the transitive axiom
+set. An increase fails the contract. Runtime-only entries have no axiom
+claim. Each approved complete archive also requires a [cold installation,
+new client and independent replay](project-checks.md#assemble-a-complete-lake-library)
+and the [paired slowdown checks](../bench/SPLIT.md#complete-library-follow-up).
+The separate module packages retain their own paired decisions.""")
+    return text
+
+
 def work_tables(runs, trials):
     ready = [p for p in trials if "graph" in p and "interfaces" in p
              and "graph" in runs[p["interfaces"]["reference_run"]]]
@@ -185,6 +253,10 @@ means no verified reading for that scope. The [module trials](grh.md)
 determine which rewrites pass the performance guard. These full builds
 test integration and show where time goes.
 
+- **Lift** uses the two automatic passes for structure fields and quotients.
+- **Pullbacks** uses four supplied proofs.
+- **Combined** uses the four supplied proofs and one coordinate proof.
+
 ## Build coverage
 
 The two editions start at the same upstream commit. Within an edition,
@@ -222,7 +294,9 @@ against the original parents with the per-declaration axiom check. See
         total = sum(len(entry["changed"]) for entry in obj["changes"].values())
         text.append(f"| {link(receipt, title(item))} | {len(obj['counts'])} | {obj['checked']:,} | "
                     f"{total} | {len(obj['changes'])} |")
+    text.extend(library_tables(runs, trials))
     text.extend(paired_tables(runs, trials))
+    text.extend(export_tables(trials))
     text.append("""
 ## Single observations on separate runners
 
@@ -276,7 +350,8 @@ The probe follows actual references in local types and values from the
 five named results, including generated helpers. Imported external modules
 cannot depend on the local graph. An unchanged wrapper can still use a
 rewritten theorem indirectly. Each list below gives the public results
-whose closure includes the named proof. `All five` refers to the following
+whose closure includes the named proof. An arrow marks a change from the
+original build to the rewrite. `All five` refers to the following
 declarations.
 """)
     for name in STATEMENTS:
@@ -288,10 +363,17 @@ declarations.
         target = TARGET[item["build"]["edition"]]
         changed = item["interfaces"]["interfaces"]["changes"][target]["changed"]
         text += ["", "### " + title(item), ""]
+        original = runs[item["interfaces"]["reference_run"]].get("graph", {}).get("tree", {})
+        def summary(obj, name):
+            roots = obj.get("used_by", {}).get(name)
+            if roots is None:
+                return "Not traced"
+            if set(roots) == set(STATEMENTS):
+                return "All five"
+            return ", ".join(f"`{n}`" for n in roots) if roots else "None of the five"
         for name in sorted(changed):
-            roots = graph["used_by"].get(name)
-            status = "Not traced" if roots is None else ("All five" if set(roots) == set(STATEMENTS)
-                     else ", ".join(f"`{n}`" for n in roots) if roots else "None of the five")
+            left, right = summary(original, name), summary(graph, name)
+            status = left if left == right else left + " → " + right
             text.append(f"- `{name}` — {status}")
 
     text.append("""

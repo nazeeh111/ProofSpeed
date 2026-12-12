@@ -19,7 +19,8 @@ from bench.geometry.rebuild import recipe
 from bench.graph import verify_build
 from bench.receipts import notice
 from bench.whole import STATEMENTS, TARGET, plan
-from proofspeed_cli.project import Project, module_path, path_entry
+from proofspeed_cli.project import Project, module_path
+from proofspeed_cli.tree import compare_objects
 from proofspeed_cli.run import read, save, sha
 
 
@@ -74,25 +75,7 @@ def restore(messages):
 
 
 def compare(p, old, new, order):
-    rows = {}
-    for start in range(0, len(order), 48):
-        names = order[start:start + 48]
-        batch, _ = p.json("interfaces", [p.probe, "inventory", old, new, *names])
-        need(set(batch) == set(names) and not rows.keys() & batch.keys(), "incomplete interface batch")
-        rows.update(batch)
-    # Deliberately use the original import objects on both sides for each
-    # differing proof. The candidate may not borrow a larger axiom allowance.
-    env = dict(p.env)
-    imports = [d for d in env["LEAN_PATH"].split(os.pathsep) if Path(d).resolve() != new]
-    env["LEAN_PATH"] = os.pathsep.join([path_entry(old), *imports])
-    changes = {}
-    for name in order:
-        if not rows[name]["changed"]:
-            continue
-        rel = module_path(name).with_suffix(".olean")
-        result, _ = p.json("contract", [p.probe, "compare", old / rel, new / rel], env=env)
-        need(result == rows[name], "different proof changes on replay")
-        changes[name] = {**result, "replayed": True}
+    rows, changes = compare_objects(p, old, new, order)
     return {"checked": sum(v["checked"] for v in rows.values()), "changes": changes,
             "ordered_modules_sha256": digest(sorted(rows)), "counts": [rows[n]["checked"] for n in sorted(rows)]}
 

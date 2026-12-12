@@ -6,6 +6,10 @@ means no verified reading for that scope. The [module trials](grh.md)
 determine which rewrites pass the performance guard. These full builds
 test integration and show where time goes.
 
+- **Lift** uses the two automatic passes for structure fields and quotients.
+- **Pullbacks** uses four supplied proofs.
+- **Combined** uses the four supplied proofs and one coordinate proof.
+
 ## Build coverage
 
 The two editions start at the same upstream commit. Within an edition,
@@ -152,13 +156,68 @@ every module with a changed proof or allocation count, even if it regressed.
 | `Lib.Shimura.ThetaGroup.SectionLifts` | 3 | -6,447,960 |
 
 
+## Reductions in the affected proofs
+
+We recompiled every module with a proof difference against its own
+prebuilt imports and checked every declaration against the corresponding
+stored build. The following diagnostic rechecks count unfolds outside
+the timed runs. Their cost is separate from stock replay. Each source
+link for an unchanged client points to the upstream declaration. A
+link in the heading gives the raw diagnostics, including the four most
+frequently unfolded constants and the references to the tracked laws.
+
+A direct reference means the name occurs in the proof value. It can
+occur in an implicit argument. Absence does not exclude an indirect
+dependency. The rightmost column lists newly referenced tracked laws.
+See [how to reproduce](project-checks.md#inspect-proof-changes-in-unedited-clients).
+
+### [Readable · lift](../results/downstream/48963079973.json)
+
+| Changed proof | Value nodes | Unfolds | New direct references |
+| --- | ---: | ---: | --- |
+| [`New.Variety.hasClassLaws_picClass`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Shimura/ThetaModuli/FamilyFromPoints.lean#L776) | 11,443 → 11,897 | 4,209,922 → 5,070 | — |
+| [`New.Variety.isLinear_and_pairing_eq_of_reduction`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Shimura/Deformation/TangentBound.lean#L270) | 18,489 → 18,517 | 1,517,357 → 438,712 | `New.LineBundle.pull_comp` |
+| [`New.ThetaObject.HasSpanningCoords.eq_and_comp_toFamily_eq_of_hom`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Shimura/ThetaModuli/ThetaFamilyRigidity.lean#L589) | 7,637 → 7,668 | 1,108,759 → 444,842 | `New.LineBundle.pull_comp` |
+| [`New.Variety.exists_thetaFamily_of_points`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Shimura/ThetaModuli/FamilyFromPoints.lean#L1022) | 28,931 → 29,268 | 637,576 → 246,686 | `New.LineBundle.pull_comp` |
+| [`New.IsSeparatingFamily.exists_map_of_coords`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/General/Geometry/DenseComplexPoints.lean#L157) | 3,439 → 3,448 | 206,983 → 2,717 | `New.LineBundle.pull_comp` |
+| [`New.Variety.exists_maps_of_riemann_relation`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Shimura/ThetaModuli/FamilyFromPoints.lean#L640) | 10,048 → 10,111 | 201,388 → 3,230 | — |
+| [`New.ThetaFamily.IsPointOf.eq_iff`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Shimura/IntegralModel/UniversalFamily.lean#L798) | 21,506 → 21,571 | 205,676 → 12,169 | `New.LineBundle.pull_id` |
+| [`New.Variety.exists_sections_of_translation_stable`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Shimura/ArcExtension.lean#L282) | 23,739 → 23,761 | 210,803 → 18,333 | `New.LineBundle.pull_id` |
+| `New.Pic.pull_comp` | 223 → 568 | 196,355 → 57 | `New.LineBundle.pull_comp` |
+| `New.LineBundle.pull_comp` | 53 → 580 | 196,300 → 382 | — |
+| `New.Pic.pull_id` | 146 → 335 | 192,511 → 27 | `New.LineBundle.pull_id` |
+| `New.LineBundle.pull_id` | 30 → 354 | 192,491 → 98 | — |
+| [`New.Variety.IsSectionLift.comp`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Shimura/ThetaGroup.lean#L241) | 22,987 → 23,427 | 113,563 → 33,925 | `New.LineBundle.pull_comp`, `New.LineBundle.pull_id` |
+
+### [Compact · lift](../results/downstream/48963901234.json)
+
+| Changed proof | Value nodes | Unfolds | New direct references |
+| --- | ---: | ---: | --- |
+| [`isLinear_and_pairing_eq_of_reduction`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Shimura/Uniformisation/LiftedIsogenies.lean#L164) | 26,181 → 26,209 | 1,508,281 → 429,636 | `LineBundle.pull_comp` |
+| [`ThetaObject.IsRigid.eq_of_hom`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Shimura/Uniformisation/LiftedIsogenies.lean#L137) | 6,513 → 6,551 | 1,097,748 → 433,852 | `LineBundle.pull_comp` |
+| [`exists_thetaFamily_of_points`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Shimura/ThetaModuli/FamilyFromPoints.lean#L78) | 94,966 → 95,267 | 950,261 → 558,141 | `LineBundle.pull_comp` |
+| [`IsSeparatingFamily.exists_map_of_coords`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/General/Geometry/SeparatingPoints.lean#L79) | 3,192 → 3,201 | 206,062 → 1,960 | `LineBundle.pull_comp` |
+| [`exists_sections_of_translation_stable`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Shimura/ThetaGroup/ComplexComparison.lean#L69) | 26,126 → 26,138 | 207,035 → 14,562 | `LineBundle.pull_id` |
+| [`IsTranslationLift.pow`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Shimura/ThetaGroup/ThetaStructure.lean#L19) | 1,443 → 1,466 | 433,444 → 239,034 | `LineBundle.pull_id` |
+| [`ThetaFamily.IsPointOf.eq_iff`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Shimura/IntegralModel/UniversalPoints.lean#L196) | 38,556 → 38,612 | 245,090 → 51,615 | `LineBundle.pull_id` |
+| `Pic.pull_comp` | 267 → 556 | 196,362 → 57 | `LineBundle.pull_comp` |
+| `LineBundle.pull_comp` | 53 → 580 | 196,300 → 382 | — |
+| `Pic.pull_id` | 185 → 323 | 192,533 → 27 | `LineBundle.pull_id` |
+| `LineBundle.pull_id` | 30 → 354 | 192,491 → 98 | — |
+| `LineBundle.exists_picClass_eq_pull_hyperplane` | 15,485 → 15,734 | 89,619 → 9,742 | `LineBundle.pull_comp` |
+| [`IsSectionLift.comp`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Shimura/ThetaGroup/SectionLifts.lean#L171) | 28,370 → 28,997 | 114,043 → 34,446 | `LineBundle.pull_comp`, `LineBundle.pull_id` |
+| [`locallyQuasiFinite_of_pull_picClass`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Shimura/ThetaGroup/SectionLifts.lean#L23) | 3,653 → 3,777 | 91,033 → 11,928 | `LineBundle.pull_comp` |
+| [`exists_isPullbackVia`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Shimura/ThetaGroup/SectionLifts.lean#L134) | 21,110 → 21,144 | 209,200 → 209,200 | `LineBundle.pull_id` |
+
+
 ## Which final results use the edits?
 
 The probe follows actual references in local types and values from the
 five named results, including generated helpers. Imported external modules
 cannot depend on the local graph. An unchanged wrapper can still use a
 rewritten theorem indirectly. Each list below gives the public results
-whose closure includes the named proof. `All five` refers to the following
+whose closure includes the named proof. An arrow marks a change from the
+original build to the rewrite. `All five` refers to the following
 declarations.
 
 - `riemannHypothesis`
@@ -170,14 +229,14 @@ declarations.
 ### Readable · lift
 
 - `New.LineBundle.pull_comp` — All five
-- `New.LineBundle.pull_id` — All five
+- `New.LineBundle.pull_id` — None of the five → All five
 - `New.Pic.pull_comp` — All five
 - `New.Pic.pull_id` — All five
 
 ### Readable · pullbacks
 
 - `New.LineBundle.pull_comp` — All five
-- `New.LineBundle.pull_id` — All five
+- `New.LineBundle.pull_id` — None of the five → All five
 - `New.Pic.pull_comp` — All five
 - `New.Pic.pull_id` — All five
 
@@ -185,7 +244,7 @@ declarations.
 
 - `LineBundle.exists_picClass_eq_pull_hyperplane` — All five
 - `LineBundle.pull_comp` — All five
-- `LineBundle.pull_id` — All five
+- `LineBundle.pull_id` — None of the five → All five
 - `Pic.pull_comp` — All five
 - `Pic.pull_id` — All five
 - `ProjSpace.exists_isHomogCoords` — All five
@@ -194,7 +253,7 @@ declarations.
 
 - `LineBundle.exists_picClass_eq_pull_hyperplane` — All five
 - `LineBundle.pull_comp` — All five
-- `LineBundle.pull_id` — All five
+- `LineBundle.pull_id` — None of the five → All five
 - `Pic.pull_comp` — All five
 - `Pic.pull_id` — All five
 

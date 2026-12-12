@@ -14,6 +14,8 @@ from .run import Rejected, read, sha
 
 def check_map(rows, profile, changed, restored):
     """Check the part of the declaration map observable from the reloaded output."""
+    if not isinstance(rows, list):
+        raise Rejected("verify", "expected a module map, use verify-tree for a complete graph")
     decls = profile["declarations"]
     lookup = {row["name"]: row for row in rows}
     if len(lookup) != len(rows) or set(lookup) != {d["name"] for d in decls}:

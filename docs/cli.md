@@ -152,6 +152,51 @@ Rollback is idempotent. It refuses changed backups and source edits made
 since emission. The diff, decision and map remain a record of the original
 compilation. Verification detects that the restored module is the original.
 
+## Compare two complete projects
+
+Use `verify-tree` when an edited file is a dependency of the root module,
+or when the distribution includes a full graph map. Supply a separately
+trusted original and the corresponding root name. Start in the ProofSpeed
+checkout. This small example verifies a one-module graph.
+
+```sh
+bin/proofspeed verify-tree examples/Triangles Bench.Counts checked/Counts \
+  --check examples/Triangles/Check.lean --json .work/compared.json
+```
+
+For a complete GRH archive, extract it beside the ProofSpeed checkout into
+a new directory. Prepare the matching Lean 4.35.0 probe. Set `original`
+to the upstream edition directory and `library` to the extracted
+`ProofSpeed` directory. Fetch the pinned Mathlib cache in each, then run
+
+```sh
+bin/proofspeed verify-tree "$original" Main "$library" \
+  --map "$library/proofspeed/declarations.json" --timeout 18000 \
+  --json .work/verified-grh.json
+```
+
+Both Lake projects must use the same Lean release and the same locked
+dependency list. The verifier builds them, checks a consumer on both
+sides and replays every local module against the actual imports. It
+compares both visibility levels, rechecks changed proof groups against
+the original parents, and computes an axiom allowance for every local
+entry. `--map` is optional. It requires an exact match with a complete
+map or the map in an earlier `verify-tree` report. The per-module maps
+distributed with the smaller libraries use the separate `verify` command.
+
+By default Nanoda checks a fresh export of the candidate root module's
+public theorems, including imported dependencies. Use `--export FILE.gz`
+to retain those checked bytes. `--engine` options replace the default.
+With `--engine lean4lean`, the checker must report the same local module set
+and declaration additions as the stock kernel. The command uses one
+process per independently addressable module prefix. Its report records
+individual wall times and peaks, their time sum and the maximum process
+peak. If one prefix selects extra objects, verification fails. A checker
+failure stops the comparison. If necessary the verifier
+also runs Lean from export, as in `verify`. The report describes the
+current builds. It does not repeat a performance decision. A full check
+can take hours.
+
 ## Import the diagnostic in Lean
 
 In another Lean 4.36.0 Lake project, a local dependency can point to the checkout.

@@ -11,6 +11,10 @@ class PublicEvidence(unittest.TestCase):
     def test_live_comparisons(self):
         self.assertEqual((ROOT / "docs/results.md").read_text(), comparisons())
 
+    def test_complete_build_tables(self):
+        from bench.project_tables import render
+        self.assertEqual((ROOT / "docs/projects.md").read_text(), render())
+
     def test_build_index(self):
         cases = project_runs()
         for key, item in run_index(cases).items():

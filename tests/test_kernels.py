@@ -47,3 +47,16 @@ class KernelReports(unittest.TestCase):
         record["result"]["export"]["roots"] = PIN["roots"][:-1]
         with self.assertRaises(Rejected):
             validate(record, state, None)
+
+
+class Lean4LeanPrefixes(unittest.TestCase):
+    def test_matching_prefixes_are_disjoint(self):
+        from proofspeed_cli.tree import checker_groups
+        names = ["Foo.Bar.Leaf", "Foo.Barn", "Main", "Foo.Bar", "Other.A", "Other.B"]
+        rows = [{"module": n} for n in names]
+        groups = checker_groups(rows)
+        self.assertEqual(set(groups), {"Foo.Bar", "Foo.Barn", "Main", "Other.A", "Other.B"})
+        self.assertEqual([x["module"] for x in groups["Foo.Bar"]], ["Foo.Bar.Leaf", "Foo.Bar"])
+        self.assertCountEqual([r["module"] for g in groups.values() for r in g], names)
+        with self.assertRaises(Rejected):
+            checker_groups(rows + rows[:1])

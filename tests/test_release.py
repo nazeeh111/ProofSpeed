@@ -63,8 +63,8 @@ class Release(unittest.TestCase):
                 target = root / filename
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(text)
-                for command in ["profile", "verify", "survey", "replay-tree"]:
-                    args = [command, str(root), "T"] + ([str(root / "Package")] if command == "verify" else [])
+                for command in ["profile", "verify", "survey", "replay-tree", "verify-tree"]:
+                    args = [command, str(root), "T"] + ([str(root / "Package")] if command in ("verify", "verify-tree") else [])
                     with patch("proofspeed_cli.__main__.Project") as project, redirect_stderr(io.StringIO()):
                         self.assertEqual(main([*args, "--json", str(target)]), 1)
                         project.assert_not_called()
@@ -73,6 +73,12 @@ class Release(unittest.TestCase):
             write_report(report, "profile", {"n": 1})
             write_report(report, "profile", {"n": 2})
             self.assertEqual(read(report)["n"], 2)
+            source = root / "input-map.json"
+            write_report(source, "verify-tree", {"declarations": {}})
+            with patch("proofspeed_cli.__main__.Project") as project, redirect_stderr(io.StringIO()):
+                self.assertEqual(main(["verify-tree", str(root), "T", str(root / "Package"),
+                                       "--json", str(source), "--map", str(source)]), 1)
+                project.assert_not_called()
             with self.assertRaises(Rejected):
                 write_report(report, "verify", {})
 

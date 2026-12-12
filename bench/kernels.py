@@ -17,17 +17,10 @@ from bench.graph import BASE, expected, verify_build, verify_graph
 from bench.checkpoint import RestoredProject
 from bench.receipts import notice
 from bench.whole import PIN, plan
-from proofspeed_cli.check import FOUNDATIONS, independent, lean4lean_count, tools
+from proofspeed_cli.check import FOUNDATIONS, independent, tools
+from proofspeed_cli.tree import local_receipt
 from proofspeed_cli.project import Build
 from proofspeed_cli.run import read, save, sha
-
-
-def local_receipt(text, modules, expected):
-    count = lean4lean_count(text, {"replay_commands": expected})
-    seen = re.findall(r"^replaying ([\w.]+)\s*$", text, re.M)
-    need(sorted(seen) == sorted(modules), "Lean4Lean checked a different module set")
-    need(len(re.findall("^adding ", text, re.M)) == count, "incomplete addition log")
-    return {"declarations": count, "modules": len(seen), "modules_sha256": digest(sorted(seen))}
 
 
 def command_count(graph):
