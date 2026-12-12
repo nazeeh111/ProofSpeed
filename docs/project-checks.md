@@ -125,13 +125,14 @@ python3 bench/whole.py "$project" .work/before-l4l-files original \
   --resume .work/before --kernel lean4lean-files --graph .work/before-lean/graph.json
 ```
 
-The hosted version partitions the sorted module list into even and odd
-positions. Each of two runners checks its modules sequentially. The
-collector requires both disjoint lists, the same checker and matching
+The hosted version distributes the sorted module list cyclically over two
+or four runners. Each checks its modules sequentially. We added the
+four-runner option after repeated interruptions of the readable project.
+The collector requires all disjoint lists, the same checker and matching
 hashes for every local object part. It reports the **sum of subprocess
 times** and the **maximum per-process peak RSS**. These aggregates include
 repeated startup and import costs. They are distinct from elapsed time on
-one machine and from the memory used by two concurrent checkers. The raw
+one machine and from the memory used by concurrent checkers. The raw
 records retain each process and its module.
 
 Single-process attempts on the
@@ -249,6 +250,33 @@ used a normal Lake build after restoring a checkpoint. Only records with
 `objects` identify every local object part by a combined SHA-256 and verify
 that those inputs stayed unchanged. Matched export trials also require the
 exact original export digest from the corresponding standalone run.
+
+## Pair Lean4Lean on the complete import graph
+
+For the two automatic builds we ran a separate matched comparison after
+seeing the variation among unrelated runners. The original and rewritten
+version of each module run consecutively on the same machine. This takes
+many hours and does not use the one-process checker mode. From the same
+two checkpoints, run
+
+```sh
+python3 bench/whole.py "$project" .work/paired-lean4lean grh-lift \
+  --resume .work/after --checker-pairs .work/before
+```
+
+The command performs three rounds, recording each individual process in
+`checker-pairs.json`. The hosted workflow assigns the sorted module names
+cyclically to four workers. The local command runs all four lists in
+sequence. The order within each pair alternates by round, worker and
+module position. A mismatch in worker coverage, input fingerprints,
+module identity or the count of declarations checked fails collection.
+
+A round's time adds every subprocess duration across the four workers.
+Its RSS is the largest peak of any one process. The reported changes
+compare medians of the three complete rounds. The separate subtotal uses
+only modules with changed theorem bodies. The
+[complete-package rule](../bench/SPLIT.md#matched-lean4lean-follow-up-for-complete-packages)
+applies to all modules.
 
 ## Assemble a complete Lake library
 

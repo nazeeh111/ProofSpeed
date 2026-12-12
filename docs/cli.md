@@ -231,6 +231,31 @@ need no ProofSpeed dependency.
 
 ## Toolchain and project limits
 
+The [cross-platform checks](../results/toolchains.json) compiled the
+same Counts and Raft sources on Linux x86-64 and macOS arm64 with
+Lean 4.35.0 and 4.36.0. The [four clean jobs](https://github.com/nazeeh111/ProofSpeed/actions/runs/48979005358)
+built the Lean extension, rechecked the original and rewritten
+expressions, used the downstream examples and ran Lean4Lean, Lean from
+export and Nanoda. They also verified rollback. For each Lean release,
+the uncompressed export digest agreed across both systems.
+
+| Lean | Counts export | Raft export | Axioms of `ICE4_gap_false` before and after |
+| --- | ---: | ---: | --- |
+| 4.35.0 | 48 declarations | 1,013 declarations | `propext`, `Quot.sound` |
+| 4.36.0 | 48 declarations | 1,041 declarations | `propext`, `Quot.sound`, `Classical.choice` |
+
+The Raft file is a source port. Its upstream version uses Lean 4.28.0.
+A version change can change the proof produced by a tactic. Keep the pin
+fixed when comparing a rewrite with the original. The distributed Counts
+and Raft packages and their performance results use 4.36.0. The GRH
+experiments use 4.35.0 on Linux.
+
+To repeat the small correctness checks, build the matching probe and
+Lean4Lean as described here, then run
+`python3 bench/portable.py 4.36.0 .work/ports36`. For 4.35.0, replace
+the version and specify a different new directory. Temporary copies
+receive the selected toolchain pin. The original files are untouched.
+
 The driver accepts Lean 4.36.0 and 4.35.0 at the [recorded commits](../proofspeed_cli/project.py).
 Build a separate probe for each release. With a matching Lean and Lake on
 PATH, an isolated 4.35.0 build can be made as follows.

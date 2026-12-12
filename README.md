@@ -20,17 +20,26 @@ Each trial used five fresh Linux pairs. Lean4Lean and Nanoda were also
 faster on both modules. The [diff](bench/geometry/grh-lift.diff) shows how
 proofs about quotient classes reuse the corresponding line bundle laws.
 
-The effect reached all five final theorems. Across the [complete readable
-project](docs/projects.md), four edits changed 13 compiled proofs in eight
-modules. Replay used **2.93% fewer kernel allocations** across all 803
-modules. Most of the reduction was in files whose source did not change.
+Across the [complete readable project](docs/projects.md), four edits
+changed 13 compiled proofs in eight modules and reached all five final
+theorems. In [four pairs on one host](results/downstream/48963086268.json)
+median kernel replay fell **3.62% across all 803 modules**, from 1,364.86
+to 1,315.49 seconds. All four pairs were faster. The eight affected modules
+alone went from 86.27 to 43.92 seconds. Most of the reduction in kernel
+allocations came from files whose source did not change.
+
+The [automatic compact build](results/downstream/48963905323.json) was
+faster in three of four pairs. Its median across all 794 modules rose
+**0.22%** for kernel time and **0.32%** for whole-process time. The eight
+affected modules took 38.6% less kernel time. The complete compact result
+is too close to call.
 
 A [separate five-term trial](docs/grh.md) with supplied proofs reduced
 compact `ProjectiveSpace` kernel time by 67.5%. The source grew by 38
 lines. An [unrelated Raft module](checked/Raft/) saw a 45.1% kernel
 reduction and a 3.8% reduction in whole Lean process time.
 
-These are module results on development inputs. **The frozen compiler
+GRH and Raft are development inputs. **The frozen compiler
 kept the originals on all three held-out projects.** Two additional GRH
 trials were withheld because Nanoda was slower in every pair.
 [Measurements and limitations](docs/measurements.md) gives the full

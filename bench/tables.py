@@ -31,7 +31,7 @@ def records():
 
 def link(row):
     suffix = " · [compact](../" + row["other"] + ")" if "other" in row else ""
-    if row.get("same_host") or row.get("independent_pairs"):
+    if row.get("same_host") or row.get("independent_pairs") or row.get("paired_modules"):
         return f"[{row['case']} · pairs](../{row['record']}) · [interfaces](../{row['second']})"
     if row.get("whole"):
         return (f"[{row['case']} · {row['left'].lower()}](../{row['record']})"
@@ -71,24 +71,28 @@ measured inside the Lean process. Timing components overlap.
         for row in rows:
             if row["group"] != group:
                 continue
-            key = "nanoda" if row.get("independent_pairs") else "kernel"
+            key = ("lean4lean_files" if row.get("paired_modules") else
+                   "nanoda" if row.get("independent_pairs") else "kernel")
             a, b = (len(row[x].get(key, [])) for x in "AB")
             n = f"{a} / {b}" if a != b else str(a) if a else "—"
-            changed = (len(row["changes"]) if ("decl" in row["B"] or row.get("independent_pairs")) and
+            changed = (len(row["changes"]) if ("decl" in row["B"] or row.get("independent_pairs") or row.get("paired_modules")) and
                        row["method"] != "Upstream editions" else "—")
             reason = ". ".join(r[:1].upper() + r[1:] for r in row["reasons"])
             verdict = row["status"] + (". " + reason if reason else "")
             text.append(f"| {link(row)} | {title(row)} | {n} | {changed} | {verdict} |")
         text.append("")
-    text.extend(["¹ Fresh Lean kernel samples, or Nanoda processes in the paired Nanoda rows. A slash separates unequal counts.",
+    text.extend(["¹ Lean kernel samples, Nanoda processes or Lean4Lean rounds for the paired rows. A slash separates unequal counts.",
                  "A failed candidate can have no time even when source compilation was attempted.", ""])
     rates = [
         ("Replay and export in milliseconds", 10**6,
          [("kernel", "Kernel"), ("lean", "Lean process"), ("export", "Export")]),
         ("Additional checkers in milliseconds", 10**6,
          [("lean4lean", "Lean4Lean"), ("nanoda", "Nanoda"), ("leanchecker", "Lean from export")]),
+        ("Lean4Lean process sums in seconds", 10**9,
+         [("lean4lean_files", "All modules"), ("lean4lean_changed", "Changed modules")]),
         ("Peak resident memory in MiB", 1 << 20,
-         [("lean_rss", "Lean"), ("lean4lean_rss", "Lean4Lean"), ("nanoda_rss", "Nanoda"),
+         [("lean_rss", "Lean"), ("lean4lean_rss", "Lean4Lean"), ("lean4lean_files_rss", "Lean4Lean module maximum"),
+          ("nanoda_rss", "Nanoda"),
           ("leanchecker_rss", "Lean from export"), ("export_rss", "Export")]),
         ("Source and theorem size", 1,
          [("lines", "Lines"), ("bytes", "Source bytes"), ("proofs", "Theorem nodes"), ("values", "All value nodes")]),

@@ -8,6 +8,15 @@ without a target list or replacement terms. Median kernel replay fell
 `ProjectiveSpace`. Entire Lean process times fell by 45.4% and 32.0%.
 Lean4Lean and Nanoda also took less time in both five-pair trials.
 
+Across all 803 readable modules, the automatic rewrite changed 13
+compiled proofs in eight modules. The median of four fresh kernel
+replays fell **3.62%**, from 1,364.86 to 1,315.49 seconds. Whole-process
+time fell 4.29% and peak RSS fell 7.92%. The [paired results](https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/docs/projects.md)
+show the variation between rounds. The automatic compact build had a 0.22%
+higher median kernel time across all 794 modules and a 38.6% lower median
+in the eight changed modules. There is no whole-project speedup claim for
+this case.
+
 Five supplied proof terms reduced median kernel replay in the compact GRH
 `ProjectiveSpace` module from **7.84 to 2.55 seconds** over five Linux pairs.
 The full Lean replay process fell from 10.56 to 5.21 seconds and Nanoda from
@@ -18,9 +27,9 @@ The readable field-only trial and the compact coordinate-only trial were
 withheld because Nanoda was slower in every pair. The release guard checks
 consistent slowdowns as well as medians. The automatic Raft rewrite reduced
 kernel time from 10.42 to 5.72 ms
-and total Lean replay time from 144.23 to 138.72 ms. These are module trials
-on development inputs. The frozen compiler kept the original proofs on
-all three held-out projects.
+and total Lean replay time from 144.23 to 138.72 ms. GRH and Raft are development inputs. The frozen compiler kept the original proofs on
+all three held-out projects. A separate 7,909-line file also retained the
+original after the compiler rejected six proposals under the proof contract.
 
 [Getting started](https://github.com/nazeeh111/ProofSpeed/tree/v0.1.0) ·
 [GRH instructions](https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/docs/grh.md) ·

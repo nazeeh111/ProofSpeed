@@ -201,6 +201,28 @@ The same two [proof terms](../bench/arrangements-refactor.json) are stored
 separately to preserve the first three controls' original input checksum.
 The other controls use the previous layout and tactic tools.
 
+The [compiler](../results/large/proofspeed-arrangements.json) completed
+all 24 selected search sites and proposed six edits. The contract rejected
+the candidate. The original 925 entries stayed in place. Five fresh
+original measurements gave a kernel median of 2.68 seconds. The importer
+checked both public geometry results and printed the expected axioms.
+This outcome is separate from the primary three-project comparison.
+
+The [matched controls](../results/large-controls/proofspeed-arrangements.json)
+include three additional trials. The layout edit left all proof
+values unchanged. The one-shot model edit changed both proofs and moved
+median kernel replay from 2,706.28 to 2,705.44 ms, below the 5% threshold.
+tryAtEachStep ran for the entire 40-minute allowance without returning
+a batch. The timeout left the proposed edits unmeasured.
+
+The [external layout tool](../results/golf/proofspeed-arrangements.json)
+reported 128 parser errors on its comment-stripped input, starting at
+line 54, column 9. The
+[pinned joiner](https://github.com/user8485720/grh-golf-entry/blob/18efe4cdfb90f3a4d895aca766377f3c61f831dc/tools/join_tactics.py#L186-L190)
+exits at this stage, before producing a candidate. The benchmark records
+this as inapplicable. No candidate size, timing or failed kernel check
+is inferred from it.
+
 ### Additional arithmetic proofs
 
 Four [additional arithmetic files](../results/exploratory/) from one OEIS
@@ -270,6 +292,13 @@ For that mode the report gives the sum of process times and the highest
 individual peak RSS. Repeated imports contribute to the sum. Processes
 on different hosts can overlap. [The reproduction guide](project-checks.md#measure-fresh-processes)
 explains how to run both modes. A failed invocation supplies no timing.
+
+In the first compact isolated comparison the sum of process times was
+about 35% higher for the automatic build. Of the extra 1,521 seconds,
+about 1,501 came from modules whose proof expressions agreed. The two
+runs used different hosts. We then added [matched Lean4Lean pairs](project-checks.md#pair-lean4lean-on-the-complete-import-graph)
+as another veto for both complete packages. This later check cannot
+approve a rewrite that failed any other requirement.
 
 ### Five-root exports from complete upstream builds
 

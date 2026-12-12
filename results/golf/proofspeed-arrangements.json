@@ -1,0 +1,142 @@
+{
+  "data": {
+    "blocks": {
+      "golf": {
+        "measurements": {
+          "case": "arrangements",
+          "failed_process": null,
+          "kind": "golf",
+          "layout": {
+            "exit_code": 2,
+            "first_error": "54:9: expected token",
+            "lean_parser": "4.35.0",
+            "original": "25376f04a54e435ad5f0c2ed655d2a5aadd3db7582b87c51178fb194d5eecd6b",
+            "parser_errors": 128,
+            "pin": {
+              "rev": "18efe4cdfb90f3a4d895aca766377f3c61f831dc",
+              "url": "https://github.com/user8485720/grh-golf-entry.git"
+            },
+            "stage": "layout_input",
+            "stripped_sha256": "90c7c91b22364bb8762c87caccee3fee2ed7bec867e361be5182029b78cb4ea0"
+          },
+          "original": {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "closure_count": 3801,
+            "compile": {
+              "exit_code": 0,
+              "peak_rss_bytes": 1500684288,
+              "system_ns": 300519000,
+              "user_ns": 29003105000,
+              "wall_ns": 29276854705
+            },
+            "consumer": {
+              "process": {
+                "exit_code": 0,
+                "peak_rss_bytes": 492761088,
+                "system_ns": 56472000,
+                "user_ns": 99835000,
+                "wall_ns": 156422934
+              },
+              "sha256": "40a5e549a065365f4a3d179ae6142209dc4bc15820d79db9648e5532f77a1274"
+            },
+            "declarations": 925,
+            "frontend": {
+              "elaboration_ns": 30442013156,
+              "header_ns": 953873,
+              "load_ns": 82665996,
+              "process": {
+                "exit_code": 0,
+                "peak_rss_bytes": 2582589440,
+                "system_ns": 468648000,
+                "user_ns": 30559204000,
+                "wall_ns": 30849324431
+              }
+            },
+            "source": {
+              "bytes": 417991,
+              "lines": 7909,
+              "olean_bytes": 14291640,
+              "sha256": "25376f04a54e435ad5f0c2ed655d2a5aadd3db7582b87c51178fb194d5eecd6b"
+            },
+            "theorem_nodes": 566843,
+            "theorems": 669,
+            "type_nodes": 68625,
+            "unfolds": 551240,
+            "value_nodes": 597957
+          },
+          "stage": "layout_input",
+          "status": "not applicable"
+        },
+        "sha256": "40cb02e45a36baa16d52aabfbbe597a8856cfa142c2c4d7992cdf662270d1f0a"
+      }
+    },
+    "environment": {
+      "cache": {
+        "checkpoint": "not used for acceptance",
+        "imports": "prebuilt",
+        "page_cache": "uncontrolled",
+        "process": "fresh",
+        "threads": 1
+      },
+      "case": "arrangements",
+      "commit": "f3d0afa88a6ab262e2eec7b1f101b04ca2fdb710",
+      "compiler_passes": [
+        "share",
+        "symmetry",
+        "lemma",
+        "decide",
+        "certificate",
+        "ext",
+        "lift"
+      ],
+      "engine_sha256": {
+        "lean4lean": "acbcb1573597b5b14adcd1c61ac77f7e58dde750de5a684768b426260f1509fb",
+        "leanchecker": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+        "nanoda": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8"
+      },
+      "host": {
+        "cpu_count": 4,
+        "machine": "x86_64",
+        "python": "3.12.3",
+        "system": "Linux"
+      },
+      "input": {
+        "adapter": "standalone",
+        "license": "MIT",
+        "module": "FORM20619Arrangements",
+        "repo": "sntntHb/form-20619-haridis-arrangements",
+        "rev": "d2d76ee28405a79016d5dd455bcf5eeba27a6409",
+        "sha256": "25376f04a54e435ad5f0c2ed655d2a5aadd3db7582b87c51178fb194d5eecd6b",
+        "source": "FORM20619Arrangements.lean",
+        "upstream_lean": "4.36.0"
+      },
+      "kernel": "7.0.0-1018-aws",
+      "lean": "4.36.0",
+      "measurement_sha256": "d04a029e54773ea64694ee444b3e200fef41328f8e105facb41518b7a201f0b8",
+      "module": "FORM20619Arrangements",
+      "performance_guard": "median-and-paired-v1",
+      "pins": {
+        "lake-manifest.json": "aba5f8ffaa17a402973b413cabd9572e4da3d3d84db04122d7440cf930343e7c",
+        "lakefile.toml": "9dcd4b715438f61f3254d57237617634fba8d5aecd1dd08bd8f2df781056e8ac",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      },
+      "proofspeed": "0.1.0",
+      "schema": 1,
+      "workflow_run": "48977588167"
+    }
+  },
+  "job": {
+    "conclusion": "success",
+    "id": 150645991397,
+    "name": "proofspeed-arrangements",
+    "ref": "31ff0f8349839bfc315d078ccfc9adb892aa8d6c"
+  },
+  "reader_run": 48978655695,
+  "repository": "nazeeh111/ProofSpeed",
+  "schema": 1,
+  "source_run": 48977588167
+}

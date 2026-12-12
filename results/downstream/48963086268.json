@@ -1,0 +1,466 @@
+{
+  "build_run": "48955618747",
+  "cache": {
+    "checkpoint": "not used for acceptance",
+    "imports": "external imports prebuilt, local objects replayed",
+    "page_cache": "uncontrolled",
+    "process": "fresh",
+    "threads": 1
+  },
+  "commit": "01f196fc50660ac9bd7293285d1b042ad1af9f15",
+  "edition": "grh",
+  "host": {
+    "cpu_count": 4,
+    "machine": "x86_64",
+    "python": "3.12.3",
+    "system": "Linux"
+  },
+  "lean": "4.35.0",
+  "local_rebuild": false,
+  "pairs": [
+    {
+      "allocations_sha256": "6e84efc831b36bebd5212d6f0b6cd96787799adfeecb2335fece635d6c565794",
+      "audit_ns": 118031381194,
+      "focus": {
+        "Lib.General.Geometry.DenseComplexPoints": {
+          "kernel_allocations": 10818860,
+          "kernel_ns": 1330862890
+        },
+        "Lib.General.Geometry.LineBundles": {
+          "kernel_allocations": 48536643,
+          "kernel_ns": 6096973421
+        },
+        "Lib.Shimura.ArcExtension": {
+          "kernel_allocations": 20497645,
+          "kernel_ns": 2698775248
+        },
+        "Lib.Shimura.Deformation.TangentBound": {
+          "kernel_allocations": 184950405,
+          "kernel_ns": 19634418961
+        },
+        "Lib.Shimura.IntegralModel.UniversalFamily": {
+          "kernel_allocations": 51303226,
+          "kernel_ns": 6048205736
+        },
+        "Lib.Shimura.ThetaGroup": {
+          "kernel_allocations": 53321183,
+          "kernel_ns": 7116437053
+        },
+        "Lib.Shimura.ThetaModuli.FamilyFromPoints": {
+          "kernel_allocations": 221588908,
+          "kernel_ns": 31059641115
+        },
+        "Lib.Shimura.ThetaModuli.ThetaFamilyRigidity": {
+          "kernel_allocations": 121309890,
+          "kernel_ns": 13194525313
+        }
+      },
+      "import_ns": 29125161248,
+      "kernel_allocations": 10920176004,
+      "kernel_ns": 1370752765083,
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 10074783744,
+        "system_ns": 16359091000,
+        "user_ns": 1475468855000,
+        "wall_ns": 1519569494730
+      },
+      "read_ns": 104713229,
+      "scope_sha256": "e086d95ee947d0c05be2347acd23bb9281a510a6d8455819a5621d4d8ab70aa8",
+      "side": "original"
+    },
+    {
+      "allocations_sha256": "dbeb155fa5e54eae760f246022f9c059eb52cb35b57e7f0c9fe3a098ff5cfe92",
+      "audit_ns": 115607203388,
+      "focus": {
+        "Lib.General.Geometry.DenseComplexPoints": {
+          "kernel_allocations": 2555100,
+          "kernel_ns": 309728303
+        },
+        "Lib.General.Geometry.LineBundles": {
+          "kernel_allocations": 16831512,
+          "kernel_ns": 2131918367
+        },
+        "Lib.Shimura.ArcExtension": {
+          "kernel_allocations": 12504623,
+          "kernel_ns": 1606152774
+        },
+        "Lib.Shimura.Deformation.TangentBound": {
+          "kernel_allocations": 145861423,
+          "kernel_ns": 16118055529
+        },
+        "Lib.Shimura.IntegralModel.UniversalFamily": {
+          "kernel_allocations": 43292891,
+          "kernel_ns": 4852941161
+        },
+        "Lib.Shimura.ThetaGroup": {
+          "kernel_allocations": 50078102,
+          "kernel_ns": 6613442902
+        },
+        "Lib.Shimura.ThetaModuli.FamilyFromPoints": {
+          "kernel_allocations": 29598657,
+          "kernel_ns": 3606214387
+        },
+        "Lib.Shimura.ThetaModuli.ThetaFamilyRigidity": {
+          "kernel_allocations": 92126711,
+          "kernel_ns": 9009216749
+        }
+      },
+      "import_ns": 1830177083,
+      "kernel_allocations": 10600698263,
+      "kernel_ns": 1341169327642,
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 9517846528,
+        "system_ns": 12776195000,
+        "user_ns": 1444352704000,
+        "wall_ns": 1464111960482
+      },
+      "read_ns": 4785166535,
+      "scope_sha256": "f9d4005ec5d1916a1bd81aa0276a7b8e62ff7f3b890ad9915cef064265bb6553",
+      "side": "rewrite"
+    },
+    {
+      "allocations_sha256": "dbeb155fa5e54eae760f246022f9c059eb52cb35b57e7f0c9fe3a098ff5cfe92",
+      "audit_ns": 113678868779,
+      "focus": {
+        "Lib.General.Geometry.DenseComplexPoints": {
+          "kernel_allocations": 2555100,
+          "kernel_ns": 299508073
+        },
+        "Lib.General.Geometry.LineBundles": {
+          "kernel_allocations": 16831512,
+          "kernel_ns": 2090776948
+        },
+        "Lib.Shimura.ArcExtension": {
+          "kernel_allocations": 12504623,
+          "kernel_ns": 1576819894
+        },
+        "Lib.Shimura.Deformation.TangentBound": {
+          "kernel_allocations": 145861423,
+          "kernel_ns": 16166921602
+        },
+        "Lib.Shimura.IntegralModel.UniversalFamily": {
+          "kernel_allocations": 43292891,
+          "kernel_ns": 4880689504
+        },
+        "Lib.Shimura.ThetaGroup": {
+          "kernel_allocations": 50078102,
+          "kernel_ns": 6469923684
+        },
+        "Lib.Shimura.ThetaModuli.FamilyFromPoints": {
+          "kernel_allocations": 29598657,
+          "kernel_ns": 3681877292
+        },
+        "Lib.Shimura.ThetaModuli.ThetaFamilyRigidity": {
+          "kernel_allocations": 92126711,
+          "kernel_ns": 9044382239
+        }
+      },
+      "import_ns": 1787074577,
+      "kernel_allocations": 10600698263,
+      "kernel_ns": 1318852883354,
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 9538838528,
+        "system_ns": 11391490000,
+        "user_ns": 1423477147000,
+        "wall_ns": 1435019487415
+      },
+      "read_ns": 94610032,
+      "scope_sha256": "f9d4005ec5d1916a1bd81aa0276a7b8e62ff7f3b890ad9915cef064265bb6553",
+      "side": "rewrite"
+    },
+    {
+      "allocations_sha256": "6e84efc831b36bebd5212d6f0b6cd96787799adfeecb2335fece635d6c565794",
+      "audit_ns": 113902079623,
+      "focus": {
+        "Lib.General.Geometry.DenseComplexPoints": {
+          "kernel_allocations": 10818860,
+          "kernel_ns": 1330141897
+        },
+        "Lib.General.Geometry.LineBundles": {
+          "kernel_allocations": 48536643,
+          "kernel_ns": 5976588331
+        },
+        "Lib.Shimura.ArcExtension": {
+          "kernel_allocations": 20497645,
+          "kernel_ns": 2618487530
+        },
+        "Lib.Shimura.Deformation.TangentBound": {
+          "kernel_allocations": 184950405,
+          "kernel_ns": 19483736084
+        },
+        "Lib.Shimura.IntegralModel.UniversalFamily": {
+          "kernel_allocations": 51303226,
+          "kernel_ns": 5887219402
+        },
+        "Lib.Shimura.ThetaGroup": {
+          "kernel_allocations": 53321183,
+          "kernel_ns": 6758613723
+        },
+        "Lib.Shimura.ThetaModuli.FamilyFromPoints": {
+          "kernel_allocations": 221588908,
+          "kernel_ns": 30971919146
+        },
+        "Lib.Shimura.ThetaModuli.ThetaFamilyRigidity": {
+          "kernel_allocations": 121309890,
+          "kernel_ns": 12751479218
+        }
+      },
+      "import_ns": 1758898072,
+      "kernel_allocations": 10920176004,
+      "kernel_ns": 1358963897410,
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 10315677696,
+        "system_ns": 13564753000,
+        "user_ns": 1459564252000,
+        "wall_ns": 1478106963965
+      },
+      "read_ns": 2750078095,
+      "scope_sha256": "e086d95ee947d0c05be2347acd23bb9281a510a6d8455819a5621d4d8ab70aa8",
+      "side": "original"
+    },
+    {
+      "allocations_sha256": "6e84efc831b36bebd5212d6f0b6cd96787799adfeecb2335fece635d6c565794",
+      "audit_ns": 116838435197,
+      "focus": {
+        "Lib.General.Geometry.DenseComplexPoints": {
+          "kernel_allocations": 10818860,
+          "kernel_ns": 1338258074
+        },
+        "Lib.General.Geometry.LineBundles": {
+          "kernel_allocations": 48536643,
+          "kernel_ns": 6061508903
+        },
+        "Lib.Shimura.ArcExtension": {
+          "kernel_allocations": 20497645,
+          "kernel_ns": 2555801762
+        },
+        "Lib.Shimura.Deformation.TangentBound": {
+          "kernel_allocations": 184950405,
+          "kernel_ns": 19607630871
+        },
+        "Lib.Shimura.IntegralModel.UniversalFamily": {
+          "kernel_allocations": 51303226,
+          "kernel_ns": 5842336334
+        },
+        "Lib.Shimura.ThetaGroup": {
+          "kernel_allocations": 53321183,
+          "kernel_ns": 6748914232
+        },
+        "Lib.Shimura.ThetaModuli.FamilyFromPoints": {
+          "kernel_allocations": 221588908,
+          "kernel_ns": 29996034765
+        },
+        "Lib.Shimura.ThetaModuli.ThetaFamilyRigidity": {
+          "kernel_allocations": 121309890,
+          "kernel_ns": 12645481748
+        }
+      },
+      "import_ns": 1766219947,
+      "kernel_allocations": 10920176004,
+      "kernel_ns": 1340733025713,
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 10402439168,
+        "system_ns": 11763710000,
+        "user_ns": 1447655215000,
+        "wall_ns": 1460155898887
+      },
+      "read_ns": 103058435,
+      "scope_sha256": "e086d95ee947d0c05be2347acd23bb9281a510a6d8455819a5621d4d8ab70aa8",
+      "side": "original"
+    },
+    {
+      "allocations_sha256": "dbeb155fa5e54eae760f246022f9c059eb52cb35b57e7f0c9fe3a098ff5cfe92",
+      "audit_ns": 114041915235,
+      "focus": {
+        "Lib.General.Geometry.DenseComplexPoints": {
+          "kernel_allocations": 2555100,
+          "kernel_ns": 301736301
+        },
+        "Lib.General.Geometry.LineBundles": {
+          "kernel_allocations": 16831512,
+          "kernel_ns": 2127190211
+        },
+        "Lib.Shimura.ArcExtension": {
+          "kernel_allocations": 12504623,
+          "kernel_ns": 1528353879
+        },
+        "Lib.Shimura.Deformation.TangentBound": {
+          "kernel_allocations": 145861423,
+          "kernel_ns": 15822936940
+        },
+        "Lib.Shimura.IntegralModel.UniversalFamily": {
+          "kernel_allocations": 43292891,
+          "kernel_ns": 4885046837
+        },
+        "Lib.Shimura.ThetaGroup": {
+          "kernel_allocations": 50078102,
+          "kernel_ns": 6394674472
+        },
+        "Lib.Shimura.ThetaModuli.FamilyFromPoints": {
+          "kernel_allocations": 29598657,
+          "kernel_ns": 3642965691
+        },
+        "Lib.Shimura.ThetaModuli.ThetaFamilyRigidity": {
+          "kernel_allocations": 92126711,
+          "kernel_ns": 8928784025
+        }
+      },
+      "import_ns": 1831059734,
+      "kernel_allocations": 10600698263,
+      "kernel_ns": 1302027554625,
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 9539399680,
+        "system_ns": 10873706000,
+        "user_ns": 1407262321000,
+        "wall_ns": 1418607587351
+      },
+      "read_ns": 97246181,
+      "scope_sha256": "f9d4005ec5d1916a1bd81aa0276a7b8e62ff7f3b890ad9915cef064265bb6553",
+      "side": "rewrite"
+    },
+    {
+      "allocations_sha256": "dbeb155fa5e54eae760f246022f9c059eb52cb35b57e7f0c9fe3a098ff5cfe92",
+      "audit_ns": 112464611734,
+      "focus": {
+        "Lib.General.Geometry.DenseComplexPoints": {
+          "kernel_allocations": 2555100,
+          "kernel_ns": 291100740
+        },
+        "Lib.General.Geometry.LineBundles": {
+          "kernel_allocations": 16831512,
+          "kernel_ns": 2052414869
+        },
+        "Lib.Shimura.ArcExtension": {
+          "kernel_allocations": 12504623,
+          "kernel_ns": 1536171735
+        },
+        "Lib.Shimura.Deformation.TangentBound": {
+          "kernel_allocations": 145861423,
+          "kernel_ns": 15999707371
+        },
+        "Lib.Shimura.IntegralModel.UniversalFamily": {
+          "kernel_allocations": 43292891,
+          "kernel_ns": 4814719825
+        },
+        "Lib.Shimura.ThetaGroup": {
+          "kernel_allocations": 50078102,
+          "kernel_ns": 6345718907
+        },
+        "Lib.Shimura.ThetaModuli.FamilyFromPoints": {
+          "kernel_allocations": 29598657,
+          "kernel_ns": 3592576971
+        },
+        "Lib.Shimura.ThetaModuli.ThetaFamilyRigidity": {
+          "kernel_allocations": 92126711,
+          "kernel_ns": 8947948333
+        }
+      },
+      "import_ns": 1738208766,
+      "kernel_allocations": 10600698263,
+      "kernel_ns": 1312127010127,
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 9538547712,
+        "system_ns": 10875205000,
+        "user_ns": 1416003928000,
+        "wall_ns": 1427004300564
+      },
+      "read_ns": 92898238,
+      "scope_sha256": "f9d4005ec5d1916a1bd81aa0276a7b8e62ff7f3b890ad9915cef064265bb6553",
+      "side": "rewrite"
+    },
+    {
+      "allocations_sha256": "6e84efc831b36bebd5212d6f0b6cd96787799adfeecb2335fece635d6c565794",
+      "audit_ns": 116263299224,
+      "focus": {
+        "Lib.General.Geometry.DenseComplexPoints": {
+          "kernel_allocations": 10818860,
+          "kernel_ns": 1351890415
+        },
+        "Lib.General.Geometry.LineBundles": {
+          "kernel_allocations": 48536643,
+          "kernel_ns": 6144639659
+        },
+        "Lib.Shimura.ArcExtension": {
+          "kernel_allocations": 20497645,
+          "kernel_ns": 2726563890
+        },
+        "Lib.Shimura.Deformation.TangentBound": {
+          "kernel_allocations": 184950405,
+          "kernel_ns": 20212803110
+        },
+        "Lib.Shimura.IntegralModel.UniversalFamily": {
+          "kernel_allocations": 51303226,
+          "kernel_ns": 6043260290
+        },
+        "Lib.Shimura.ThetaGroup": {
+          "kernel_allocations": 53321183,
+          "kernel_ns": 7094612428
+        },
+        "Lib.Shimura.ThetaModuli.FamilyFromPoints": {
+          "kernel_allocations": 221588908,
+          "kernel_ns": 30082198740
+        },
+        "Lib.Shimura.ThetaModuli.ThetaFamilyRigidity": {
+          "kernel_allocations": 121309890,
+          "kernel_ns": 13105019535
+        }
+      },
+      "import_ns": 1784653742,
+      "kernel_allocations": 10920176004,
+      "kernel_ns": 1393391205582,
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 10426949632,
+        "system_ns": 12020246000,
+        "user_ns": 1500003832000,
+        "wall_ns": 1512152393568
+      },
+      "read_ns": 104083462,
+      "scope_sha256": "e086d95ee947d0c05be2347acd23bb9281a510a6d8455819a5621d4d8ab70aa8",
+      "side": "original"
+    }
+  ],
+  "pins": {
+    "lake-manifest.json": "1390a02c1729c30db51ee0b19ea7199a129ed899ac571a48956da719573590ae",
+    "lakefile.toml": "f36c58efd8ff5e936868990c4ce23598d84dd3c2acf0cd1c64423fcd888c6010",
+    "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c"
+  },
+  "probe_sha256": "85495d127fe78c650b5fbc23b9ca3785401426a3832b8dbc609526cb83f55b69",
+  "protocol": {
+    "edition": "grh",
+    "focus": [
+      "Lib.General.Geometry.DenseComplexPoints",
+      "Lib.General.Geometry.LineBundles",
+      "Lib.Shimura.ArcExtension",
+      "Lib.Shimura.Deformation.TangentBound",
+      "Lib.Shimura.IntegralModel.UniversalFamily",
+      "Lib.Shimura.ThetaGroup",
+      "Lib.Shimura.ThetaModuli.FamilyFromPoints",
+      "Lib.Shimura.ThetaModuli.ThetaFamilyRigidity"
+    ],
+    "interface_run": "48959959358",
+    "original": {
+      "graph_run": "48956984652",
+      "run": "48951708709",
+      "scope_sha256": "e086d95ee947d0c05be2347acd23bb9281a510a6d8455819a5621d4d8ab70aa8",
+      "state_sha256": "38366b02fd76a54840a6d11b43e3795ec75557437e69a37966c02d602b7a5681"
+    },
+    "recipe": "grh-lift",
+    "rewrite": {
+      "graph_run": "48959947648",
+      "run": "48955618747",
+      "scope_sha256": "f9d4005ec5d1916a1bd81aa0276a7b8e62ff7f3b890ad9915cef064265bb6553",
+      "state_sha256": "0bc0e39362ef08a380935ebd71bda5b5e1fd9528c6156fd62ccd0fab13e7a8e6"
+    },
+    "upstream": "72fead102f663d5c7a407964a13dc0cf9d977207"
+  },
+  "recipe": "grh-lift",
+  "source_run": "48963086268"
+}

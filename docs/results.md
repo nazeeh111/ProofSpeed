@@ -30,10 +30,14 @@ measured inside the Lean process. Timing components overlap.
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | Pullbacks · Supplied terms | 3 | 5 | Accepted |
 | [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | 1 | — | Partial. Missing comparable Lean4Lean measurement |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 1 | 13 | Partial. Missing comparable Lean4Lean measurement |
+| [GRH project · pairs](../results/downstream/48965143185.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired Nanoda | 3 | 13 | Observed |
 | [GRH project · pairs](../results/downstream/48963073286.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired graph replay | 4 | 13 | Observed |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | 1 | 13 | Partial. Missing comparable Lean4Lean measurement |
+| [GRH project · pairs](../results/downstream/48963086268.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired graph replay | 4 | 13 | Observed |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 1 | 15 | Observed |
+| [GRH project · pairs](../results/downstream/48963905323.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired graph replay | 4 | 15 | Observed |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 1 | 16 | Observed |
+| [GRH project · pairs](../results/downstream/48963482312.json) · [interfaces](../results/downstream/48960550145.json) | Compact · combined · Paired graph replay | 4 | 16 | Observed |
 
 ### Held out
 
@@ -57,6 +61,16 @@ measured inside the Lean process. Timing components overlap.
 | [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · tryAtEachStep | — | — | Rejected. Declaration set changed (26 removed, 5 added) |
 | [Stepping Stones](../results/validation/proofspeed-stones.json) | Validation · ProofSpeed | 5 | 3 | Original retained. Kernel replay failed the 5% gain threshold |
 | [Stepping Stones](../results/golf/proofspeed-stones.json) | Source compaction · GRH layout tools | — | — | Rejected. Declaration mismatch with unchanged names |
+
+### Large-file follow-up
+
+| Project | Run and method | Readings per side¹ | Changed bodies in trial | Outcome |
+| --- | --- | ---: | ---: | --- |
+| [Haridis arrangements](../results/large/proofspeed-arrangements.json) | Seven passes · ProofSpeed | 5 / 0 | — | Original retained. Contract rejected the candidate |
+| [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Layout only | 5 | 0 | Checked. Kernel replay failed the 5% gain threshold. Kernel allocations did not decrease |
+| [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Same-model refactor | 5 | 2 | Checked. Kernel replay failed the 5% gain threshold |
+| [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · tryAtEachStep | — | — | Rejected. Tactic tool reached its 40-minute time limit |
+| [Haridis arrangements](../results/golf/proofspeed-arrangements.json) | Source compaction · GRH layout tools | — | — | Not applicable. Upstream parser rejected the input before compaction |
 
 ### Development
 
@@ -90,7 +104,7 @@ measured inside the Lean process. Timing components overlap.
 | [OEIS A077866](../results/validation/proofspeed-a077866.json) | Validation · ProofSpeed | 5 / 0 | — | Original retained. Tactic search failed |
 | [OEIS A077866](../results/search-retry/proofspeed-a077866.json) | Batched search · ProofSpeed | 5 / 0 | — | Original retained. Partial search, completed 21 sites. Contract rejected the candidate |
 
-¹ Fresh Lean kernel samples, or Nanoda processes in the paired Nanoda rows. A slash separates unequal counts.
+¹ Lean kernel samples, Nanoda processes or Lean4Lean rounds for the paired rows. A slash separates unequal counts.
 A failed candidate can have no time even when source compilation was attempted.
 
 ## Replay and export in milliseconds
@@ -110,10 +124,14 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | Pullbacks · Supplied terms | 7,806.74 → 5,248.85 | 9,486.24 → 6,925.74 | 18,436.57 → 18,451.93 |
 | [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | 1,123,759.42 → 1,243,529.42 | 1,268,667.03 → 1,416,959.12 | 227,801.61 → 294,720.91 |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 1,123,759.42 → 1,072,463.12 | 1,268,667.03 → 1,181,560.14 | 227,801.61 → 227,588.61 |
+| [GRH project · pairs](../results/downstream/48965143185.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired Nanoda | — | — | 220,504.95 → 214,455.33 |
 | [GRH project · pairs](../results/downstream/48963073286.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired graph replay | 956,300.87 → 929,601.00 | 1,049,377.39 → 1,019,017.98 | — |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | 1,123,759.42 → 948,297.11 | 1,268,667.03 → 1,052,158.84 | 227,801.61 → 225,843.75 |
+| [GRH project · pairs](../results/downstream/48963086268.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired graph replay | 1,364,858.33 → 1,315,489.95 | 1,495,129.68 → 1,431,011.89 | — |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 1,243,529.42 → 1,511,841.75 | 1,416,959.12 → 1,739,283.33 | 294,720.91 → 323,395.77 |
+| [GRH project · pairs](../results/downstream/48963905323.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired graph replay | 1,293,139.90 → 1,295,946.30 | 1,466,323.24 → 1,471,034.08 | — |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 1,243,529.42 → 1,182,286.75 | 1,416,959.12 → 1,353,625.09 | 294,720.91 → 356,712.49 |
+| [GRH project · pairs](../results/downstream/48963482312.json) · [interfaces](../results/downstream/48960550145.json) | Compact · combined · Paired graph replay | 1,199,830.50 → 1,163,321.85 | 1,360,909.45 → 1,323,440.35 | — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 1.01 → 1.02 | 132.88 → 132.77 | 335.06 → 333.94 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 1.02 → 0.87 | 137.37 → 134.07 | 336.98 → 337.94 |
 | [Cantor](../results/validation/proofspeed-cantor.json) | Validation · ProofSpeed | 1.06 → — | 181.46 → — | 380.53 → — |
@@ -124,6 +142,9 @@ A failed candidate can have no time even when source compilation was attempted.
 | [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · ProofSpeed | 13,401.00 → 13,324.15 | 13,611.90 → 13,530.13 | 1,109.92 → 1,102.16 |
 | [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · Layout only | 13,175.57 → 13,166.37 | 13,378.07 → 13,368.66 | 1,095.39 → 1,096.19 |
 | [Stepping Stones](../results/validation/proofspeed-stones.json) | Validation · ProofSpeed | 12,718.62 → 12,666.01 | 12,970.34 → 12,912.66 | 1,175.12 → 1,173.03 |
+| [Haridis arrangements](../results/large/proofspeed-arrangements.json) | Seven passes · ProofSpeed | 2,683.52 → — | 2,882.91 → — | 1,584.67 → — |
+| [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Layout only | 2,698.17 → 2,680.83 | 2,882.72 → 2,855.56 | 1,503.48 → 1,508.33 |
+| [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Same-model refactor | 2,706.28 → 2,705.44 | 2,887.51 → 2,877.62 | 1,528.64 → 1,518.71 |
 | [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 93.65 → 93.38 | 230.18 → 230.77 | 779.10 → 777.82 |
 | [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 115.71 → 115.99 | 278.12 → 277.19 | 937.51 → 941.82 |
 | [Batteries Fin](../results/validation/proofspeed-fin.json) | Validation · ProofSpeed | 121.69 → 122.02 | 293.16 → 296.55 | 996.76 → 994.19 |
@@ -160,6 +181,7 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | Pullbacks · Supplied terms | 6,067.19 → 5,718.74 | 51,732.68 → 51,096.19 | 133,454.88 → 129,432.98 |
 | [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | — | 1,598,020.17 → 1,886,779.31 | — |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | — | 1,598,020.17 → 1,509,072.41 | — |
+| [GRH project · pairs](../results/downstream/48965143185.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired Nanoda | — | 1,517,607.03 → 1,506,288.29 | — |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | — | 1,598,020.17 → 1,431,247.71 | — |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | — | 1,886,779.31 → 2,003,353.38 | — |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | — | 1,886,779.31 → 2,117,957.98 | — |
@@ -173,6 +195,9 @@ A failed candidate can have no time even when source compilation was attempted.
 | [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · ProofSpeed | 18,110.13 → 17,918.27 | 10,859.99 → 10,641.62 | 14,871.78 → 14,724.69 |
 | [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · Layout only | 17,870.85 → 17,766.53 | 10,322.64 → 10,475.31 | 14,506.68 → 14,576.96 |
 | [Stepping Stones](../results/validation/proofspeed-stones.json) | Validation · ProofSpeed | 18,731.58 → 18,756.82 | 11,190.81 → 11,214.03 | 14,219.47 → 14,249.63 |
+| [Haridis arrangements](../results/large/proofspeed-arrangements.json) | Seven passes · ProofSpeed | 4,671.86 → — | 2,304.06 → — | 4,250.35 → — |
+| [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Layout only | 4,431.86 → 4,425.45 | 2,155.07 → 2,166.65 | 4,036.53 → 4,012.00 |
+| [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Same-model refactor | 4,456.73 → 4,449.22 | 2,198.04 → 2,197.71 | 4,018.11 → 4,044.06 |
 | [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 440.73 → 442.87 | 521.05 → 524.17 | 1,139.42 → 1,138.47 |
 | [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 546.97 → 538.43 | 620.17 → 630.36 | 1,361.73 → 1,364.81 |
 | [Batteries Fin](../results/validation/proofspeed-fin.json) | Validation · ProofSpeed | 572.70 → 574.78 | 678.02 → 678.13 | 1,460.06 → 1,453.13 |
@@ -192,55 +217,70 @@ A failed candidate can have no time even when source compilation was attempted.
 | [OEIS A077866](../results/validation/proofspeed-a077866.json) | Validation · ProofSpeed | 1,680.25 → — | 791.88 → — | 1,404.24 → — |
 | [OEIS A077866](../results/search-retry/proofspeed-a077866.json) | Batched search · ProofSpeed | 1,642.64 → — | 814.55 → — | 1,372.69 → — |
 
+## Lean4Lean process sums in seconds
+
+| Project | Comparison | All modules | Changed modules |
+| --- | --- | ---: | ---: |
+| [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | — → 4,357.66 | — |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 4,357.66 → 5,878.20 | — |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 4,357.66 → 4,898.79 | — |
+
 ## Peak resident memory in MiB
 
-| Project | Comparison | Lean | Lean4Lean | Nanoda | Lean from export | Export |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| [GRH GaloisDefs](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 6,722.91 → 6,724.56 | 6,343.46 → 6,349.47 | 139.24 → 139.16 | 304.75 → 304.59 | 7,081.58 → 7,084.08 |
-| [GRH LineBundles](../results/geometry/grh-ext.json) | Fields · Automatic | 6,832.00 → 6,823.64 | 6,357.50 → 6,357.26 | 547.14 → 547.23 | 780.72 → 780.72 | 7,304.13 → 7,304.00 |
-| [GRH LineBundles](../results/geometry/grh-lift.json) | Fields and quotients · Automatic | 6,833.06 → 6,823.50 | 6,357.71 → 6,352.25 | 547.17 → 547.26 | 780.83 → 780.71 | 7,304.06 → 7,299.16 |
-| [GRH LineBundles](../results/geometry/grh-pullbacks.json) | Pullbacks · Supplied terms | 6,830.29 → 6,816.92 | 6,357.50 → 6,355.32 | 546.98 → 547.09 | 780.81 → 780.75 | 7,304.20 → 7,304.14 |
-| [GRH Main](../results/grh/grh-full.json) · [compact](../results/grh/grh-compact-full.json) | Readable → compact | 8,050.36 → 7,764.89 | 7,651.44 → 7,345.89 | 5,731.86 → 7,036.54 | — | 12,963.78 → 13,727.04 |
-| [GRH ProjectiveSpace](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 6,820.97 → 7,058.46 | 6,353.06 → 6,371.01 | 694.33 → 586.32 | 1,015.96 → 836.77 | 7,444.99 → 7,353.05 |
-| [GRH ProjectiveSpace](../results/geometry/grh-compact-combined.json) | Combined · Supplied terms | 7,061.68 → 6,838.65 | 6,368.54 → 6,369.23 | 586.29 → 581.30 | 836.75 → 836.59 | 7,352.81 → 7,354.65 |
-| [GRH ProjectiveSpace](../results/geometry/grh-compact-ext.json) | Fields · Automatic | 7,023.90 → 7,045.14 | 6,363.21 → 6,367.12 | 586.55 → 586.34 | 836.81 → 836.74 | 7,342.61 → 7,351.26 |
-| [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | Coordinates · Supplied terms | 7,060.74 → 6,841.87 | 6,372.88 → 6,372.34 | 586.49 → 581.38 | 836.73 → 836.78 | 7,354.34 → 7,354.32 |
-| [GRH ProjectiveSpace](../results/geometry/grh-compact-lift.json) | Fields and quotients · Automatic | 7,038.48 → 7,038.54 | 6,352.66 → 6,353.11 | 586.38 → 586.46 | 836.77 → 836.79 | 7,335.46 → 7,337.59 |
-| [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | Pullbacks · Supplied terms | 7,060.70 → 7,050.75 | 6,364.29 → 6,365.26 | 586.43 → 586.41 | 836.75 → 836.77 | 7,345.39 → 7,347.93 |
-| [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | 9,734.14 → 9,976.18 | — | 5,731.68 → 7,036.58 | — | 12,376.43 → 13,073.00 |
-| [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 9,734.14 → 9,096.36 | — | 5,731.68 → 5,731.84 | — | 12,376.43 → 12,381.67 |
-| [GRH project · pairs](../results/downstream/48963073286.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired graph replay | 9,964.38 → 9,135.93 | — | — | — | — |
-| [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | 9,734.14 → 9,087.64 | — | 5,731.68 → 5,731.92 | — | 12,376.43 → 12,374.57 |
-| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 9,976.18 → 9,923.00 | — | 7,036.58 → 7,045.57 | — | 13,073.00 → 12,970.76 |
-| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 9,976.18 → 9,983.59 | — | 7,036.58 → 7,036.60 | — | 13,073.00 → 12,980.38 |
-| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 434.72 → 434.69 | 420.79 → 421.05 | 22.34 → 22.34 | 110.41 → 110.46 | 726.02 → 726.02 |
-| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 434.82 → 435.13 | 420.91 → 420.73 | 22.34 → 22.34 | 110.41 → 110.33 | 726.00 → 726.03 |
-| [Cantor](../results/validation/proofspeed-cantor.json) | Validation · ProofSpeed | 435.17 → — | 421.04 → — | 22.93 → — | 110.35 → — | 725.98 → — |
-| [Cantor](../results/golf/proofspeed-cantor.json) | Source compaction · GRH layout tools | 435.08 → 434.47 | 420.83 → 421.17 | 22.79 → 22.79 | 110.32 → 110.29 | 726.00 → 725.97 |
-| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · Layout only | 436.45 → 436.17 | 420.36 → 420.17 | 24.79 → 24.79 | 124.54 → 124.60 | 732.53 → 732.51 |
-| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · Same-model refactor | 437.27 → 435.88 | 420.42 → 420.99 | 24.86 → 24.86 | 124.54 → 124.54 | 732.43 → 732.54 |
-| [Landauer](../results/validation/proofspeed-landauer.json) | Validation · ProofSpeed | 436.31 → — | 421.67 → — | 24.99 → — | 124.61 → — | 732.43 → — |
-| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · ProofSpeed | 2,189.29 → 2,189.80 | 2,154.09 → 2,153.79 | 824.15 → 824.15 | 1,630.27 → 1,630.33 | 993.54 → 993.48 |
-| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · Layout only | 2,190.13 → 2,189.72 | 2,153.83 → 2,153.84 | 824.18 → 824.16 | 1,630.32 → 1,630.27 | 993.54 → 993.52 |
-| [Stepping Stones](../results/validation/proofspeed-stones.json) | Validation · ProofSpeed | 2,189.28 → 2,189.07 | 2,153.57 → 2,153.81 | 824.15 → 824.14 | 1,630.35 → 1,630.32 | 993.54 → 992.83 |
-| [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 440.14 → 440.38 | 425.38 → 424.79 | 28.23 → 28.23 | 136.43 → 136.45 | 738.27 → 738.27 |
-| [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 441.05 → 441.25 | 426.61 → 426.41 | 28.37 → 28.37 | 136.48 → 136.43 | 738.24 → 738.21 |
-| [Batteries Fin](../results/validation/proofspeed-fin.json) | Validation · ProofSpeed | 440.07 → 441.70 | 426.70 → 426.49 | 28.45 → 28.45 | 136.44 → 136.44 | 738.22 → 738.20 |
-| [Counts](../results/first-run/proofspeed-counts.json) | First run · ProofSpeed | 440.12 → 440.36 | 426.70 → 427.19 | 22.43 → 22.43 | 118.70 → 116.70 | 726.03 → 726.00 |
-| [Counts](../results/recheck/proofspeed-counts.json) | Recheck · ProofSpeed | 441.17 → 441.10 | 426.38 → 426.50 | 22.02 → 22.02 | 118.66 → 116.70 | 726.04 → 726.11 |
-| [Counts](../results/validation/proofspeed-counts.json) | Validation · ProofSpeed | 440.74 → 440.68 | 426.92 → 427.55 | 21.93 → 21.93 | 118.72 → 116.66 | 726.04 → 726.09 |
-| [Counts](../results/macos/counts-3.json) | macOS · 3 rounds · ProofSpeed | 351.16 → 351.25 | — | 9.27 → 9.36 | 59.03 → 58.83 | 890.73 → 894.55 |
-| [Counts](../results/macos/counts-5.json) | macOS · 5 rounds · ProofSpeed | 348.66 → 348.64 | 324.03 → 323.86 | 9.69 → 9.06 | 58.88 → 58.81 | 732.17 → 884.83 |
-| [Raft](../results/first-run/proofspeed-raft.json) | First run · ProofSpeed | 436.90 → 435.63 | 421.41 → 420.34 | 24.48 → 24.48 | 122.60 → 116.56 | 730.34 → 728.13 |
-| [Raft](../results/recheck/proofspeed-raft.json) | Recheck · ProofSpeed | 436.75 → 434.88 | 420.66 → 420.22 | 24.18 → 24.18 | 122.59 → 116.54 | 730.33 → 728.13 |
-| [Raft](../results/validation/proofspeed-raft.json) | Validation · ProofSpeed | 436.75 → 435.11 | 420.41 → 420.61 | 24.52 → 24.52 | 122.58 → 116.56 | 730.29 → 728.20 |
-| [Raft](../results/macos/raft-3.json) | macOS · 3 rounds · ProofSpeed | 348.22 → 347.92 | 320.95 → 320.80 | 10.81 → 8.02 | 62.78 → 58.73 | 892.86 → 895.31 |
-| [OEIS A000224](../results/validation/proofspeed-a000224.json) | Validation · ProofSpeed | 534.57 → — | 521.15 → — | 122.41 → — | 212.44 → — | 749.26 → — |
-| [OEIS A008578](../results/validation/proofspeed-a008578.json) | Validation · ProofSpeed | 443.00 → — | 428.56 → — | 25.59 → — | 126.59 → — | 733.68 → — |
-| [OEIS A071685](../results/validation/proofspeed-a071685.json) | Validation · ProofSpeed | 478.79 → — | 463.49 → — | 56.38 → — | 170.03 → — | 736.74 → — |
-| [OEIS A071685](../results/search-retry/proofspeed-a071685.json) | Batched search · ProofSpeed | 478.54 → — | 462.83 → — | 56.38 → — | 169.62 → — | 736.79 → — |
-| [OEIS A077866](../results/validation/proofspeed-a077866.json) | Validation · ProofSpeed | 444.57 → — | 434.94 → — | 25.77 → — | 126.47 → — | 734.21 → — |
-| [OEIS A077866](../results/search-retry/proofspeed-a077866.json) | Batched search · ProofSpeed | 443.43 → — | 434.44 → — | 25.59 → — | 126.50 → — | 734.31 → — |
+| Project | Comparison | Lean | Lean4Lean | Lean4Lean module maximum | Nanoda | Lean from export | Export |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [GRH GaloisDefs](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 6,722.91 → 6,724.56 | 6,343.46 → 6,349.47 | — | 139.24 → 139.16 | 304.75 → 304.59 | 7,081.58 → 7,084.08 |
+| [GRH LineBundles](../results/geometry/grh-ext.json) | Fields · Automatic | 6,832.00 → 6,823.64 | 6,357.50 → 6,357.26 | — | 547.14 → 547.23 | 780.72 → 780.72 | 7,304.13 → 7,304.00 |
+| [GRH LineBundles](../results/geometry/grh-lift.json) | Fields and quotients · Automatic | 6,833.06 → 6,823.50 | 6,357.71 → 6,352.25 | — | 547.17 → 547.26 | 780.83 → 780.71 | 7,304.06 → 7,299.16 |
+| [GRH LineBundles](../results/geometry/grh-pullbacks.json) | Pullbacks · Supplied terms | 6,830.29 → 6,816.92 | 6,357.50 → 6,355.32 | — | 546.98 → 547.09 | 780.81 → 780.75 | 7,304.20 → 7,304.14 |
+| [GRH Main](../results/grh/grh-full.json) · [compact](../results/grh/grh-compact-full.json) | Readable → compact | 8,050.36 → 7,764.89 | 7,651.44 → 7,345.89 | — | 5,731.86 → 7,036.54 | — | 12,963.78 → 13,727.04 |
+| [GRH ProjectiveSpace](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 6,820.97 → 7,058.46 | 6,353.06 → 6,371.01 | — | 694.33 → 586.32 | 1,015.96 → 836.77 | 7,444.99 → 7,353.05 |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-combined.json) | Combined · Supplied terms | 7,061.68 → 6,838.65 | 6,368.54 → 6,369.23 | — | 586.29 → 581.30 | 836.75 → 836.59 | 7,352.81 → 7,354.65 |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-ext.json) | Fields · Automatic | 7,023.90 → 7,045.14 | 6,363.21 → 6,367.12 | — | 586.55 → 586.34 | 836.81 → 836.74 | 7,342.61 → 7,351.26 |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | Coordinates · Supplied terms | 7,060.74 → 6,841.87 | 6,372.88 → 6,372.34 | — | 586.49 → 581.38 | 836.73 → 836.78 | 7,354.34 → 7,354.32 |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-lift.json) | Fields and quotients · Automatic | 7,038.48 → 7,038.54 | 6,352.66 → 6,353.11 | — | 586.38 → 586.46 | 836.77 → 836.79 | 7,335.46 → 7,337.59 |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | Pullbacks · Supplied terms | 7,060.70 → 7,050.75 | 6,364.29 → 6,365.26 | — | 586.43 → 586.41 | 836.75 → 836.77 | 7,345.39 → 7,347.93 |
+| [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | 9,734.14 → 9,976.18 | — | — → 7,623.45 | 5,731.68 → 7,036.58 | — | 12,376.43 → 13,073.00 |
+| [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 9,734.14 → 9,096.36 | — | — | 5,731.68 → 5,731.84 | — | 12,376.43 → 12,381.67 |
+| [GRH project · pairs](../results/downstream/48965143185.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired Nanoda | — | — | — | 5,731.81 → 5,731.87 | — | 12,237.40 → 12,182.16 |
+| [GRH project · pairs](../results/downstream/48963073286.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired graph replay | 9,964.38 → 9,135.93 | — | — | — | — | — |
+| [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | 9,734.14 → 9,087.64 | — | — | 5,731.68 → 5,731.92 | — | 12,376.43 → 12,374.57 |
+| [GRH project · pairs](../results/downstream/48963086268.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired graph replay | 9,879.17 → 9,096.81 | — | — | — | — | — |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 9,976.18 → 9,923.00 | — | 7,623.45 → 7,627.73 | 7,036.58 → 7,045.57 | — | 13,073.00 → 12,970.76 |
+| [GRH project · pairs](../results/downstream/48963905323.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired graph replay | 10,025.13 → 10,036.90 | — | — | — | — | — |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 9,976.18 → 9,983.59 | — | 7,623.45 → 7,627.16 | 7,036.58 → 7,036.60 | — | 13,073.00 → 12,980.38 |
+| [GRH project · pairs](../results/downstream/48963482312.json) · [interfaces](../results/downstream/48960550145.json) | Compact · combined · Paired graph replay | 10,085.05 → 10,099.56 | — | — | — | — | — |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 434.72 → 434.69 | 420.79 → 421.05 | — | 22.34 → 22.34 | 110.41 → 110.46 | 726.02 → 726.02 |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 434.82 → 435.13 | 420.91 → 420.73 | — | 22.34 → 22.34 | 110.41 → 110.33 | 726.00 → 726.03 |
+| [Cantor](../results/validation/proofspeed-cantor.json) | Validation · ProofSpeed | 435.17 → — | 421.04 → — | — | 22.93 → — | 110.35 → — | 725.98 → — |
+| [Cantor](../results/golf/proofspeed-cantor.json) | Source compaction · GRH layout tools | 435.08 → 434.47 | 420.83 → 421.17 | — | 22.79 → 22.79 | 110.32 → 110.29 | 726.00 → 725.97 |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · Layout only | 436.45 → 436.17 | 420.36 → 420.17 | — | 24.79 → 24.79 | 124.54 → 124.60 | 732.53 → 732.51 |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · Same-model refactor | 437.27 → 435.88 | 420.42 → 420.99 | — | 24.86 → 24.86 | 124.54 → 124.54 | 732.43 → 732.54 |
+| [Landauer](../results/validation/proofspeed-landauer.json) | Validation · ProofSpeed | 436.31 → — | 421.67 → — | — | 24.99 → — | 124.61 → — | 732.43 → — |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · ProofSpeed | 2,189.29 → 2,189.80 | 2,154.09 → 2,153.79 | — | 824.15 → 824.15 | 1,630.27 → 1,630.33 | 993.54 → 993.48 |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · Layout only | 2,190.13 → 2,189.72 | 2,153.83 → 2,153.84 | — | 824.18 → 824.16 | 1,630.32 → 1,630.27 | 993.54 → 993.52 |
+| [Stepping Stones](../results/validation/proofspeed-stones.json) | Validation · ProofSpeed | 2,189.28 → 2,189.07 | 2,153.57 → 2,153.81 | — | 824.15 → 824.14 | 1,630.35 → 1,630.32 | 993.54 → 992.83 |
+| [Haridis arrangements](../results/large/proofspeed-arrangements.json) | Seven passes · ProofSpeed | 471.50 → — | 456.78 → — | — | 48.69 → — | 162.47 → — | 763.35 → — |
+| [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Layout only | 472.17 → 473.30 | 458.65 → 459.06 | — | 48.83 → 48.89 | 162.46 → 162.48 | 763.38 → 763.36 |
+| [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Same-model refactor | 471.93 → 471.25 | 458.89 → 458.89 | — | 48.88 → 48.82 | 162.52 → 162.47 | 763.47 → 763.48 |
+| [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 440.14 → 440.38 | 425.38 → 424.79 | — | 28.23 → 28.23 | 136.43 → 136.45 | 738.27 → 738.27 |
+| [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 441.05 → 441.25 | 426.61 → 426.41 | — | 28.37 → 28.37 | 136.48 → 136.43 | 738.24 → 738.21 |
+| [Batteries Fin](../results/validation/proofspeed-fin.json) | Validation · ProofSpeed | 440.07 → 441.70 | 426.70 → 426.49 | — | 28.45 → 28.45 | 136.44 → 136.44 | 738.22 → 738.20 |
+| [Counts](../results/first-run/proofspeed-counts.json) | First run · ProofSpeed | 440.12 → 440.36 | 426.70 → 427.19 | — | 22.43 → 22.43 | 118.70 → 116.70 | 726.03 → 726.00 |
+| [Counts](../results/recheck/proofspeed-counts.json) | Recheck · ProofSpeed | 441.17 → 441.10 | 426.38 → 426.50 | — | 22.02 → 22.02 | 118.66 → 116.70 | 726.04 → 726.11 |
+| [Counts](../results/validation/proofspeed-counts.json) | Validation · ProofSpeed | 440.74 → 440.68 | 426.92 → 427.55 | — | 21.93 → 21.93 | 118.72 → 116.66 | 726.04 → 726.09 |
+| [Counts](../results/macos/counts-3.json) | macOS · 3 rounds · ProofSpeed | 351.16 → 351.25 | — | — | 9.27 → 9.36 | 59.03 → 58.83 | 890.73 → 894.55 |
+| [Counts](../results/macos/counts-5.json) | macOS · 5 rounds · ProofSpeed | 348.66 → 348.64 | 324.03 → 323.86 | — | 9.69 → 9.06 | 58.88 → 58.81 | 732.17 → 884.83 |
+| [Raft](../results/first-run/proofspeed-raft.json) | First run · ProofSpeed | 436.90 → 435.63 | 421.41 → 420.34 | — | 24.48 → 24.48 | 122.60 → 116.56 | 730.34 → 728.13 |
+| [Raft](../results/recheck/proofspeed-raft.json) | Recheck · ProofSpeed | 436.75 → 434.88 | 420.66 → 420.22 | — | 24.18 → 24.18 | 122.59 → 116.54 | 730.33 → 728.13 |
+| [Raft](../results/validation/proofspeed-raft.json) | Validation · ProofSpeed | 436.75 → 435.11 | 420.41 → 420.61 | — | 24.52 → 24.52 | 122.58 → 116.56 | 730.29 → 728.20 |
+| [Raft](../results/macos/raft-3.json) | macOS · 3 rounds · ProofSpeed | 348.22 → 347.92 | 320.95 → 320.80 | — | 10.81 → 8.02 | 62.78 → 58.73 | 892.86 → 895.31 |
+| [OEIS A000224](../results/validation/proofspeed-a000224.json) | Validation · ProofSpeed | 534.57 → — | 521.15 → — | — | 122.41 → — | 212.44 → — | 749.26 → — |
+| [OEIS A008578](../results/validation/proofspeed-a008578.json) | Validation · ProofSpeed | 443.00 → — | 428.56 → — | — | 25.59 → — | 126.59 → — | 733.68 → — |
+| [OEIS A071685](../results/validation/proofspeed-a071685.json) | Validation · ProofSpeed | 478.79 → — | 463.49 → — | — | 56.38 → — | 170.03 → — | 736.74 → — |
+| [OEIS A071685](../results/search-retry/proofspeed-a071685.json) | Batched search · ProofSpeed | 478.54 → — | 462.83 → — | — | 56.38 → — | 169.62 → — | 736.79 → — |
+| [OEIS A077866](../results/validation/proofspeed-a077866.json) | Validation · ProofSpeed | 444.57 → — | 434.94 → — | — | 25.77 → — | 126.47 → — | 734.21 → — |
+| [OEIS A077866](../results/search-retry/proofspeed-a077866.json) | Batched search · ProofSpeed | 443.43 → — | 434.44 → — | — | 25.59 → — | 126.50 → — | 734.31 → — |
 
 ## Source and theorem size
 
@@ -258,11 +298,14 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-lift.json) | Fields and quotients · Automatic | 299 → 309 | 18,093 → 18,714 | 293,889 → 295,416 | 296,878 → 298,405 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | Pullbacks · Supplied terms | 299 → 317 | 18,093 → 19,071 | 293,889 → 294,788 | 296,878 → 297,777 |
 | [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | 477,124 → 112,827 | 30,050,271 → 7,420,187 | 88,749,503 → 89,870,075 | 93,474,569 → 96,856,964 |
-| [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 477,124 → 477,138 | 30,050,271 → 30,051,221 | 88,749,503 → — | 93,474,569 → — |
-| [GRH project · pairs](../results/downstream/48963073286.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired graph replay | 477,124 → 477,138 | 30,050,271 → 30,051,221 | 88,749,503 → — | 93,474,569 → — |
+| [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 477,124 → 477,138 | 30,050,271 → 30,051,221 | 88,749,503 → 88,751,709 | 93,474,569 → 93,476,775 |
+| [GRH project · pairs](../results/downstream/48963073286.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired graph replay | 477,124 → 477,138 | 30,050,271 → 30,051,221 | 88,749,503 → 88,751,709 | 93,474,569 → 93,476,775 |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | 477,124 → 477,130 | 30,050,271 → 30,050,904 | 88,749,503 → 88,752,337 | 93,474,569 → 93,477,403 |
+| [GRH project · pairs](../results/downstream/48963086268.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired graph replay | 477,124 → 477,130 | 30,050,271 → 30,050,904 | 88,749,503 → 88,752,337 | 93,474,569 → 93,477,403 |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 112,827 → 112,837 | 7,420,187 → 7,420,808 | 89,870,075 → 89,872,854 | 96,856,964 → 96,859,743 |
+| [GRH project · pairs](../results/downstream/48963905323.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired graph replay | 112,827 → 112,837 | 7,420,187 → 7,420,808 | 89,870,075 → 89,872,854 | 96,856,964 → 96,859,743 |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 112,827 → 112,865 | 7,420,187 → 7,422,467 | 89,870,075 → — | 96,856,964 → — |
+| [GRH project · pairs](../results/downstream/48963482312.json) · [interfaces](../results/downstream/48960550145.json) | Compact · combined · Paired graph replay | 112,827 → 112,865 | 7,420,187 → 7,422,467 | 89,870,075 → — | 96,856,964 → — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · ProofSpeed | 75 → — | 3,366 → — | 325 → — | 635 → — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 75 → 55 | 3,366 → 3,346 | 325 → 325 | 635 → 635 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Same-model refactor | 75 → — | 3,366 → — | 325 → — | 635 → — |
@@ -281,6 +324,11 @@ A failed candidate can have no time even when source compilation was attempted.
 | [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · tryAtEachStep | 722 → — | 34,458 → — | 292,460 → — | 296,956 → — |
 | [Stepping Stones](../results/validation/proofspeed-stones.json) | Validation · ProofSpeed | 722 → 723 | 34,458 → 34,633 | 292,460 → 291,955 | 296,956 → 296,451 |
 | [Stepping Stones](../results/golf/proofspeed-stones.json) | Source compaction · GRH layout tools | 722 → 20 | 34,458 → 28,350 | 292,460 → — | 296,956 → — |
+| [Haridis arrangements](../results/large/proofspeed-arrangements.json) | Seven passes · ProofSpeed | 7,909 → — | 417,991 → — | 566,843 → — | 597,957 → — |
+| [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Layout only | 7,909 → 7,455 | 417,991 → 417,271 | 566,843 → 566,843 | 597,957 → 597,957 |
+| [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Same-model refactor | 7,909 → 7,906 | 417,991 → 418,008 | 566,843 → 566,774 | 597,957 → 597,888 |
+| [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · tryAtEachStep | 7,909 → — | 417,991 → — | 566,843 → — | 597,957 → — |
+| [Haridis arrangements](../results/golf/proofspeed-arrangements.json) | Source compaction · GRH layout tools | 7,909 → — | 417,991 → — | 566,843 → — | 597,957 → — |
 | [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 419 → 419 | 17,169 → 17,110 | 41,360 → 40,998 | 41,726 → 41,364 |
 | [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 419 → 419 | 17,169 → 17,110 | 41,360 → 40,998 | 41,726 → 41,364 |
 | [Batteries Fin](../results/validation/proofspeed-fin.json) | Validation · ProofSpeed | 419 → 419 | 17,169 → 17,110 | 41,360 → 40,998 | 41,726 → 41,364 |
@@ -323,8 +371,11 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 10,920,176,004 → 10,603,790,561 | — | 64,741 → 64,741 |
 | [GRH project · pairs](../results/downstream/48963073286.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired graph replay | 10,920,176,004 → 10,603,790,561 | — | 64,741 → 64,741 |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | 10,920,176,004 → 10,600,698,263 | — | 64,741 → 64,741 |
+| [GRH project · pairs](../results/downstream/48963086268.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired graph replay | 10,920,176,004 → 10,600,698,263 | — | 64,741 → 64,741 |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 12,145,030,972 → 11,991,523,647 | — | 52,272 → 52,272 |
+| [GRH project · pairs](../results/downstream/48963905323.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired graph replay | 12,145,030,972 → 11,991,523,647 | — | 52,272 → 52,272 |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 12,145,030,972 → 11,962,759,935 | — | 52,272 → 52,272 |
+| [GRH project · pairs](../results/downstream/48963482312.json) · [interfaces](../results/downstream/48960550145.json) | Compact · combined · Paired graph replay | 12,145,030,972 → 11,962,759,935 | — | 52,272 → 52,272 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · ProofSpeed | — | 47 → — | 10 → — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 8,519 → 8,519 | 47 → 47 | 10 → 10 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Same-model refactor | — | 47 → — | 10 → — |
@@ -343,6 +394,11 @@ A failed candidate can have no time even when source compilation was attempted.
 | [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · tryAtEachStep | — | 4,684,132 → — | 389 → — |
 | [Stepping Stones](../results/validation/proofspeed-stones.json) | Validation · ProofSpeed | 100,112,848 → 100,073,718 | 4,684,132 → 4,682,664 | 389 → 389 |
 | [Stepping Stones](../results/golf/proofspeed-stones.json) | Source compaction · GRH layout tools | — | 4,684,132 → — | 389 → — |
+| [Haridis arrangements](../results/large/proofspeed-arrangements.json) | Seven passes · ProofSpeed | 22,628,213 → — | 551,240 → — | 925 → — |
+| [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Layout only | 22,628,213 → 22,628,213 | 551,240 → 551,240 | 925 → 925 |
+| [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Same-model refactor | 22,628,213 → 22,627,654 | 551,240 → 551,240 | 925 → 925 |
+| [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · tryAtEachStep | — | 551,240 → — | 925 → — |
+| [Haridis arrangements](../results/golf/proofspeed-arrangements.json) | Source compaction · GRH layout tools | — | 551,240 → — | 925 → — |
 | [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 930,680 → 924,820 | 10,977 → 10,989 | 175 → 175 |
 | [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 930,680 → 924,820 | 10,977 → 10,989 | 175 → 175 |
 | [Batteries Fin](../results/validation/proofspeed-fin.json) | Validation · ProofSpeed | 930,680 → 924,820 | 10,977 → 10,989 | 175 → 175 |
@@ -385,8 +441,11 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | — | — | 145.69 → 92.94 | 29,775.93 → 11,880.28 |
 | [GRH project · pairs](../results/downstream/48963073286.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired graph replay | — | — | 95.94 → 336.39 | 1,333.20 → 1,366.73 |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | — | — | 145.69 → 94.26 | 29,775.93 → 12,245.02 |
+| [GRH project · pairs](../results/downstream/48963086268.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired graph replay | — | — | 104.40 → 95.93 | 1,775.44 → 1,808.63 |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | — | — | 77.91 → 153.09 | 12,913.39 → 28,406.77 |
+| [GRH project · pairs](../results/downstream/48963905323.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired graph replay | — | — | 87.59 → 130.66 | 1,674.09 → 1,612.16 |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | — | — | 77.91 → 78.59 | 12,913.39 → 12,618.93 |
+| [GRH project · pairs](../results/downstream/48963482312.json) · [interfaces](../results/downstream/48960550145.json) | Compact · combined · Paired graph replay | — | — | 85.82 → 75.76 | 1,483.28 → 1,450.71 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · ProofSpeed | 81.82 → — | 66.41 → — | — | — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 81.05 → 81.34 | 66.98 → 67.39 | 0.05 → 0.06 | 53.16 → 53.01 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Same-model refactor | 81.05 → — | 66.98 → — | — | — |
@@ -405,6 +464,11 @@ A failed candidate can have no time even when source compilation was attempted.
 | [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · tryAtEachStep | 150.86 → — | 35,517.39 → — | — | — |
 | [Stepping Stones](../results/validation/proofspeed-stones.json) | Validation · ProofSpeed | 177.15 → 179.43 | 36,828.68 → 37,013.27 | 0.22 → 0.22 | 136.83 → 137.89 |
 | [Stepping Stones](../results/golf/proofspeed-stones.json) | Source compaction · GRH layout tools | 216.05 → — | 52,937.93 → — | — | — |
+| [Haridis arrangements](../results/large/proofspeed-arrangements.json) | Seven passes · ProofSpeed | 111.82 → — | 42,363.03 → — | 0.51 → — | 84.23 → — |
+| [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Layout only | 95.25 → 97.97 | 39,270.00 → 39,297.48 | 0.43 → 0.40 | 64.80 → 65.56 |
+| [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Same-model refactor | 95.25 → 98.69 | 39,270.00 → 39,456.44 | 0.41 → 0.41 | 67.12 → 66.10 |
+| [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · tryAtEachStep | 95.25 → — | 39,270.00 → — | — | — |
+| [Haridis arrangements](../results/golf/proofspeed-arrangements.json) | Source compaction · GRH layout tools | 82.67 → — | 30,442.01 → — | — | — |
 | [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 71.08 → 74.14 | 1,199.35 → 1,208.24 | 0.11 → 0.12 | 52.44 → 53.07 |
 | [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 85.66 → 83.13 | 1,527.53 → 1,459.78 | 0.12 → 0.12 | 61.67 → 62.71 |
 | [Batteries Fin](../results/validation/proofspeed-fin.json) | Validation · ProofSpeed | 91.46 → 89.88 | 1,623.09 → 1,608.29 | 0.14 → 0.14 | 65.70 → 66.28 |

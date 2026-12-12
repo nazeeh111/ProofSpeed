@@ -166,7 +166,8 @@ function explain(d){
  if(d.whole)guard="Complete builds ran on separate runners. Single readings and sums across processes cannot establish a speedup."+(d.reasons.length?" "+guard:"");
  if(d.same_host)guard="Four pairs ran on the same host. The leading version alternated. These follow-up measurements cover fixed objects from the full builds. They are separate from module selection.";
  if(d.independent_pairs)guard="Three pairs of fresh exports and Nanoda checks ran on one host, with alternating order. Each export had to match its reference digest.";
- if((d.same_host||d.independent_pairs)&&d.reasons.length)guard+=" "+d.reasons.join(". ")+".";
+ if(d.paired_modules)guard="Each module was checked three times per side. The two versions ran consecutively on the same worker, with alternating order. Four workers covered disjoint sets of modules.";
+ if((d.same_host||d.independent_pairs||d.paired_modules)&&d.reasons.length)guard+=" "+d.reasons.join(". ")+".";
  if([d.A,d.B].some(x=>x.lean4lean_files))guard+=" The Lean4Lean process sum includes one invocation per local module. The largest peak belongs to one process.";
  if([d.A,d.B].some(x=>x.printer_errors?.some(v=>v>0)))guard+=" The historical Nanoda adapter reported a printer error after type checking.";
  let result='<article><h2>'+token(d.status)+'</h2><p>'+token(guard)+'</p>';
@@ -180,15 +181,16 @@ function explain(d){
  if(d.hot?.length){const h=d.hot[0];result+='<p>Most diagnostic allocations in the compact module</p><ul>'+clip([h.name+' · line '+(h.line??"unknown"),h.unfolds.toLocaleString("en-US")+' unfolds',...h.top.slice(0,3).map(x=>x.constant+' × '+x.count.toLocaleString("en-US"))])+'</ul>'}
  result+='</article><article><h2>Evidence</h2><p>Lean '+token(d.version)+' · '+token(d.group)+'</p>';
  if(d.run)result+='<a href="https://github.com/nazeeh111/ProofSpeed/actions/runs/'+Number(d.run)+'">Run '+Number(d.run)+'</a>';
- result+='<a href="'+blob+token(d.record)+'">'+(d.same_host||d.independent_pairs?"Paired readings":d.whole?token(d.left)+" graph":d.other?"Readable JSON":"Raw JSON")+'</a>';
+ result+='<a href="'+blob+token(d.record)+'">'+(d.same_host||d.independent_pairs||d.paired_modules?"Paired readings":d.whole?token(d.left)+" graph":d.other?"Readable JSON":"Raw JSON")+'</a>';
  if(d.other)result+='<a href="'+blob+token(d.other)+'">Compact JSON</a>';
  if(d.whole){
-  result+='<a href="'+blob+token(d.second)+'">'+(d.same_host||d.independent_pairs?"Compared interfaces":token(d.right)+" graph")+'</a>';
+  result+='<a href="'+blob+token(d.second)+'">'+(d.same_host||d.independent_pairs||d.paired_modules?"Compared interfaces":token(d.right)+" graph")+'</a>';
   for(const key of ["A","B"])for(const [label,path] of Object.entries(d.extra[key])){
    result+='<a href="'+blob+token(path)+'">'+token(key==="A"?d.left:d.right)+' · '+token(label)+'</a>';
   }
  }
- if(d.independent_pairs)result+='</article><article><h2>Scope</h2><p>The five public results include reachable dependencies from Mathlib. Lean writes the export. Nanoda checks those exact bytes. The two process timers are separate.</p></article>';
+ if(d.paired_modules)result+='</article><article><h2>Scope</h2><p>The sum across '+d.modules[0]+' modules includes repeated imports. The subtotal covers the '+d.focus+' modules with proof changes. The time sums exceed elapsed time when workers run in parallel.</p></article>';
+ else if(d.independent_pairs)result+='</article><article><h2>Scope</h2><p>The five public results include reachable dependencies from Mathlib. Lean writes the export. Nanoda checks those exact bytes. The two process timers are separate.</p></article>';
  else if(d.same_host)result+='</article><article><h2>Scope</h2><p>Each Lean process checked all '+d.modules[0]+' local modules. The subtotal covers '+d.focus+' modules with changed proof values. It is included in kernel replay. Memory is a process peak.</p></article>';
  else if(d.whole)result+='</article><article><h2>Scope</h2><p>The Lean process loads external imports once and replays every local module. Lean4Lean loads imports per module. Nanoda checks the five-root export, including reachable imports.</p></article>';
  else result+='</article><article><h2>Reading the times</h2><p>Lean process time includes startup, loading and replay. Lean4Lean checks the module against its imports. Nanoda and Lean from export check the exported theorem closure.</p></article>';
@@ -208,10 +210,11 @@ function render(){
  }
  if(d.whole)el("finding").textContent="All local modules · "+d.left+" "+d.modules[0]+" / "+d.right+" "+d.modules[1]+". Separate runners for each build.";
  if(d.same_host)el("finding").textContent="All "+d.modules[0]+" local modules · median kernel replay "+relative(diff(a,b))+" across four pairs. Whole Lean process time "+relative(percent(d,"lean"))+".";
+ if(d.paired_modules)el("finding").textContent="Lean4Lean · median sum of process times "+relative(percent(d,"lean4lean_files"))+" across three paired rounds. Maximum process RSS "+relative(percent(d,"lean4lean_files_rss"))+".";
  if(d.independent_pairs)el("finding").textContent="Five public roots · Nanoda time "+relative(percent(d,"nanoda"))+" across three pairs. Export time "+relative(percent(d,"export"))+".";
  if(d.module==="Main")el("finding").textContent="Lean and Lean4Lean replay the five final declarations only. Nanoda checks their exported dependency closure.";
  const keys=Object.keys(fields).filter(k=>{const u=fields[k][0];return tab==="time"?u==="ns":tab==="memory"?u==="bytes_rss":["bytes","count"].includes(u)});
- const primary=d.independent_pairs?"nanoda":"kernel";
+ const primary=d.paired_modules?"lean4lean_files":d.independent_pairs?"nanoda":"kernel";
  const n=d.A[primary]?.length||0, m=d.B[primary]?.length||0;
  const units=tab==="time"?(d.whole?"s":"ms"):tab==="memory"?"MiB":"counts and bytes";
  el("heading").textContent=tab==="time"?"Elapsed time in "+(d.whole?"seconds":"ms"):tab==="memory"?"Peak resident memory in MiB":"Proof structure and file sizes";
@@ -220,7 +223,7 @@ function render(){
  let body="",raw=[];
  for(const k of keys){
   const x=val(d,"A",k),y=val(d,"B",k),p=diff(x,y),label=fields[k][1],bars=bar(x,y);
-  if(x==null&&y==null&&(tab==="size"||d.whole||k==="audit"||k==="changed_kernel"||k==="lean4lean_files"||k==="lean4lean_files_rss"))continue;
+  if(x==null&&y==null&&(tab==="size"||d.whole||k==="audit"||k==="changed_kernel"||k==="lean4lean_files"||k==="lean4lean_files_rss"||k==="lean4lean_changed"))continue;
   const tone=d.whole||d.method==="Upstream editions"||tab==="size"||p==null||Math.abs(p)<5?"":signal(p);
   body+='<tr><td>'+token(label)+bars+'</td><td class="plot">'+bars+'</td><td>'+display(x,k)+'</td><td>'+display(y,k)+'</td><td class="'+tone+'">'+delta(p)+'</td></tr>';
   if(x!=null||y!=null)raw.push(label+"\n"+["A","B"].map(s=>"  "+(s==="A"?d.left:d.right)+"  "+(d[s][k]?.map(n=>display(n,k)).join("   ")||"—")).join("\n"))
@@ -232,13 +235,13 @@ function render(){
  explain(d);
  el("other").querySelectorAll("th")[2].textContent=d.other?"Readable kernel":"Original kernel";
  el("other").querySelectorAll("th")[3].textContent=d.other?"Compact kernel":"Trial kernel";
- const mixed=family.some(r=>r.independent_pairs);
- el("secondaryLabel").textContent=mixed?"Median Lean kernel time, or Nanoda time for the paired Nanoda rows":"Kernel replay medians, with every recorded outcome";
+ const mixed=family.some(r=>r.independent_pairs||r.paired_modules);
+ el("secondaryLabel").textContent=mixed?"Median kernel replay, Nanoda time or Lean4Lean process sum for each comparison":"Kernel replay medians, with every recorded outcome";
  if(family.some(r=>r.other||r.whole)&&family.length>1){
   el("other").querySelectorAll("th")[2].textContent=mixed?"Baseline time":"Baseline kernel";
   el("other").querySelectorAll("th")[3].textContent=mixed?"Comparison time":"Comparison kernel";
  }
- const summary=(row,side)=>{const key=row.independent_pairs?"nanoda":"kernel";return fmt(row,side,key)+(row[side][key]?(row.whole?" s":" ms"):"")};
+ const summary=(row,side)=>{const key=row.paired_modules?"lean4lean_files":row.independent_pairs?"nanoda":"kernel";return fmt(row,side,key)+(row[side][key]?(row.whole?" s":" ms"):"")};
  el("comparisons").innerHTML=family.map(row=>'<tr><td><button aria-current="'+(row===d)+'" data-id="'+records.indexOf(row)+'">'+token(row.method)+'</button></td><td>'+token(row.revision)+'</td><td>'+summary(row,"A")+'</td><td>'+summary(row,"B")+'</td><td>'+token(row.status)+'</td></tr>').join("");
  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===tab)));
 }

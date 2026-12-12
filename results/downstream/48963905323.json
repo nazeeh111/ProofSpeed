@@ -1,0 +1,466 @@
+{
+  "build_run": "48956660623",
+  "cache": {
+    "checkpoint": "not used for acceptance",
+    "imports": "external imports prebuilt, local objects replayed",
+    "page_cache": "uncontrolled",
+    "process": "fresh",
+    "threads": 1
+  },
+  "commit": "6bdd8f6dd4885a177e6aad963d34f2e77161e6ab",
+  "edition": "grh-compact",
+  "host": {
+    "cpu_count": 4,
+    "machine": "x86_64",
+    "python": "3.12.3",
+    "system": "Linux"
+  },
+  "lean": "4.35.0",
+  "local_rebuild": false,
+  "pairs": [
+    {
+      "allocations_sha256": "3d30ad08824709b1e862c1651fd1de380bcef119f565fa99139102ff89f4fcaa",
+      "audit_ns": 176217542720,
+      "focus": {
+        "Lib.General.Geometry.ProjectiveSpace": {
+          "kernel_allocations": 95404620,
+          "kernel_ns": 10061083245
+        },
+        "Lib.General.Geometry.SeparatingPoints": {
+          "kernel_allocations": 9210574,
+          "kernel_ns": 971709526
+        },
+        "Lib.Shimura.IntegralModel.UniversalPoints": {
+          "kernel_allocations": 23478933,
+          "kernel_ns": 2508388269
+        },
+        "Lib.Shimura.ThetaGroup.ComplexComparison": {
+          "kernel_allocations": 14078411,
+          "kernel_ns": 1509164866
+        },
+        "Lib.Shimura.ThetaGroup.SectionLifts": {
+          "kernel_allocations": 39715327,
+          "kernel_ns": 4074783493
+        },
+        "Lib.Shimura.ThetaGroup.ThetaStructure": {
+          "kernel_allocations": 38551170,
+          "kernel_ns": 4258201896
+        },
+        "Lib.Shimura.ThetaModuli.FamilyFromPoints": {
+          "kernel_allocations": 74387120,
+          "kernel_ns": 9415827831
+        },
+        "Lib.Shimura.Uniformisation.LiftedIsogenies": {
+          "kernel_allocations": 120778073,
+          "kernel_ns": 13696012573
+        }
+      },
+      "import_ns": 30457151072,
+      "kernel_allocations": 12145030972,
+      "kernel_ns": 1319927380506,
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 9902292992,
+        "system_ns": 17257213000,
+        "user_ns": 1480167126000,
+        "wall_ns": 1527630495115
+      },
+      "read_ns": 88130990,
+      "scope_sha256": "67edb8e2eee03ef4758f56e0766f57a5736adbec9df2666b18343fc9abec6222",
+      "side": "original"
+    },
+    {
+      "allocations_sha256": "5820761bab6bf69572cd326de1a456c43e49fde83bd18e452e24c4cccad84d13",
+      "audit_ns": 171326424907,
+      "focus": {
+        "Lib.General.Geometry.ProjectiveSpace": {
+          "kernel_allocations": 60412745,
+          "kernel_ns": 6532454425
+        },
+        "Lib.General.Geometry.SeparatingPoints": {
+          "kernel_allocations": 932182,
+          "kernel_ns": 93492683
+        },
+        "Lib.Shimura.IntegralModel.UniversalPoints": {
+          "kernel_allocations": 15492346,
+          "kernel_ns": 1494216456
+        },
+        "Lib.Shimura.ThetaGroup.ComplexComparison": {
+          "kernel_allocations": 6076370,
+          "kernel_ns": 620170709
+        },
+        "Lib.Shimura.ThetaGroup.SectionLifts": {
+          "kernel_allocations": 33267367,
+          "kernel_ns": 3531807265
+        },
+        "Lib.Shimura.ThetaGroup.ThetaStructure": {
+          "kernel_allocations": 30554558,
+          "kernel_ns": 3444141582
+        },
+        "Lib.Shimura.ThetaModuli.FamilyFromPoints": {
+          "kernel_allocations": 58378913,
+          "kernel_ns": 6764817403
+        },
+        "Lib.Shimura.Uniformisation.LiftedIsogenies": {
+          "kernel_allocations": 56982422,
+          "kernel_ns": 6013478227
+        }
+      },
+      "import_ns": 1709049102,
+      "kernel_allocations": 11991523647,
+      "kernel_ns": 1297623331240,
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 10401325056,
+        "system_ns": 15132655000,
+        "user_ns": 1450626010000,
+        "wall_ns": 1474904863142
+      },
+      "read_ns": 3313727991,
+      "scope_sha256": "7ab04e501ef4f56460ce01e251c3172673086ea0076d2d0c2ceebbf03b6abdfe",
+      "side": "rewrite"
+    },
+    {
+      "allocations_sha256": "5820761bab6bf69572cd326de1a456c43e49fde83bd18e452e24c4cccad84d13",
+      "audit_ns": 170621910970,
+      "focus": {
+        "Lib.General.Geometry.ProjectiveSpace": {
+          "kernel_allocations": 60412745,
+          "kernel_ns": 6440780628
+        },
+        "Lib.General.Geometry.SeparatingPoints": {
+          "kernel_allocations": 932182,
+          "kernel_ns": 91682764
+        },
+        "Lib.Shimura.IntegralModel.UniversalPoints": {
+          "kernel_allocations": 15492346,
+          "kernel_ns": 1458841049
+        },
+        "Lib.Shimura.ThetaGroup.ComplexComparison": {
+          "kernel_allocations": 6076370,
+          "kernel_ns": 591747720
+        },
+        "Lib.Shimura.ThetaGroup.SectionLifts": {
+          "kernel_allocations": 33267367,
+          "kernel_ns": 3286771054
+        },
+        "Lib.Shimura.ThetaGroup.ThetaStructure": {
+          "kernel_allocations": 30554558,
+          "kernel_ns": 2979738768
+        },
+        "Lib.Shimura.ThetaModuli.FamilyFromPoints": {
+          "kernel_allocations": 58378913,
+          "kernel_ns": 6435958161
+        },
+        "Lib.Shimura.Uniformisation.LiftedIsogenies": {
+          "kernel_allocations": 56982422,
+          "kernel_ns": 5687894406
+        }
+      },
+      "import_ns": 1608069467,
+      "kernel_allocations": 11991523647,
+      "kernel_ns": 1251844625590,
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 10520920064,
+        "system_ns": 13038141000,
+        "user_ns": 1411451367000,
+        "wall_ns": 1424743119903
+      },
+      "read_ns": 83594303,
+      "scope_sha256": "7ab04e501ef4f56460ce01e251c3172673086ea0076d2d0c2ceebbf03b6abdfe",
+      "side": "rewrite"
+    },
+    {
+      "allocations_sha256": "3d30ad08824709b1e862c1651fd1de380bcef119f565fa99139102ff89f4fcaa",
+      "audit_ns": 171811563525,
+      "focus": {
+        "Lib.General.Geometry.ProjectiveSpace": {
+          "kernel_allocations": 95404620,
+          "kernel_ns": 9676776850
+        },
+        "Lib.General.Geometry.SeparatingPoints": {
+          "kernel_allocations": 9210574,
+          "kernel_ns": 932541084
+        },
+        "Lib.Shimura.IntegralModel.UniversalPoints": {
+          "kernel_allocations": 23478933,
+          "kernel_ns": 2257943300
+        },
+        "Lib.Shimura.ThetaGroup.ComplexComparison": {
+          "kernel_allocations": 14078411,
+          "kernel_ns": 1419973056
+        },
+        "Lib.Shimura.ThetaGroup.SectionLifts": {
+          "kernel_allocations": 39715327,
+          "kernel_ns": 3968144913
+        },
+        "Lib.Shimura.ThetaGroup.ThetaStructure": {
+          "kernel_allocations": 38551170,
+          "kernel_ns": 4005933168
+        },
+        "Lib.Shimura.ThetaModuli.FamilyFromPoints": {
+          "kernel_allocations": 74387120,
+          "kernel_ns": 8350911875
+        },
+        "Lib.Shimura.Uniformisation.LiftedIsogenies": {
+          "kernel_allocations": 120778073,
+          "kernel_ns": 12544172931
+        }
+      },
+      "import_ns": 1591600116,
+      "kernel_allocations": 12145030972,
+      "kernel_ns": 1267236661703,
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 10510880768,
+        "system_ns": 13927460000,
+        "user_ns": 1425602309000,
+        "wall_ns": 1442552195708
+      },
+      "read_ns": 1290848388,
+      "scope_sha256": "67edb8e2eee03ef4758f56e0766f57a5736adbec9df2666b18343fc9abec6222",
+      "side": "original"
+    },
+    {
+      "allocations_sha256": "3d30ad08824709b1e862c1651fd1de380bcef119f565fa99139102ff89f4fcaa",
+      "audit_ns": 171960855242,
+      "focus": {
+        "Lib.General.Geometry.ProjectiveSpace": {
+          "kernel_allocations": 95404620,
+          "kernel_ns": 10044462790
+        },
+        "Lib.General.Geometry.SeparatingPoints": {
+          "kernel_allocations": 9210574,
+          "kernel_ns": 934592679
+        },
+        "Lib.Shimura.IntegralModel.UniversalPoints": {
+          "kernel_allocations": 23478933,
+          "kernel_ns": 2489030918
+        },
+        "Lib.Shimura.ThetaGroup.ComplexComparison": {
+          "kernel_allocations": 14078411,
+          "kernel_ns": 1452462962
+        },
+        "Lib.Shimura.ThetaGroup.SectionLifts": {
+          "kernel_allocations": 39715327,
+          "kernel_ns": 3995257843
+        },
+        "Lib.Shimura.ThetaGroup.ThetaStructure": {
+          "kernel_allocations": 38551170,
+          "kernel_ns": 4114948271
+        },
+        "Lib.Shimura.ThetaModuli.FamilyFromPoints": {
+          "kernel_allocations": 74387120,
+          "kernel_ns": 9315679636
+        },
+        "Lib.Shimura.Uniformisation.LiftedIsogenies": {
+          "kernel_allocations": 120778073,
+          "kernel_ns": 13520626350
+        }
+      },
+      "import_ns": 1598668440,
+      "kernel_allocations": 12145030972,
+      "kernel_ns": 1310029451109,
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 10513334272,
+        "system_ns": 13048105000,
+        "user_ns": 1470876125000,
+        "wall_ns": 1484240305263
+      },
+      "read_ns": 86265035,
+      "scope_sha256": "67edb8e2eee03ef4758f56e0766f57a5736adbec9df2666b18343fc9abec6222",
+      "side": "original"
+    },
+    {
+      "allocations_sha256": "5820761bab6bf69572cd326de1a456c43e49fde83bd18e452e24c4cccad84d13",
+      "audit_ns": 172437732212,
+      "focus": {
+        "Lib.General.Geometry.ProjectiveSpace": {
+          "kernel_allocations": 60412745,
+          "kernel_ns": 6366022274
+        },
+        "Lib.General.Geometry.SeparatingPoints": {
+          "kernel_allocations": 932182,
+          "kernel_ns": 94450369
+        },
+        "Lib.Shimura.IntegralModel.UniversalPoints": {
+          "kernel_allocations": 15492346,
+          "kernel_ns": 1485048304
+        },
+        "Lib.Shimura.ThetaGroup.ComplexComparison": {
+          "kernel_allocations": 6076370,
+          "kernel_ns": 613877991
+        },
+        "Lib.Shimura.ThetaGroup.SectionLifts": {
+          "kernel_allocations": 33267367,
+          "kernel_ns": 3402644136
+        },
+        "Lib.Shimura.ThetaGroup.ThetaStructure": {
+          "kernel_allocations": 30554558,
+          "kernel_ns": 3070472780
+        },
+        "Lib.Shimura.ThetaModuli.FamilyFromPoints": {
+          "kernel_allocations": 58378913,
+          "kernel_ns": 6840333165
+        },
+        "Lib.Shimura.Uniformisation.LiftedIsogenies": {
+          "kernel_allocations": 56982422,
+          "kernel_ns": 6057141023
+        }
+      },
+      "import_ns": 1606079887,
+      "kernel_allocations": 11991523647,
+      "kernel_ns": 1294269271719,
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 10527989760,
+        "system_ns": 12903128000,
+        "user_ns": 1455517511000,
+        "wall_ns": 1468756933917
+      },
+      "read_ns": 177729020,
+      "scope_sha256": "7ab04e501ef4f56460ce01e251c3172673086ea0076d2d0c2ceebbf03b6abdfe",
+      "side": "rewrite"
+    },
+    {
+      "allocations_sha256": "5820761bab6bf69572cd326de1a456c43e49fde83bd18e452e24c4cccad84d13",
+      "audit_ns": 172009518200,
+      "focus": {
+        "Lib.General.Geometry.ProjectiveSpace": {
+          "kernel_allocations": 60412745,
+          "kernel_ns": 6501366321
+        },
+        "Lib.General.Geometry.SeparatingPoints": {
+          "kernel_allocations": 932182,
+          "kernel_ns": 92491735
+        },
+        "Lib.Shimura.IntegralModel.UniversalPoints": {
+          "kernel_allocations": 15492346,
+          "kernel_ns": 1437179376
+        },
+        "Lib.Shimura.ThetaGroup.ComplexComparison": {
+          "kernel_allocations": 6076370,
+          "kernel_ns": 626243636
+        },
+        "Lib.Shimura.ThetaGroup.SectionLifts": {
+          "kernel_allocations": 33267367,
+          "kernel_ns": 3488000591
+        },
+        "Lib.Shimura.ThetaGroup.ThetaStructure": {
+          "kernel_allocations": 30554558,
+          "kernel_ns": 3258056508
+        },
+        "Lib.Shimura.ThetaModuli.FamilyFromPoints": {
+          "kernel_allocations": 58378913,
+          "kernel_ns": 6298980992
+        },
+        "Lib.Shimura.Uniformisation.LiftedIsogenies": {
+          "kernel_allocations": 56982422,
+          "kernel_ns": 5794435844
+        }
+      },
+      "import_ns": 1616259502,
+      "kernel_allocations": 11991523647,
+      "kernel_ns": 1299039973956,
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 10530725888,
+        "system_ns": 13147832000,
+        "user_ns": 1459997897000,
+        "wall_ns": 1473311226912
+      },
+      "read_ns": 80243391,
+      "scope_sha256": "7ab04e501ef4f56460ce01e251c3172673086ea0076d2d0c2ceebbf03b6abdfe",
+      "side": "rewrite"
+    },
+    {
+      "allocations_sha256": "3d30ad08824709b1e862c1651fd1de380bcef119f565fa99139102ff89f4fcaa",
+      "audit_ns": 169774521062,
+      "focus": {
+        "Lib.General.Geometry.ProjectiveSpace": {
+          "kernel_allocations": 95404620,
+          "kernel_ns": 10112205546
+        },
+        "Lib.General.Geometry.SeparatingPoints": {
+          "kernel_allocations": 9210574,
+          "kernel_ns": 947919559
+        },
+        "Lib.Shimura.IntegralModel.UniversalPoints": {
+          "kernel_allocations": 23478933,
+          "kernel_ns": 2297762737
+        },
+        "Lib.Shimura.ThetaGroup.ComplexComparison": {
+          "kernel_allocations": 14078411,
+          "kernel_ns": 1456993963
+        },
+        "Lib.Shimura.ThetaGroup.SectionLifts": {
+          "kernel_allocations": 39715327,
+          "kernel_ns": 4045736943
+        },
+        "Lib.Shimura.ThetaGroup.ThetaStructure": {
+          "kernel_allocations": 38551170,
+          "kernel_ns": 4188998147
+        },
+        "Lib.Shimura.ThetaModuli.FamilyFromPoints": {
+          "kernel_allocations": 74387120,
+          "kernel_ns": 8494886992
+        },
+        "Lib.Shimura.Uniformisation.LiftedIsogenies": {
+          "kernel_allocations": 120778073,
+          "kernel_ns": 12794384054
+        }
+      },
+      "import_ns": 1749507993,
+      "kernel_allocations": 12145030972,
+      "kernel_ns": 1276250346285,
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 10529738752,
+        "system_ns": 13031009000,
+        "user_ns": 1435127475000,
+        "wall_ns": 1448406172339
+      },
+      "read_ns": 87045641,
+      "scope_sha256": "67edb8e2eee03ef4758f56e0766f57a5736adbec9df2666b18343fc9abec6222",
+      "side": "original"
+    }
+  ],
+  "pins": {
+    "lake-manifest.json": "1390a02c1729c30db51ee0b19ea7199a129ed899ac571a48956da719573590ae",
+    "lakefile.toml": "f36c58efd8ff5e936868990c4ce23598d84dd3c2acf0cd1c64423fcd888c6010",
+    "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c"
+  },
+  "probe_sha256": "85495d127fe78c650b5fbc23b9ca3785401426a3832b8dbc609526cb83f55b69",
+  "protocol": {
+    "edition": "grh-compact",
+    "focus": [
+      "Lib.General.Geometry.ProjectiveSpace",
+      "Lib.General.Geometry.SeparatingPoints",
+      "Lib.Shimura.IntegralModel.UniversalPoints",
+      "Lib.Shimura.ThetaGroup.ComplexComparison",
+      "Lib.Shimura.ThetaGroup.SectionLifts",
+      "Lib.Shimura.ThetaGroup.ThetaStructure",
+      "Lib.Shimura.ThetaModuli.FamilyFromPoints",
+      "Lib.Shimura.Uniformisation.LiftedIsogenies"
+    ],
+    "interface_run": "48960552874",
+    "original": {
+      "graph_run": "48960677717",
+      "run": "48956654754",
+      "scope_sha256": "67edb8e2eee03ef4758f56e0766f57a5736adbec9df2666b18343fc9abec6222",
+      "state_sha256": "ea9ea04ecef796493c1e0770b6f6a1026339b42c9ffe26054101ea8c1715a1d4"
+    },
+    "recipe": "grh-compact-lift",
+    "rewrite": {
+      "graph_run": "48960674614",
+      "run": "48956660623",
+      "scope_sha256": "7ab04e501ef4f56460ce01e251c3172673086ea0076d2d0c2ceebbf03b6abdfe",
+      "state_sha256": "963c7f12c22fa3495fdb5e82b0a6916a404e8f394740697fe34da857136e885b"
+    },
+    "upstream": "72fead102f663d5c7a407964a13dc0cf9d977207"
+  },
+  "recipe": "grh-compact-lift",
+  "source_run": "48963905323"
+}

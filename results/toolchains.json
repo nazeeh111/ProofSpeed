@@ -1,0 +1,246 @@
+{
+  "commit": "b63464c6103d9a63ba9a1a3f48f877000f816c7d",
+  "jobs": {
+    "macos-15 / 4.35.0": {
+      "commit": "b63464c6103d9a63ba9a1a3f48f877000f816c7d",
+      "job_id": 150647074540,
+      "machine": "arm64",
+      "proofs": {
+        "counts": {
+          "anchor": {
+            "after": [],
+            "before": [],
+            "name": "Counts.handshakes"
+          },
+          "axioms": [],
+          "changed": 3,
+          "checkers": {
+            "lean4lean": "09642417fe7e1fff69d542e722583f2feb448f1fe159155cb3f862e78522277a",
+            "leanchecker": "d70e645ea2b0e597d0ff4cf67aa0c268483fac0b5b2b991ca2d4cd7fb78ab73c",
+            "nanoda": "b5a75a50d07b06a25b3ddb9519144ebdeed8e0f3489222c88ba4049dfe8ce627"
+          },
+          "export_sha256": "7e7fc7ef56ffbd3d39224d6ec0165ed37a61df08d8530961282ec39642b882b8",
+          "exported": 48,
+          "module": "Bench.Counts",
+          "original": "0fcb4b7249d6d63ad099f30139983056eeb2c1a2f4611d7b1b8be0b9961a7f8c",
+          "rollback": true,
+          "roots": 4
+        },
+        "raft": {
+          "anchor": {
+            "after": [
+              "Quot.sound",
+              "propext"
+            ],
+            "before": [
+              "Quot.sound",
+              "propext"
+            ],
+            "name": "FVSquad.IsContinuousEnts.ICE4_gap_false"
+          },
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "changed": 3,
+          "checkers": {
+            "lean4lean": "09642417fe7e1fff69d542e722583f2feb448f1fe159155cb3f862e78522277a",
+            "leanchecker": "d70e645ea2b0e597d0ff4cf67aa0c268483fac0b5b2b991ca2d4cd7fb78ab73c",
+            "nanoda": "b5a75a50d07b06a25b3ddb9519144ebdeed8e0f3489222c88ba4049dfe8ce627"
+          },
+          "export_sha256": "b1ceb9578838a5aaad182fdd0f93c2ccf5b252931d5b9ae051b3bb1d47213e83",
+          "exported": 1013,
+          "module": "FVSquad.IsContinuousEnts",
+          "original": "db4930a0781bd62e0519ddf44344f046b016aa8b610358db4f50ca9fb9e38283",
+          "rollback": true,
+          "roots": 9
+        }
+      },
+      "system": "Darwin",
+      "version": "4.35.0"
+    },
+    "macos-15 / 4.36.0": {
+      "commit": "b63464c6103d9a63ba9a1a3f48f877000f816c7d",
+      "job_id": 150647074529,
+      "machine": "arm64",
+      "proofs": {
+        "counts": {
+          "anchor": {
+            "after": [],
+            "before": [],
+            "name": "Counts.handshakes"
+          },
+          "axioms": [],
+          "changed": 3,
+          "checkers": {
+            "lean4lean": "454b4052c097e63d0bc2ff493532e80d7fabd22f45769320db3cf48f2cb7991d",
+            "leanchecker": "30ef5b70a29002c8835d6a44979876daad8c75380b7a95c05720750f403a0092",
+            "nanoda": "85daddc584afe0d8fa28e18d4c566219bc3c8ddd8b0d43b90285a8f5b35faf2c"
+          },
+          "export_sha256": "3fc8be0923eb1061bbf23150f33a81d94228e006a0e8630d1ff423eeef6d691f",
+          "exported": 48,
+          "module": "Bench.Counts",
+          "original": "0fcb4b7249d6d63ad099f30139983056eeb2c1a2f4611d7b1b8be0b9961a7f8c",
+          "rollback": true,
+          "roots": 4
+        },
+        "raft": {
+          "anchor": {
+            "after": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "before": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "name": "FVSquad.IsContinuousEnts.ICE4_gap_false"
+          },
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "changed": 3,
+          "checkers": {
+            "lean4lean": "454b4052c097e63d0bc2ff493532e80d7fabd22f45769320db3cf48f2cb7991d",
+            "leanchecker": "30ef5b70a29002c8835d6a44979876daad8c75380b7a95c05720750f403a0092",
+            "nanoda": "85daddc584afe0d8fa28e18d4c566219bc3c8ddd8b0d43b90285a8f5b35faf2c"
+          },
+          "export_sha256": "5a20719d6fda7287d870777dbf088646b1269e120c19b62d4db7b66791d6951c",
+          "exported": 1041,
+          "module": "FVSquad.IsContinuousEnts",
+          "original": "db4930a0781bd62e0519ddf44344f046b016aa8b610358db4f50ca9fb9e38283",
+          "rollback": true,
+          "roots": 9
+        }
+      },
+      "system": "Darwin",
+      "version": "4.36.0"
+    },
+    "ubuntu-24.04 / 4.35.0": {
+      "commit": "b63464c6103d9a63ba9a1a3f48f877000f816c7d",
+      "job_id": 150647074330,
+      "machine": "x86_64",
+      "proofs": {
+        "counts": {
+          "anchor": {
+            "after": [],
+            "before": [],
+            "name": "Counts.handshakes"
+          },
+          "axioms": [],
+          "changed": 3,
+          "checkers": {
+            "lean4lean": "5d08e8240720df3833d940d04b76aee14bdbef2f26a8aeedcdd453b9e712ba58",
+            "leanchecker": "12c38901cdbfab178f1bf6145dd30012e9a3b2c11ca695292a5884fa3cbaddb6",
+            "nanoda": "cbf13950fc4a48f635a0beceeb5ed32dd82568b870cfd081b6391c1f2cf02ba5"
+          },
+          "export_sha256": "7e7fc7ef56ffbd3d39224d6ec0165ed37a61df08d8530961282ec39642b882b8",
+          "exported": 48,
+          "module": "Bench.Counts",
+          "original": "0fcb4b7249d6d63ad099f30139983056eeb2c1a2f4611d7b1b8be0b9961a7f8c",
+          "rollback": true,
+          "roots": 4
+        },
+        "raft": {
+          "anchor": {
+            "after": [
+              "Quot.sound",
+              "propext"
+            ],
+            "before": [
+              "Quot.sound",
+              "propext"
+            ],
+            "name": "FVSquad.IsContinuousEnts.ICE4_gap_false"
+          },
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "changed": 3,
+          "checkers": {
+            "lean4lean": "5d08e8240720df3833d940d04b76aee14bdbef2f26a8aeedcdd453b9e712ba58",
+            "leanchecker": "12c38901cdbfab178f1bf6145dd30012e9a3b2c11ca695292a5884fa3cbaddb6",
+            "nanoda": "cbf13950fc4a48f635a0beceeb5ed32dd82568b870cfd081b6391c1f2cf02ba5"
+          },
+          "export_sha256": "b1ceb9578838a5aaad182fdd0f93c2ccf5b252931d5b9ae051b3bb1d47213e83",
+          "exported": 1013,
+          "module": "FVSquad.IsContinuousEnts",
+          "original": "db4930a0781bd62e0519ddf44344f046b016aa8b610358db4f50ca9fb9e38283",
+          "rollback": true,
+          "roots": 9
+        }
+      },
+      "system": "Linux",
+      "version": "4.35.0"
+    },
+    "ubuntu-24.04 / 4.36.0": {
+      "commit": "b63464c6103d9a63ba9a1a3f48f877000f816c7d",
+      "job_id": 150647074524,
+      "machine": "x86_64",
+      "proofs": {
+        "counts": {
+          "anchor": {
+            "after": [],
+            "before": [],
+            "name": "Counts.handshakes"
+          },
+          "axioms": [],
+          "changed": 3,
+          "checkers": {
+            "lean4lean": "acbcb1573597b5b14adcd1c61ac77f7e58dde750de5a684768b426260f1509fb",
+            "leanchecker": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+            "nanoda": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8"
+          },
+          "export_sha256": "3fc8be0923eb1061bbf23150f33a81d94228e006a0e8630d1ff423eeef6d691f",
+          "exported": 48,
+          "module": "Bench.Counts",
+          "original": "0fcb4b7249d6d63ad099f30139983056eeb2c1a2f4611d7b1b8be0b9961a7f8c",
+          "rollback": true,
+          "roots": 4
+        },
+        "raft": {
+          "anchor": {
+            "after": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "before": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "name": "FVSquad.IsContinuousEnts.ICE4_gap_false"
+          },
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "changed": 3,
+          "checkers": {
+            "lean4lean": "acbcb1573597b5b14adcd1c61ac77f7e58dde750de5a684768b426260f1509fb",
+            "leanchecker": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+            "nanoda": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8"
+          },
+          "export_sha256": "5a20719d6fda7287d870777dbf088646b1269e120c19b62d4db7b66791d6951c",
+          "exported": 1041,
+          "module": "FVSquad.IsContinuousEnts",
+          "original": "db4930a0781bd62e0519ddf44344f046b016aa8b610358db4f50ca9fb9e38283",
+          "rollback": true,
+          "roots": 9
+        }
+      },
+      "system": "Linux",
+      "version": "4.36.0"
+    }
+  },
+  "source_run": "48979005358"
+}

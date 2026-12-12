@@ -57,13 +57,14 @@ contains these inventories independently of the source distribution.
 | Comparison | Theorems | Original → trial proof nodes | Original → trial value nodes | Fewer axioms¹ | Full library |
 | --- | ---: | ---: | ---: | ---: | --- |
 | [Readable · lift](../results/downstream/48965626689.json) | 54,308 | 88,749,503 → 88,752,337 | 93,474,569 → 93,477,403 | 0 | Pending |
+| [Readable · pullbacks](../results/downstream/48972206047.json) | 54,308 | 88,749,503 → 88,751,709 | 93,474,569 → 93,476,775 | 0 | Module only |
 | [Compact · lift](../results/downstream/48965626960.json) | 43,426 | 89,870,075 → 89,872,854 | 96,856,964 → 96,859,743 | 0 | Pending |
 
 ¹ Count of local entries with a strict decrease in the transitive axiom
 set. An increase fails the contract. Runtime-only entries have no axiom
 claim. Each approved complete archive also requires a [cold installation,
 new client and independent replay](project-checks.md#assemble-a-complete-lake-library)
-and the [paired slowdown checks](../bench/SPLIT.md#complete-library-follow-up).
+and the stock, Nanoda, export and Lean4Lean [paired slowdown checks](../bench/SPLIT.md#complete-library-follow-up).
 The separate module packages retain their own paired decisions.
 
 ## Four pairs on the same host
@@ -77,14 +78,20 @@ before interpreting a difference of a few percent.
 
 | Comparison | All local kernel calls | Kernel in changed modules | Lean process | Peak RSS | Faster processes |
 | --- | ---: | ---: | ---: | ---: | ---: |
+| [Readable · lift](../results/downstream/48963086268.json) | 1,364.86 → 1,315.49 s | 86.27 → 43.92 s | 1,495.13 → 1,431.01 s | 9,879.17 → 9,096.81 MiB | 4 / 4 |
 | [Readable · pullbacks](../results/downstream/48963073286.json) | 956.30 → 929.60 s | 61.94 → 30.76 s | 1,049.38 → 1,019.02 s | 9,964.38 → 9,135.93 MiB | 3 / 4 |
+| [Compact · combined](../results/downstream/48963482312.json) | 1,199.83 → 1,163.32 s | 41.39 → 22.50 s | 1,360.91 → 1,323.44 s | 10,085.05 → 10,099.56 MiB | 4 / 4 |
+| [Compact · lift](../results/downstream/48963905323.json) | 1,293.14 → 1,295.95 s | 45.10 → 27.71 s | 1,466.32 → 1,471.03 s | 10,025.13 → 10,036.90 MiB | 3 / 4 |
 
 Negative changes mean faster checks. The summary compares the two medians.
 The other columns show each pair’s change from its own original, in order.
 
 | Comparison | Kernel medians | Kernel pairs | Process medians | Process pairs |
 | --- | ---: | ---: | ---: | ---: |
+| [Readable · lift](../results/downstream/48963086268.json) | −3.62% | −2.16%, −2.95%, −2.89%, −5.83% | −4.29% | −3.65%, −2.92%, −2.85%, −5.63% |
 | [Readable · pullbacks](../results/downstream/48963073286.json) | −2.79% | −11.39%, −3.11%, +8.29%, −1.49% | −2.89% | −11.54%, −2.82%, +6.76%, −1.33% |
+| [Compact · combined](../results/downstream/48963482312.json) | −3.04% | −1.38%, −2.87%, −2.44%, −3.21% | −2.75% | −2.19%, −2.61%, −2.55%, −2.90% |
+| [Compact · lift](../results/downstream/48963905323.json) | +0.22% | −1.69%, −1.21%, −1.20%, +1.79% | +0.32% | −3.45%, −1.23%, −1.04%, +1.72% |
 
 The changed-module time in the first table is a subtotal. It includes every module with a
 changed proof body, as identified by the interface comparison before
@@ -94,7 +101,30 @@ a digest of every module's allocation count in replay order. This is a
 follow-up experiment on selected proofs. It does not redetermine which
 modules the compiler accepts. [Reproduction instructions](project-checks.md#alternate-two-complete-graphs-on-one-host).
 
+- Readable · lift. Allocation counts matched the separate graph run in 8 of 8 processes.
 - Readable · pullbacks. Allocation counts matched the separate graph run in 8 of 8 processes.
+- Compact · combined. Allocation counts matched the separate graph run in 8 of 8 processes.
+- Compact · lift. Allocation counts matched the separate graph run in 8 of 8 processes.
+
+## Three independent checker pairs
+
+Each row uses one runner and three fresh pairs. Original leads in pairs
+one and three. Each version is exported anew and checked with single-threaded
+Nanoda. The five-root declaration counts, axioms and uncompressed SHA-256
+must match the separate reference for that build. We verify the digest
+outside the process timers. The rows give median process times and median
+peak RSS. These runs use different machines from the stock graph pairs.
+
+| Comparison | Export seconds | Export MiB | Nanoda seconds | Nanoda MiB | Faster Nanoda checks |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Readable · pullbacks](../results/downstream/48965143185.json) | 220.50 → 214.46 | 12,237.40 → 12,182.16 | 1,517.61 → 1,506.29 | 5,731.81 → 5,731.87 | 1 / 3 |
+
+Negative changes mean faster checks. The summary compares the two medians.
+The other columns show each pair’s change from its own original, in order.
+
+| Comparison | Export medians | Export pairs | Nanoda medians | Nanoda pairs |
+| --- | ---: | ---: | ---: | ---: |
+| [Readable · pullbacks](../results/downstream/48965143185.json) | −2.74% | −1.45%, +1.89%, −2.74% | −0.75% | +2.42%, −2.90%, +1.36% |
 
 ## Single observations on separate runners
 
@@ -141,18 +171,18 @@ files can be regenerated using [the reproduction steps](project-checks.md).
 ## A fresh Lean4Lean invocation for each local module
 
 Each individual process had to report the exact module and declaration
-count from the stock replay. Two runners checked disjoint lists. The time
-column adds process times across both runners, including repeated startup
+count from the stock replay. The runners checked disjoint lists. The time
+column adds process times across all runners, including repeated startup
 and import costs. It does not measure elapsed time on a single machine.
 The memory figure is the largest single-process peak. The totals include all
 local declarations irrespective of five-root reachability. See
 [how the partition works](project-checks.md#measure-fresh-processes).
 
-| Build | Processes | Declarations added | Sum of process times | Largest peak RSS |
-| --- | ---: | ---: | ---: | ---: |
-| [Compact · original](../results/downstream/48970688867.json) | 794 | 51,751 | 4,357.66 s | 7,623.45 MiB |
-| [Compact · combined](../results/downstream/48970687235.json) | 794 | 51,751 | 4,898.79 s | 7,627.16 MiB |
-| [Compact · lift](../results/downstream/48970686313.json) | 794 | 51,751 | 5,878.20 s | 7,627.73 MiB |
+| Build | Workers | Processes | Declarations added | Sum of process times | Largest peak RSS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Compact · original](../results/downstream/48970688867.json) | 2 | 794 | 51,751 | 4,357.66 s | 7,623.45 MiB |
+| [Compact · combined](../results/downstream/48970687235.json) | 2 | 794 | 51,751 | 4,898.79 s | 7,627.16 MiB |
+| [Compact · lift](../results/downstream/48970686313.json) | 2 | 794 | 51,751 | 5,878.20 s | 7,627.73 MiB |
 
 ## How much work changed downstream?
 
@@ -259,6 +289,24 @@ See [how to reproduce](project-checks.md#inspect-proof-changes-in-unedited-clien
 | `New.LineBundle.pull_comp` | 53 → 580 | 196,300 → 382 | — |
 | `New.Pic.pull_id` | 146 → 335 | 192,511 → 27 | `New.LineBundle.pull_id` |
 | `New.LineBundle.pull_id` | 30 → 354 | 192,491 → 98 | — |
+| [`New.Variety.IsSectionLift.comp`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Shimura/ThetaGroup.lean#L241) | 22,987 → 23,427 | 113,563 → 33,925 | `New.LineBundle.pull_comp`, `New.LineBundle.pull_id` |
+
+### [Readable · pullbacks](../results/downstream/48972206047.json)
+
+| Changed proof | Value nodes | Unfolds | New direct references |
+| --- | ---: | ---: | --- |
+| [`New.Variety.hasClassLaws_picClass`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Shimura/ThetaModuli/FamilyFromPoints.lean#L776) | 11,443 → 11,897 | 4,209,922 → 5,070 | — |
+| [`New.Variety.isLinear_and_pairing_eq_of_reduction`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Shimura/Deformation/TangentBound.lean#L270) | 18,489 → 18,517 | 1,517,357 → 438,712 | `New.LineBundle.pull_comp` |
+| [`New.ThetaObject.HasSpanningCoords.eq_and_comp_toFamily_eq_of_hom`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Shimura/ThetaModuli/ThetaFamilyRigidity.lean#L589) | 7,637 → 7,668 | 1,108,759 → 444,842 | `New.LineBundle.pull_comp` |
+| [`New.Variety.exists_thetaFamily_of_points`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Shimura/ThetaModuli/FamilyFromPoints.lean#L1022) | 28,931 → 29,268 | 637,576 → 246,686 | `New.LineBundle.pull_comp` |
+| [`New.IsSeparatingFamily.exists_map_of_coords`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/General/Geometry/DenseComplexPoints.lean#L157) | 3,439 → 3,448 | 206,983 → 2,717 | `New.LineBundle.pull_comp` |
+| [`New.Variety.exists_maps_of_riemann_relation`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Shimura/ThetaModuli/FamilyFromPoints.lean#L640) | 10,048 → 10,111 | 201,388 → 3,230 | — |
+| [`New.ThetaFamily.IsPointOf.eq_iff`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Shimura/IntegralModel/UniversalFamily.lean#L798) | 21,506 → 21,571 | 205,676 → 12,169 | `New.LineBundle.pull_id` |
+| [`New.Variety.exists_sections_of_translation_stable`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Shimura/ArcExtension.lean#L282) | 23,739 → 23,761 | 210,803 → 18,333 | `New.LineBundle.pull_id` |
+| `New.Pic.pull_comp` | 223 → 448 | 196,355 → 74 | `New.LineBundle.pull_comp` |
+| `New.LineBundle.pull_comp` | 53 → 269 | 196,300 → 103 | — |
+| `New.Pic.pull_id` | 146 → 315 | 192,511 → 38 | `New.LineBundle.pull_id` |
+| `New.LineBundle.pull_id` | 30 → 177 | 192,491 → 76,653 | — |
 | [`New.Variety.IsSectionLift.comp`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Shimura/ThetaGroup.lean#L241) | 22,987 → 23,427 | 113,563 → 33,925 | `New.LineBundle.pull_comp`, `New.LineBundle.pull_id` |
 
 ### [Compact · lift](../results/downstream/48963901234.json)

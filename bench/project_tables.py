@@ -7,7 +7,7 @@ from statistics import median
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from bench.cases import ROOT
-from bench.projects import inventory_source, project_runs, source_size
+from bench.projects import checker_observation, inventory_source, project_runs, source_size
 from bench.whole import PIN, STATEMENTS, TARGET
 from bench.paired import allocations
 
@@ -138,6 +138,40 @@ peak RSS. These runs use different machines from the stock graph pairs.
     return text
 
 
+def checker_tables(trials):
+    ready = [p for p in trials if "checker_pairs" in p]
+    if not ready:
+        return []
+    text = ["""
+## Matched Lean4Lean checks of every local module
+
+Each round includes a new process for every local module on each side.
+The two versions of one module ran consecutively on the same worker.
+Four workers handled disjoint sets. The table gives medians of three
+rounds. Each time is the sum of process durations, including startup and
+reloading imports. The peak is the maximum RSS of a single process in a
+round. For the changed-module subtotal we use the same eight modules as
+the [stock comparison](#four-pairs-on-the-same-host). See the
+[follow-up protocol](../bench/SPLIT.md#matched-lean4lean-follow-up-for-complete-packages).
+
+| Comparison | Processes per round and side | All modules | Changed modules | Largest peak RSS |
+| --- | ---: | ---: | ---: | ---: |"""]
+    ratios = []
+    for parts in ready:
+        record = parts["checker_pairs"]
+        a, b = ([r["lean4lean_files"] for r in checker_observation(record, label)[1]]
+                for label in ("original", "rewrite"))
+        def pair(key, factor=1e9):
+            return " → ".join(f"{median(r[key] for r in group)/factor:,.2f}" for group in (a, b))
+        name = link(record, title(parts))
+        text.append(f"| {name} | {a[0]['modules']} | {pair('wall_ns')} s | {pair('changed_wall_ns')} s | "
+                    f"{pair('peak_rss_bytes', 2**20)} MiB |")
+        ratios.append((name, time_changes(a, b, lambda r: r["wall_ns"]),
+                       time_changes(a, b, lambda r: r["changed_wall_ns"])))
+    text.extend(changes_table(("Total", "Subtotal"), ratios))
+    return text
+
+
 def library_tables(runs, trials):
     from bench.fullcheck import selection
     ready = [p for p in trials if inventory_source(p)]
@@ -176,7 +210,7 @@ contains these inventories independently of the source distribution.
 set. An increase fails the contract. Runtime-only entries have no axiom
 claim. Each approved complete archive also requires a [cold installation,
 new client and independent replay](project-checks.md#assemble-a-complete-lake-library)
-and the [paired slowdown checks](../bench/SPLIT.md#complete-library-follow-up).
+and the stock, Nanoda, export and Lean4Lean [paired slowdown checks](../bench/SPLIT.md#complete-library-follow-up).
 The separate module packages retain their own paired decisions.""")
     return text
 
@@ -189,19 +223,19 @@ def process_tables(trials):
 ## A fresh Lean4Lean invocation for each local module
 
 Each individual process had to report the exact module and declaration
-count from the stock replay. Two runners checked disjoint lists. The time
-column adds process times across both runners, including repeated startup
+count from the stock replay. The runners checked disjoint lists. The time
+column adds process times across all runners, including repeated startup
 and import costs. It does not measure elapsed time on a single machine.
 The memory figure is the largest single-process peak. The totals include all
 local declarations irrespective of five-root reachability. See
 [how the partition works](project-checks.md#measure-fresh-processes).
 
-| Build | Processes | Declarations added | Sum of process times | Largest peak RSS |
-| --- | ---: | ---: | ---: | ---: |"""]
+| Build | Workers | Processes | Declarations added | Sum of process times | Largest peak RSS |
+| --- | ---: | ---: | ---: | ---: | ---: |"""]
     for item in ready:
         report = item["lean4lean_files"]
         row = report["result"]
-        text.append(f"| {link(report, title(item))} | {row['modules']} | {row['declarations']:,} | "
+        text.append(f"| {link(report, title(item))} | {len(report['partitions'])} | {row['modules']} | {row['declarations']:,} | "
                     f"{row['wall_ns']/1e9:,.2f} s | {row['peak_rss_bytes']/2**20:,.2f} MiB |")
     return text
 
@@ -353,6 +387,7 @@ against the original parents with the per-declaration axiom check. See
     text.extend(library_tables(runs, trials))
     text.extend(paired_tables(runs, trials))
     text.extend(export_tables(trials))
+    text.extend(checker_tables(trials))
     text.append("""
 ## Single observations on separate runners
 

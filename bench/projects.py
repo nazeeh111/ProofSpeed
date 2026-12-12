@@ -9,6 +9,7 @@ from bench.geometry.rebuild import recipe
 from bench.graph import BASE, check_link
 from bench.paired import slowdowns
 from bench.export_pairs import slowdowns as export_slowdowns
+from bench.checker_pairs import slowdowns as checker_slowdowns
 from proofspeed_cli.run import read
 
 
@@ -49,6 +50,9 @@ def project_runs(folder=BASE):
         before = result[item["interfaces"]["reference_run"]]
         counts = item["interfaces"]["interfaces"]["counts"]
         for side in [before, item]:
+            if "checker_pairs" in item and "lean4lean_files" in side:
+                need(item["checker_pairs"]["binary_sha256"] == side["lean4lean_files"]["binary_sha256"],
+                     "different Lean4Lean executable for the same build")
             if "graph" in side:
                 modules = side["graph"]["tree"]["modules"]
                 need([row["count"] for row in sorted(modules, key=lambda r: r["module"])] == counts,
@@ -153,6 +157,15 @@ def comparisons():
                 "modules": [left["total"], right["total"]], "extra": extra,
                 "run": a["graph"]["source_run"]}
         yield fields, observation(a, sizes), observation(b, sizes)
+        if not editions and "checker_pairs" in b:
+            trial = b["checker_pairs"]
+            issues = checker_slowdowns(trial)
+            labels = {**fields, "method": "Paired Lean4Lean", "paired_modules": True,
+                      "status": "Flagged" if issues else "Observed", "reasons": issues,
+                      "record": path(trial), "second": path(b["interfaces"]), "run": trial["source_run"],
+                      "focus": len(trial["protocol"]["focus"]),
+                      "extra": {"A": {"graph": path(a["graph"])}, "B": {"graph": path(b["graph"])}}}
+            yield labels, checker_observation(trial, "original"), checker_observation(trial, "rewrite")
         if not editions and "export_pairs" in b:
             trial = b["export_pairs"]
             issues = export_slowdowns(trial)
@@ -189,3 +202,16 @@ def paired_observation(parts, paired, label, sizes=None):
             cost["changed_" + key] = sum(item[key] for item in row["focus"].values())
         rows.append({"lean": {**cost, **row["process"]}})
     return info, rows
+
+def checker_observation(record, side):
+    focus = set(record["protocol"]["focus"])
+    readings = []
+    for row in record["checker_pairs"]:
+        if row["side"] != side:
+            continue
+        selected = [r for w in record["workers"] for pair in w["rounds"][row["round"] - 1]
+                    for r in pair if r["side"] == side and r["module"] in focus]
+        need(len(selected) == len(focus), "incomplete affected-module subtotal")
+        subtotal = sum(r["wall_ns"] for r in selected)
+        readings.append({"lean4lean_files": {**row, "changed_wall_ns": subtotal}})
+    return {"module_count": readings[0]["lean4lean_files"]["modules"]}, readings

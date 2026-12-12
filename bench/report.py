@@ -18,7 +18,7 @@ from proofspeed_cli.run import read
 BASE = ROOT / "results"
 GROUPS = {"development": "Development", "held_out": "Held out", "follow_up": "Large-file follow-up",
           "exploratory": "Exploratory"}
-TRIALS = {"large": "Seven passes", "large-controls": "Controls",
+TRIALS = {"large": "Seven passes", "large-controls": "Controls", "large-retry": "Longer tool budget",
           "first-run": "First run", "recheck": "Recheck", "exploratory": "First run",
           "validation": "Validation", "search-retry": "Batched search", "golf": "Source compaction", "macos": "macOS", "geometry": "Geometry"}
 PRETTY = {"arrangements": "Haridis arrangements", "counts": "Counts", "raft": "Raft", "fin": "Batteries Fin", "landauer": "Landauer",
@@ -59,6 +59,7 @@ SPECS = {
 
 
 SPECS["lean4lean_files"] = ("ns", "Lean4Lean · process sum", "lean4lean_files", "wall_ns")
+SPECS["lean4lean_changed"] = ("ns", "Lean4Lean · changed modules", "lean4lean_files", "changed_wall_ns")
 SPECS["lean4lean_files_rss"] = ("bytes_rss", "Lean4Lean · largest peak", "lean4lean_files", "peak_rss_bytes")
 
 
@@ -171,6 +172,11 @@ def normal(file):
         reasons = block.get("regressions", [])
         if block.get("stage"):
             reasons = [control_reason(case, key, obj, block["stage"])]
+        if block.get("stage") == "tryAtEachStep":
+            failed = block.get("failed_process") or {}
+            budget = block.get("tool_seconds", 2400)
+            if failed.get("exit_code") == -9 and failed.get("wall_ns", 0) >= budget * 10**9:
+                reasons = [f"Tactic tool reached its {budget // 60}-minute time limit"]
         candidate = block.get("candidate")
         if key == "golf" and block.get("stage") == "layout_input":
             info = block["layout"]

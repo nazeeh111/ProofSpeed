@@ -85,3 +85,17 @@ class PairedChecker(unittest.TestCase):
             row["wall_ns"] += 20_000_000
         self.assertTrue(pairs.slowdowns({"checker_pairs": rows}))
         self.assertTrue(pairs.slowdowns({"checker_pairs": rows[:-1]}))
+
+    def test_reporting_subtotal(self):
+        from bench.project_tables import checker_tables
+        from bench.projects import checker_observation
+        from bench.report import values
+        record = {**self.merged, "source_run": "fixture"}
+        group = {"build": report(record["build_run"]), "checker_pairs": record}
+        self.assertIn("794", "\n".join(checker_tables([group])))
+        for side in pairs.SIDES:
+            result = values(*checker_observation(record, side))
+            self.assertEqual(len(result["lean4lean_files"]), 3)
+            self.assertEqual(len(result["lean4lean_files_rss"]), 3)
+            self.assertGreater(min(result["lean4lean_changed"]), 0)
+            self.assertLess(max(result["lean4lean_changed"]), min(result["lean4lean_files"]))

@@ -1,0 +1,1302 @@
+{
+  "actual_interfaces_sha256": "618bcf82468dd22e43c6f2494453ee7b99f4434a2078c85140da630d29b97d78",
+  "build_run": "48951713929",
+  "commit": "06c6a290e278681a9d143bdacf2b0dabeab57b68",
+  "edition": "grh",
+  "effects": {
+    "original": {
+      "Lib.General.Geometry.DenseComplexPoints": {
+        "checked": 33,
+        "compile": {
+          "exit_code": 0,
+          "peak_rss_bytes": 7181275136,
+          "system_ns": 1096518000,
+          "user_ns": 8259553000,
+          "wall_ns": 9587586843
+        },
+        "frontend": {
+          "elaboration_ns": 6608655178,
+          "load_ns": 2740890351
+        },
+        "module": "Lib.General.Geometry.DenseComplexPoints",
+        "proofs": [
+          {
+            "allocations": 8835885,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [],
+            "line": 157,
+            "name": "New.IsSeparatingFamily.exists_map_of_coords",
+            "owner_lines": [],
+            "top": [
+              [
+                "Mul.mul",
+                18382
+              ],
+              [
+                "HMul.hMul",
+                18382
+              ],
+              [
+                "Add.add",
+                9070
+              ],
+              [
+                "HAdd.hAdd",
+                9070
+              ]
+            ],
+            "unfolds": 206983,
+            "value_nodes": 3439
+          }
+        ],
+        "repeat": {
+          "changed": [],
+          "checked": 33
+        },
+        "source_sha256": "8725853ebb306f234b4c3f45a0882f6a6666c0c03ce7ad4b09da2de411d6e50e"
+      },
+      "Lib.General.Geometry.LineBundles": {
+        "checked": 191,
+        "compile": {
+          "exit_code": 0,
+          "peak_rss_bytes": 7244193792,
+          "system_ns": 1047446000,
+          "user_ns": 22001333000,
+          "wall_ns": 23065540977
+        },
+        "frontend": {
+          "elaboration_ns": 20311162252,
+          "load_ns": 2620081282
+        },
+        "module": "Lib.General.Geometry.LineBundles",
+        "proofs": [
+          {
+            "allocations": 8307270,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [],
+            "line": 622,
+            "name": "New.LineBundle.pull_id",
+            "owner_lines": [],
+            "top": [
+              [
+                "Mul.mul",
+                18412
+              ],
+              [
+                "HMul.hMul",
+                18412
+              ],
+              [
+                "Add.add",
+                9292
+              ],
+              [
+                "HAdd.hAdd",
+                9292
+              ]
+            ],
+            "unfolds": 192491,
+            "value_nodes": 30
+          },
+          {
+            "allocations": 8344133,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [],
+            "line": 619,
+            "name": "New.LineBundle.pull_comp",
+            "owner_lines": [],
+            "top": [
+              [
+                "Mul.mul",
+                18382
+              ],
+              [
+                "HMul.hMul",
+                18382
+              ],
+              [
+                "Add.add",
+                9070
+              ],
+              [
+                "HAdd.hAdd",
+                9070
+              ]
+            ],
+            "unfolds": 196300,
+            "value_nodes": 53
+          },
+          {
+            "allocations": 8349604,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [],
+            "line": 975,
+            "name": "New.Pic.pull_comp",
+            "owner_lines": [],
+            "top": [
+              [
+                "Mul.mul",
+                18382
+              ],
+              [
+                "HMul.hMul",
+                18382
+              ],
+              [
+                "Add.add",
+                9070
+              ],
+              [
+                "HAdd.hAdd",
+                9070
+              ]
+            ],
+            "unfolds": 196355,
+            "value_nodes": 223
+          },
+          {
+            "allocations": 8310113,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [],
+            "line": 980,
+            "name": "New.Pic.pull_id",
+            "owner_lines": [],
+            "top": [
+              [
+                "Mul.mul",
+                18412
+              ],
+              [
+                "HMul.hMul",
+                18412
+              ],
+              [
+                "Add.add",
+                9292
+              ],
+              [
+                "HAdd.hAdd",
+                9292
+              ]
+            ],
+            "unfolds": 192511,
+            "value_nodes": 146
+          }
+        ],
+        "repeat": {
+          "changed": [],
+          "checked": 191
+        },
+        "source_sha256": "59668cabdf560aec9c41eb1621ae3c775ff1ad9d3d052be7801e040aba54e839"
+      },
+      "Lib.Shimura.ArcExtension": {
+        "checked": 217,
+        "compile": {
+          "exit_code": 0,
+          "peak_rss_bytes": 7315259392,
+          "system_ns": 977075000,
+          "user_ns": 28376132000,
+          "wall_ns": 29347518492
+        },
+        "frontend": {
+          "elaboration_ns": 26062094725,
+          "load_ns": 2614430226
+        },
+        "module": "Lib.Shimura.ArcExtension",
+        "proofs": [
+          {
+            "allocations": 9329402,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [],
+            "line": 282,
+            "name": "New.Variety.exists_sections_of_translation_stable",
+            "owner_lines": [],
+            "top": [
+              [
+                "Mul.mul",
+                18772
+              ],
+              [
+                "HMul.hMul",
+                18760
+              ],
+              [
+                "HAdd.hAdd",
+                10353
+              ],
+              [
+                "Add.add",
+                10351
+              ]
+            ],
+            "unfolds": 210803,
+            "value_nodes": 23739
+          }
+        ],
+        "repeat": {
+          "changed": [],
+          "checked": 217
+        },
+        "source_sha256": "ded0907106df7f09387f14040c6cefd03a3de45faf3f4c48ca01293a95048c2d"
+      },
+      "Lib.Shimura.Deformation.TangentBound": {
+        "checked": 129,
+        "compile": {
+          "exit_code": 0,
+          "peak_rss_bytes": 7639695360,
+          "system_ns": 1200905000,
+          "user_ns": 68589220000,
+          "wall_ns": 69749638782
+        },
+        "frontend": {
+          "elaboration_ns": 65348106628,
+          "load_ns": 2609354575
+        },
+        "module": "Lib.Shimura.Deformation.TangentBound",
+        "proofs": [
+          {
+            "allocations": 58721771,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [],
+            "line": 270,
+            "name": "New.Variety.isLinear_and_pairing_eq_of_reduction",
+            "owner_lines": [],
+            "top": [
+              [
+                "CommRingCat.carrier",
+                358467
+              ],
+              [
+                "TrivSqZeroExt",
+                179103
+              ],
+              [
+                "AlgebraicGeometry.Spec.topObj",
+                119441
+              ],
+              [
+                "Mul.mul",
+                56217
+              ]
+            ],
+            "unfolds": 1517357,
+            "value_nodes": 18489
+          }
+        ],
+        "repeat": {
+          "changed": [],
+          "checked": 129
+        },
+        "source_sha256": "569f87748a667de3bce86e2453f51c07a515e4766fcd22352452b097040d6343"
+      },
+      "Lib.Shimura.IntegralModel.UniversalFamily": {
+        "checked": 116,
+        "compile": {
+          "exit_code": 0,
+          "peak_rss_bytes": 7495958528,
+          "system_ns": 1055330000,
+          "user_ns": 27916067000,
+          "wall_ns": 28954515255
+        },
+        "frontend": {
+          "elaboration_ns": 26135685573,
+          "load_ns": 2670077173
+        },
+        "module": "Lib.Shimura.IntegralModel.UniversalFamily",
+        "proofs": [
+          {
+            "allocations": 9048023,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [],
+            "line": 798,
+            "name": "New.ThetaFamily.IsPointOf.eq_iff",
+            "owner_lines": [],
+            "top": [
+              [
+                "HMul.hMul",
+                19152
+              ],
+              [
+                "Mul.mul",
+                19091
+              ],
+              [
+                "Add.add",
+                10175
+              ],
+              [
+                "HAdd.hAdd",
+                10175
+              ]
+            ],
+            "unfolds": 205676,
+            "value_nodes": 21506
+          }
+        ],
+        "repeat": {
+          "changed": [],
+          "checked": 116
+        },
+        "source_sha256": "e5c304b51a5f509f7ea8695e6f756cf59c76dc22b6228b3cb7376e6185f16bbe"
+      },
+      "Lib.Shimura.ThetaGroup": {
+        "checked": 109,
+        "compile": {
+          "exit_code": 0,
+          "peak_rss_bytes": 7283855360,
+          "system_ns": 1005276000,
+          "user_ns": 32882732000,
+          "wall_ns": 33885808667
+        },
+        "frontend": {
+          "elaboration_ns": 30650025331,
+          "load_ns": 2651417925
+        },
+        "module": "Lib.Shimura.ThetaGroup",
+        "proofs": [
+          {
+            "allocations": 4719122,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [],
+            "line": 241,
+            "name": "New.Variety.IsSectionLift.comp",
+            "owner_lines": [],
+            "top": [
+              [
+                "Mul.mul",
+                8444
+              ],
+              [
+                "HMul.hMul",
+                8444
+              ],
+              [
+                "Add.add",
+                5602
+              ],
+              [
+                "HAdd.hAdd",
+                5602
+              ]
+            ],
+            "unfolds": 113563,
+            "value_nodes": 22987
+          }
+        ],
+        "repeat": {
+          "changed": [],
+          "checked": 109
+        },
+        "source_sha256": "463c9e3c7d71b2cdba39515f3413664fa2c9b7b74e10f3ce5124110311908a77"
+      },
+      "Lib.Shimura.ThetaModuli.FamilyFromPoints": {
+        "checked": 92,
+        "compile": {
+          "exit_code": 0,
+          "peak_rss_bytes": 9693384704,
+          "system_ns": 2125922000,
+          "user_ns": 52382907000,
+          "wall_ns": 54504571817
+        },
+        "frontend": {
+          "elaboration_ns": 49053634117,
+          "load_ns": 2627653119
+        },
+        "module": "Lib.Shimura.ThetaModuli.FamilyFromPoints",
+        "proofs": [
+          {
+            "allocations": 8777394,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [],
+            "line": 640,
+            "name": "New.Variety.exists_maps_of_riemann_relation",
+            "owner_lines": [],
+            "top": [
+              [
+                "HMul.hMul",
+                18418
+              ],
+              [
+                "Mul.mul",
+                18414
+              ],
+              [
+                "Add.add",
+                9202
+              ],
+              [
+                "HAdd.hAdd",
+                9202
+              ]
+            ],
+            "unfolds": 201388,
+            "value_nodes": 10048
+          },
+          {
+            "allocations": 28019575,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [],
+            "line": 1022,
+            "name": "New.Variety.exists_thetaFamily_of_points",
+            "owner_lines": [],
+            "top": [
+              [
+                "Mul.mul",
+                59081
+              ],
+              [
+                "HMul.hMul",
+                59080
+              ],
+              [
+                "Add.add",
+                29492
+              ],
+              [
+                "HAdd.hAdd",
+                29492
+              ]
+            ],
+            "unfolds": 637576,
+            "value_nodes": 28931
+          },
+          {
+            "allocations": 176823608,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [],
+            "line": 776,
+            "name": "New.Variety.hasClassLaws_picClass",
+            "owner_lines": [],
+            "top": [
+              [
+                "Mul.mul",
+                367656
+              ],
+              [
+                "HMul.hMul",
+                367656
+              ],
+              [
+                "Add.add",
+                181655
+              ],
+              [
+                "HAdd.hAdd",
+                181655
+              ]
+            ],
+            "unfolds": 4209922,
+            "value_nodes": 11443
+          }
+        ],
+        "repeat": {
+          "changed": [],
+          "checked": 92
+        },
+        "source_sha256": "97a30995b4c0c7fcfdff160ace634176727fce8e078086444ee4bb4900a17f55"
+      },
+      "Lib.Shimura.ThetaModuli.ThetaFamilyRigidity": {
+        "checked": 130,
+        "compile": {
+          "exit_code": 0,
+          "peak_rss_bytes": 7871016960,
+          "system_ns": 1037706000,
+          "user_ns": 23155708000,
+          "wall_ns": 24184840339
+        },
+        "frontend": {
+          "elaboration_ns": 20878470515,
+          "load_ns": 2662464964
+        },
+        "module": "Lib.Shimura.ThetaModuli.ThetaFamilyRigidity",
+        "proofs": [
+          {
+            "allocations": 51246385,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [],
+            "line": 589,
+            "name": "New.ThetaObject.HasSpanningCoords.eq_and_comp_toFamily_eq_of_hom",
+            "owner_lines": [],
+            "top": [
+              [
+                "Mul.mul",
+                94056
+              ],
+              [
+                "HMul.hMul",
+                94056
+              ],
+              [
+                "Add.add",
+                47426
+              ],
+              [
+                "HAdd.hAdd",
+                47426
+              ]
+            ],
+            "unfolds": 1108759,
+            "value_nodes": 7637
+          }
+        ],
+        "repeat": {
+          "changed": [],
+          "checked": 130
+        },
+        "source_sha256": "cd2b6b5cbcd51993f010cfb8bbfb5ab6f77dc08ae6c62cc1ea73aed257b41d24"
+      }
+    },
+    "rewrite": {
+      "Lib.General.Geometry.DenseComplexPoints": {
+        "checked": 33,
+        "compile": {
+          "exit_code": 0,
+          "peak_rss_bytes": 7078559744,
+          "system_ns": 933839000,
+          "user_ns": 7395761000,
+          "wall_ns": 8316582253
+        },
+        "frontend": {
+          "elaboration_ns": 5798528567,
+          "load_ns": 2876114791
+        },
+        "module": "Lib.General.Geometry.DenseComplexPoints",
+        "proofs": [
+          {
+            "allocations": 163512,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [
+              "New.LineBundle.pull_comp"
+            ],
+            "line": 157,
+            "name": "New.IsSeparatingFamily.exists_map_of_coords",
+            "owner_lines": [],
+            "top": [
+              [
+                "DFunLike.coe",
+                198
+              ],
+              [
+                "Quiver.Hom",
+                197
+              ],
+              [
+                "CategoryTheory.CategoryStruct.comp",
+                116
+              ],
+              [
+                "AlgebraicGeometry.Scheme.Hom.toLRSHom'",
+                106
+              ]
+            ],
+            "unfolds": 2717,
+            "value_nodes": 3448
+          }
+        ],
+        "repeat": {
+          "changed": [],
+          "checked": 33
+        },
+        "source_sha256": "8725853ebb306f234b4c3f45a0882f6a6666c0c03ce7ad4b09da2de411d6e50e"
+      },
+      "Lib.General.Geometry.LineBundles": {
+        "checked": 191,
+        "compile": {
+          "exit_code": 0,
+          "peak_rss_bytes": 7244120064,
+          "system_ns": 938020000,
+          "user_ns": 18882457000,
+          "wall_ns": 19797147869
+        },
+        "frontend": {
+          "elaboration_ns": 17427164803,
+          "load_ns": 2639232674
+        },
+        "module": "Lib.General.Geometry.LineBundles",
+        "proofs": [
+          {
+            "allocations": 3271485,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [],
+            "line": 627,
+            "name": "New.LineBundle.pull_id",
+            "owner_lines": [],
+            "top": [
+              [
+                "Mul.mul",
+                7364
+              ],
+              [
+                "HMul.hMul",
+                7364
+              ],
+              [
+                "Add.add",
+                3736
+              ],
+              [
+                "HAdd.hAdd",
+                3736
+              ]
+            ],
+            "unfolds": 76653,
+            "value_nodes": 177
+          },
+          {
+            "allocations": 9741,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [],
+            "line": 619,
+            "name": "New.LineBundle.pull_comp",
+            "owner_lines": [],
+            "top": [
+              [
+                "Quiver.Hom",
+                16
+              ],
+              [
+                "DFunLike.coe",
+                12
+              ],
+              [
+                "New.LineBundle.transition",
+                7
+              ],
+              [
+                "OrderHom.toFun",
+                6
+              ]
+            ],
+            "unfolds": 103,
+            "value_nodes": 269
+          },
+          {
+            "allocations": 8075,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [
+              "New.LineBundle.pull_comp"
+            ],
+            "line": 985,
+            "name": "New.Pic.pull_comp",
+            "owner_lines": [],
+            "top": [
+              [
+                "Quiver.Hom",
+                12
+              ],
+              [
+                "FunLike",
+                6
+              ],
+              [
+                "outParam",
+                5
+              ],
+              [
+                "DFunLike.coe",
+                5
+              ]
+            ],
+            "unfolds": 74,
+            "value_nodes": 448
+          },
+          {
+            "allocations": 4866,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [
+              "New.LineBundle.pull_id"
+            ],
+            "line": 992,
+            "name": "New.Pic.pull_id",
+            "owner_lines": [],
+            "top": [
+              [
+                "Quiver.Hom",
+                4
+              ],
+              [
+                "Quotient.mk",
+                3
+              ],
+              [
+                "New.LineBundle.picClass",
+                3
+              ],
+              [
+                "outParam",
+                3
+              ]
+            ],
+            "unfolds": 38,
+            "value_nodes": 315
+          }
+        ],
+        "repeat": {
+          "changed": [],
+          "checked": 191
+        },
+        "source_sha256": "8f34fa3a8bf7e2c4034b1dd0176e848a67bfbeff7e9de63c0784fc524af7426e"
+      },
+      "Lib.Shimura.ArcExtension": {
+        "checked": 217,
+        "compile": {
+          "exit_code": 0,
+          "peak_rss_bytes": 7249809408,
+          "system_ns": 932218000,
+          "user_ns": 27237730000,
+          "wall_ns": 28158636740
+        },
+        "frontend": {
+          "elaboration_ns": 24936334132,
+          "load_ns": 2532888392
+        },
+        "module": "Lib.Shimura.ArcExtension",
+        "proofs": [
+          {
+            "allocations": 951338,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [
+              "New.LineBundle.pull_id"
+            ],
+            "line": 282,
+            "name": "New.Variety.exists_sections_of_translation_stable",
+            "owner_lines": [],
+            "top": [
+              [
+                "AddCommMonoid.toAddMonoid",
+                1158
+              ],
+              [
+                "Semiring.toAddCommMonoid",
+                1071
+              ],
+              [
+                "HAdd.hAdd",
+                1061
+              ],
+              [
+                "Add.add",
+                1059
+              ]
+            ],
+            "unfolds": 18333,
+            "value_nodes": 23761
+          }
+        ],
+        "repeat": {
+          "changed": [],
+          "checked": 217
+        },
+        "source_sha256": "ded0907106df7f09387f14040c6cefd03a3de45faf3f4c48ca01293a95048c2d"
+      },
+      "Lib.Shimura.Deformation.TangentBound": {
+        "checked": 129,
+        "compile": {
+          "exit_code": 0,
+          "peak_rss_bytes": 7430373376,
+          "system_ns": 1051064000,
+          "user_ns": 65103639000,
+          "wall_ns": 66151967078
+        },
+        "frontend": {
+          "elaboration_ns": 62370627961,
+          "load_ns": 2606485506
+        },
+        "module": "Lib.Shimura.Deformation.TangentBound",
+        "proofs": [
+          {
+            "allocations": 17475408,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [
+              "New.LineBundle.pull_comp"
+            ],
+            "line": 270,
+            "name": "New.Variety.isLinear_and_pairing_eq_of_reduction",
+            "owner_lines": [],
+            "top": [
+              [
+                "DFunLike.coe",
+                32308
+              ],
+              [
+                "ContinuousMap.toFun",
+                27795
+              ],
+              [
+                "Mul.mul",
+                19453
+              ],
+              [
+                "HMul.hMul",
+                19448
+              ]
+            ],
+            "unfolds": 438712,
+            "value_nodes": 18517
+          }
+        ],
+        "repeat": {
+          "changed": [],
+          "checked": 129
+        },
+        "source_sha256": "569f87748a667de3bce86e2453f51c07a515e4766fcd22352452b097040d6343"
+      },
+      "Lib.Shimura.IntegralModel.UniversalFamily": {
+        "checked": 116,
+        "compile": {
+          "exit_code": 0,
+          "peak_rss_bytes": 7421923328,
+          "system_ns": 1046150000,
+          "user_ns": 27606137000,
+          "wall_ns": 28635014827
+        },
+        "frontend": {
+          "elaboration_ns": 25349506584,
+          "load_ns": 2674042444
+        },
+        "module": "Lib.Shimura.IntegralModel.UniversalFamily",
+        "proofs": [
+          {
+            "allocations": 650390,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [
+              "New.LineBundle.pull_id"
+            ],
+            "line": 798,
+            "name": "New.ThetaFamily.IsPointOf.eq_iff",
+            "owner_lines": [],
+            "top": [
+              [
+                "HAdd.hAdd",
+                883
+              ],
+              [
+                "Add.add",
+                883
+              ],
+              [
+                "HMul.hMul",
+                740
+              ],
+              [
+                "Mul.mul",
+                679
+              ]
+            ],
+            "unfolds": 12169,
+            "value_nodes": 21571
+          }
+        ],
+        "repeat": {
+          "changed": [],
+          "checked": 116
+        },
+        "source_sha256": "e5c304b51a5f509f7ea8695e6f756cf59c76dc22b6228b3cb7376e6185f16bbe"
+      },
+      "Lib.Shimura.ThetaGroup": {
+        "checked": 109,
+        "compile": {
+          "exit_code": 0,
+          "peak_rss_bytes": 7285145600,
+          "system_ns": 1067145000,
+          "user_ns": 32935437000,
+          "wall_ns": 33996983283
+        },
+        "frontend": {
+          "elaboration_ns": 30500762890,
+          "load_ns": 2700157025
+        },
+        "module": "Lib.Shimura.ThetaGroup",
+        "proofs": [
+          {
+            "allocations": 1315810,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [
+              "New.LineBundle.pull_comp",
+              "New.LineBundle.pull_id"
+            ],
+            "line": 241,
+            "name": "New.Variety.IsSectionLift.comp",
+            "owner_lines": [],
+            "top": [
+              [
+                "Ring.toSemiring",
+                2516
+              ],
+              [
+                "CommSemiring.toSemiring",
+                2501
+              ],
+              [
+                "AddCommMonoid.toAddMonoid",
+                2397
+              ],
+              [
+                "Semiring.toAddCommMonoid",
+                2353
+              ]
+            ],
+            "unfolds": 33925,
+            "value_nodes": 23427
+          }
+        ],
+        "repeat": {
+          "changed": [],
+          "checked": 109
+        },
+        "source_sha256": "463c9e3c7d71b2cdba39515f3413664fa2c9b7b74e10f3ce5124110311908a77"
+      },
+      "Lib.Shimura.ThetaModuli.FamilyFromPoints": {
+        "checked": 92,
+        "compile": {
+          "exit_code": 0,
+          "peak_rss_bytes": 7479599104,
+          "system_ns": 1027163000,
+          "user_ns": 29198597000,
+          "wall_ns": 30214013882
+        },
+        "frontend": {
+          "elaboration_ns": 26722916084,
+          "load_ns": 2782945274
+        },
+        "module": "Lib.Shimura.ThetaModuli.FamilyFromPoints",
+        "proofs": [
+          {
+            "allocations": 321084,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [],
+            "line": 640,
+            "name": "New.Variety.exists_maps_of_riemann_relation",
+            "owner_lines": [],
+            "top": [
+              [
+                "DFunLike.coe",
+                224
+              ],
+              [
+                "Quiver.Hom",
+                210
+              ],
+              [
+                "CategoryTheory.CategoryStruct.comp",
+                156
+              ],
+              [
+                "AddHom.toFun",
+                146
+              ]
+            ],
+            "unfolds": 3230,
+            "value_nodes": 10111
+          },
+          {
+            "allocations": 11225014,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [
+              "New.LineBundle.pull_comp"
+            ],
+            "line": 1022,
+            "name": "New.Variety.exists_thetaFamily_of_points",
+            "owner_lines": [],
+            "top": [
+              [
+                "Mul.mul",
+                22317
+              ],
+              [
+                "HMul.hMul",
+                22316
+              ],
+              [
+                "Add.add",
+                11352
+              ],
+              [
+                "HAdd.hAdd",
+                11352
+              ]
+            ],
+            "unfolds": 246686,
+            "value_nodes": 29268
+          },
+          {
+            "allocations": 494515,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [],
+            "line": 776,
+            "name": "New.Variety.hasClassLaws_picClass",
+            "owner_lines": [],
+            "top": [
+              [
+                "CategoryTheory.CategoryStruct.comp",
+                555
+              ],
+              [
+                "Eq.rec",
+                293
+              ],
+              [
+                "Eq.ndrec",
+                254
+              ],
+              [
+                "Add.add",
+                219
+              ]
+            ],
+            "unfolds": 5070,
+            "value_nodes": 11897
+          }
+        ],
+        "repeat": {
+          "changed": [],
+          "checked": 92
+        },
+        "source_sha256": "97a30995b4c0c7fcfdff160ace634176727fce8e078086444ee4bb4900a17f55"
+      },
+      "Lib.Shimura.ThetaModuli.ThetaFamilyRigidity": {
+        "checked": 130,
+        "compile": {
+          "exit_code": 0,
+          "peak_rss_bytes": 7454412800,
+          "system_ns": 1002969000,
+          "user_ns": 20026325000,
+          "wall_ns": 21016803536
+        },
+        "frontend": {
+          "elaboration_ns": 17781765568,
+          "load_ns": 2779757214
+        },
+        "module": "Lib.Shimura.ThetaModuli.ThetaFamilyRigidity",
+        "proofs": [
+          {
+            "allocations": 20735226,
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "direct": [
+              "New.LineBundle.pull_comp"
+            ],
+            "line": 589,
+            "name": "New.ThetaObject.HasSpanningCoords.eq_and_comp_toFamily_eq_of_hom",
+            "owner_lines": [],
+            "top": [
+              [
+                "Mul.mul",
+                37442
+              ],
+              [
+                "HMul.hMul",
+                37442
+              ],
+              [
+                "Add.add",
+                19482
+              ],
+              [
+                "HAdd.hAdd",
+                19482
+              ]
+            ],
+            "unfolds": 444842,
+            "value_nodes": 7668
+          }
+        ],
+        "repeat": {
+          "changed": [],
+          "checked": 130
+        },
+        "source_sha256": "cd2b6b5cbcd51993f010cfb8bbfb5ab6f77dc08ae6c62cc1ea73aed257b41d24"
+      }
+    }
+  },
+  "inventory": {
+    "counts": {
+      "axioms_removed": 0,
+      "changed": 13,
+      "declarations": 64741,
+      "modules": 803,
+      "original_theorem_nodes": 88749503,
+      "original_value_nodes": 93474569,
+      "replayed": 64714,
+      "theorem_nodes": 88751709,
+      "theorems": 54308,
+      "value_nodes": 93476775
+    },
+    "indexed": {
+      "original": {
+        "index_ns": 24639592748,
+        "kernel_ns": 1044800794091,
+        "process": {
+          "exit_code": 0,
+          "peak_rss_bytes": 10368987136,
+          "system_ns": 9336764000,
+          "user_ns": 1153631627000,
+          "wall_ns": 1165359933100
+        },
+        "scope_sha256": "e086d95ee947d0c05be2347acd23bb9281a510a6d8455819a5621d4d8ab70aa8"
+      },
+      "rewrite": {
+        "index_ns": 24503830884,
+        "kernel_ns": 1034480740520,
+        "process": {
+          "exit_code": 0,
+          "peak_rss_bytes": 9352544256,
+          "system_ns": 10671651000,
+          "user_ns": 1141443366000,
+          "wall_ns": 1154296889015
+        },
+        "scope_sha256": "12dad260e472c16dd25766f5625cdeb42bcb5eaf2fc2734ed1bb8af433e790a2"
+      }
+    },
+    "map_sha256": "3e51a0d6bbb7bc2868259da0c05717e4ea6bca3d0ba0d3d511b3dda6d401c145"
+  },
+  "local_rebuild": false,
+  "objects": {
+    "original": {
+      "bytes": 2364545088,
+      "modules": 803,
+      "parts": 803,
+      "parts_sha256": "ef2f68503705fe6c987a1d9991a5f84bd653de5ee88398501b3f4e1eda397ca6"
+    },
+    "rewrite": {
+      "bytes": 2364608344,
+      "modules": 803,
+      "parts": 803,
+      "parts_sha256": "9771dab8282c9690992f539fbac6fe2c2c61965237e2c759053a0db81a891a76"
+    }
+  },
+  "probe_sha256": "85495d127fe78c650b5fbc23b9ca3785401426a3832b8dbc609526cb83f55b69",
+  "protocol": {
+    "edition": "grh",
+    "focus": [
+      "Lib.General.Geometry.DenseComplexPoints",
+      "Lib.General.Geometry.LineBundles",
+      "Lib.Shimura.ArcExtension",
+      "Lib.Shimura.Deformation.TangentBound",
+      "Lib.Shimura.IntegralModel.UniversalFamily",
+      "Lib.Shimura.ThetaGroup",
+      "Lib.Shimura.ThetaModuli.FamilyFromPoints",
+      "Lib.Shimura.ThetaModuli.ThetaFamilyRigidity"
+    ],
+    "interface_run": "48955910290",
+    "original": {
+      "graph_run": "48956984652",
+      "run": "48951708709",
+      "scope_sha256": "e086d95ee947d0c05be2347acd23bb9281a510a6d8455819a5621d4d8ab70aa8",
+      "state_sha256": "38366b02fd76a54840a6d11b43e3795ec75557437e69a37966c02d602b7a5681"
+    },
+    "recipe": "grh-pullbacks",
+    "rewrite": {
+      "graph_run": "48956989280",
+      "run": "48951713929",
+      "scope_sha256": "12dad260e472c16dd25766f5625cdeb42bcb5eaf2fc2734ed1bb8af433e790a2",
+      "state_sha256": "709e4184fe7f342a8a198c3edb56455cf75455e66b78596e598a6bc6f2f158c4"
+    },
+    "upstream": "72fead102f663d5c7a407964a13dc0cf9d977207"
+  },
+  "recipe": "grh-pullbacks",
+  "source_run": "48972206047"
+}
