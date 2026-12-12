@@ -31,7 +31,7 @@ on:
       phase:
         type: choice
         description: Build the project, replay its graph or use a separate kernel
-        options: [build, replay, nanoda, lean4lean, interfaces, pairs, effects, library, exports, lean4lean-files, checker-pairs, checker-split, lean4lean-scan, definitions]
+        options: [build, replay, nanoda, lean4lean, interfaces, pairs, effects, library, exports, lean4lean-files, checker-pairs, checker-split, lean4lean-scan, definitions, distribution]
         default: build
 permissions:
   contents: read
@@ -78,6 +78,11 @@ jobs:
             test "$(jq -r .source_run "$folder/state.json")" = "$run"
           }
           fetch_checkpoint "$PREVIOUS" "$RUNNER_TEMP/previous"
+          if [[ "$PHASE" == distribution ]]; then
+            mkdir "$RUNNER_TEMP/archives"
+            python3 bench/fullcheck.py --fetch --out "$RUNNER_TEMP/archives"
+            test -f "$RUNNER_TEMP/archives/$EDITION-full.tar.gz"
+          fi
           if [[ "$PHASE" == interfaces || "$PHASE" == pairs || "$PHASE" == effects || "$PHASE" == library || "$PHASE" == exports || "$PHASE" == checker-pairs || "$PHASE" == checker-split ]]; then
             fetch_checkpoint "$REFERENCE" "$RUNNER_TEMP/reference"
           fi
@@ -93,6 +98,7 @@ jobs:
           extra=()
           if [[ -n "$PREVIOUS" ]]; then extra=(--resume "$RUNNER_TEMP/previous"); fi
           case "$PHASE" in
+            distribution) extra+=(--distribution "$RUNNER_TEMP/archives/$EDITION-full.tar.gz") ;;
             replay|definitions) extra+=("--$PHASE") ;;
             interfaces) extra+=(--reference "$RUNNER_TEMP/reference") ;;
             pairs|effects|library|exports|checker-pairs) extra+=("--$PHASE" "$RUNNER_TEMP/reference") ;;
@@ -133,6 +139,7 @@ jobs:
             ${{ runner.temp }}/observed/effects.json
             ${{ runner.temp }}/observed/diagnostic.json
             ${{ runner.temp }}/observed/definition.json
+            ${{ runner.temp }}/observed/distribution.json
             ${{ runner.temp }}/observed/declarations.json
             ${{ runner.temp }}/observed/library.json
             ${{ runner.temp }}/observed/exports.json
