@@ -1,0 +1,35 @@
+{
+  "archive": "grh-compact-lift.tar.gz",
+  "archive_sha256": "ea5a5d7afda4171e5fd1f591a08fd379c57bd863d269a77e7b801eabf6facab6",
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "contract": {
+    "changed": [
+      "Pic.pull_id",
+      "LineBundle.exists_picClass_eq_pull_hyperplane",
+      "Pic.pull_comp",
+      "LineBundle.pull_comp",
+      "LineBundle.pull_id"
+    ],
+    "checked": 145
+  },
+  "export_sha256": "cf1de61e94c3fcf0fa82b4dd273cd77c00a7ecc894ee82947eff134646af7a14",
+  "lean4lean": 143,
+  "leanchecker": true,
+  "local_modules": 4,
+  "measured_sha256": "85c7b2484f5b684fa3c9b4088444cfa3029075def998b7acf0e196e2e7db25bc",
+  "module": "Lib.General.Geometry.ProjectiveSpace",
+  "nanoda": 49246,
+  "nanoda_printer_errors": 0,
+  "notice_bytes": 90,
+  "package": "grh-compact-lift",
+  "package_run": "48955627866",
+  "packager": "a12a4e9999e791c73153121386cc3317bb1a357c",
+  "received_source": "3d9f7a3df312d2c56b4841bd8b2fafcf2eea99af69ca9d6653c403da1cec56a7",
+  "roots": 49,
+  "source_run": 48950748197,
+  "source_sha256": "052a260d229fcc2e656defebbeb6e6422cdfcaed8fb0398290bc83070e9b23e2"
+}
