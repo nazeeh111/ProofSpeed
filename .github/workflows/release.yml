@@ -68,7 +68,9 @@ jobs:
       - name: Retrieve and verify the pinned GRH distributions
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 bench/geometry/archives.py --fetch "$RUNNER_TEMP/grh"
+        run: |
+          python3 bench/geometry/archives.py --fetch "$RUNNER_TEMP/grh"
+          python3 bench/fullcheck.py --fetch --out "$RUNNER_TEMP/grh"
       - name: Build and validate release files
         run: |
           python3 bench/release.py "$RUNNER_TEMP/assets" --build "$RUNNER_TEMP/verified" --grh "$RUNNER_TEMP/grh"
@@ -105,6 +107,7 @@ jobs:
           (cd assets && echo "$SUMS  SHA256SUMS" | sha256sum --check - && sha256sum --check SHA256SUMS)
           test "$(jq -r .commit assets/release.json)" = "$GITHUB_SHA"
           test "$(jq -r .version assets/release.json)" = "$TAG"
+          jq -e '(.grh_complete + .grh_complete_withheld) | keys == ["grh-compact-full.tar.gz","grh-full.tar.gz"]' assets/release.json
           gh api -H 'Accept: application/vnd.github.raw+json' \
             "repos/$GITHUB_REPOSITORY/contents/docs/release.md?ref=$GITHUB_SHA" > notes.md
           gh release create "$TAG" assets/* --target "$GITHUB_SHA" \
@@ -129,9 +132,9 @@ jobs:
             curl --fail --silent --show-error --location --retry 3 -O "$base/$file"
           done
           while read -r file; do
-            [[ "$file" =~ ^grh(-compact)?-(geometry|pullbacks|combined|ext|lift)\.tar\.gz$ ]]
+            [[ "$file" =~ ^grh(-compact)?-(pullbacks|combined|lift|full)\.tar\.gz$ ]]
             curl --fail --silent --show-error --location --retry 3 -O "$base/$file"
-          done < <(jq -r '.grh_libraries|keys[]' release.json)
+          done < <(jq -r '(.grh_libraries + .grh_complete)|keys[]' release.json)
           if [[ -n "$SUMS" ]]; then echo "$SUMS  SHA256SUMS" | sha256sum --check -; fi
           sha256sum --check SHA256SUMS
           test "$(jq -r .commit release.json)" = "$GITHUB_SHA"
@@ -140,6 +143,7 @@ jobs:
           diff -rq "$RUNNER_TEMP/packages/ProofSpeed/checked" "$RUNNER_TEMP/tree/ProofSpeed/checked"
           echo "::notice title=Verified public downloads::$(sha256sum SHA256SUMS)"
           echo "packages=$(jq -c '[.grh_libraries[] | .package]' release.json)" >> "$GITHUB_OUTPUT"
+          echo "complete=$(jq -c '[.grh_complete[] | .assembly.edition]' release.json)" >> "$GITHUB_OUTPUT"
         id: downloads
       - name: Rebuild the downloaded compiler
         run: |
@@ -152,6 +156,7 @@ jobs:
           python3 bench/recheck.py --work "$RUNNER_TEMP/replay" --assets "$RUNNER_TEMP/assets"
     outputs:
       packages: ${{ steps.downloads.outputs.packages }}
+      complete: ${{ steps.downloads.outputs.complete }}
 
   grh:
     needs: verify
@@ -180,3 +185,32 @@ jobs:
         run: |
           ulimit -s unlimited
           python3 bench/geometry/rebuild.py "$PACKAGE" "$GRH_PROJECT" "$RUNNER_TEMP/client" --package "$RUNNER_TEMP/ProofSpeed"
+
+  complete:
+    needs: verify
+    if: always() && needs.verify.result == 'success' && needs.verify.outputs.complete != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: ${{ fromJSON(needs.verify.outputs.complete || '[]') }}
+    env:
+      EDITION: ${{ matrix.edition }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Download the complete source distribution without a token
+        run: |
+          mkdir "$RUNNER_TEMP/check"
+          file="$EDITION-full.tar.gz"
+          curl -fsSL --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$file" \
+            -o "$RUNNER_TEMP/check/$file"
+          echo "$(jq -r .archive_sha256 "results/full-libraries/$EDITION.json")  $RUNNER_TEMP/check/$file" | sha256sum --check -
+      - name: Prepare the matching compiler and probe
+        run: bench/grh-tools.sh "$EDITION" --probe-only
+      - name: Rebuild all modules, check axiom sets and recheck the five-root closure
+        run: |
+          ulimit -s unlimited
+          python3 bench/fullcheck.py --check "$EDITION" --public --out "$RUNNER_TEMP/check"

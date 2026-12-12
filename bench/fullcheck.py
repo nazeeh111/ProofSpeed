@@ -21,6 +21,7 @@ from bench.graph import tracked
 from bench.grh import diagnostic
 from bench.interfaces import compare
 from bench.projects import project_runs
+from bench.paired import slowdowns
 from bench.receipts import notice
 from bench.whole import PIN, STATEMENTS, TARGET, plan
 from proofspeed_cli.check import independent, tools
@@ -218,8 +219,8 @@ def collect(run):
     print(rec["edition"], rec["checks"], rec["independent"]["nanoda"]["declarations"])
 
 
-def registered(runs=None):
-    result = {}
+def selection(runs=None):
+    result, vetoes = {}, {}
     if runs is None:
         runs = project_runs()
     for file in sorted(FOLDER.glob("*.json")):
@@ -227,8 +228,16 @@ def registered(runs=None):
         parts = resolve(file.stem, runs)
         validate(receipt, parts)
         rec = parts["library"]
-        result[rec["library"]["archive"]] = {"assembly": rec, "installation": receipt}
-    return result
+        name = rec["library"]["archive"]
+        if "pairs" not in parts:
+            continue
+        issues = slowdowns(parts["pairs"])
+        if issues:
+            vetoes[name] = {"pairs_run": parts["pairs"]["source_run"], "reasons": issues}
+        else:
+            result[name] = {"assembly": rec, "installation": receipt,
+                            "pairs_run": parts["pairs"]["source_run"]}
+    return result, vetoes
 
 
 if __name__ == "__main__":
@@ -247,7 +256,7 @@ if __name__ == "__main__":
                 collect(run)
         elif args.fetch:
             runs = project_runs()
-            for value in registered(runs).values():
+            for value in selection(runs)[0].values():
                 retrieve(resolve(value["assembly"]["edition"], runs), args.out.resolve())
         else:
             case = resolve(args.prepare or args.check, project_runs())

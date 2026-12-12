@@ -109,3 +109,26 @@ class ProjectPairs(unittest.TestCase):
             for key, label in [("kernel_ns", "changed_kernel"), ("kernel_allocations", "changed_alloc")]:
                 total = sum(r[key] for r in modules if r["module"] in focus)
                 self.assertEqual(rows[label], [total] * 4)
+
+    def test_full_library_veto(self):
+        from bench.paired import slowdowns
+        self.assertEqual(slowdowns(self.data), [])
+        for case in ["time", "rss", "allocations", "wall", "short", "failed"]:
+            data = deepcopy(self.data)
+            if case == "short":
+                data["pairs"].pop()
+            for row in data["pairs"]:
+                if row["side"] != "rewrite":
+                    continue
+                ref = data["pairs"][0]
+                if case == "time":
+                    row["kernel_ns"] = int(ref["kernel_ns"] * 1.04)
+                elif case == "rss":
+                    row["process"]["peak_rss_bytes"] = int(ref["process"]["peak_rss_bytes"] * 1.06)
+                elif case == "allocations":
+                    row["kernel_allocations"] = ref["kernel_allocations"]
+                elif case == "wall":
+                    row["process"]["wall_ns"] = int(ref["process"]["wall_ns"] * 1.02)
+                elif case == "failed":
+                    row["process"]["exit_code"] = 1
+            self.assertTrue(slowdowns(data), case)

@@ -8,6 +8,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 import re
+from statistics import median
 import subprocess
 import tempfile
 
@@ -95,6 +96,29 @@ def validate(record, before, after):
             need(row["kernel_allocations"] == tree["kernel_allocations"] and all(
                 m["kernel_allocations"] == row["focus"][m["module"]]["kernel_allocations"]
                 for m in tree["modules"] if m["module"] in row["focus"]), "different allocation totals")
+
+
+def slowdowns(record):
+    """An extra veto for shipping a full graph. Module selection is separate."""
+    if tuple(row["side"] for row in record["pairs"]) != ORDER:
+        return ["incomplete or unbalanced full-project comparison"]
+    orig, trial = ([r for r in record["pairs"] if r["side"] == side] for side in ("original", "rewrite"))
+    if any(row["process"]["exit_code"] != 0 for row in record["pairs"]):
+        return ["failed full-project check"]
+    issues = []
+    for key, label, pct, floor in [("kernel_ns", "kernel time", 10, 5_000_000),
+                                   ("wall_ns", "process time", 10, 5_000_000),
+                                   ("peak_rss_bytes", "peak RSS", 5, 1 << 20)]:
+        def cost(row):
+            return row[key] if key == "kernel_ns" else row["process"][key]
+        a, b = (median(cost(row) for row in side) for side in [orig, trial])
+        if b > a + max(floor, pct*a/100):
+            issues.append(f"whole-project {label} regressed")
+        if all(cost(y) - cost(x) > max(floor, cost(x)/100) for x, y in zip(orig, trial, strict=True)):
+            issues.append(f"whole-project {label} regressed in every pair")
+    if median(x["kernel_allocations"] for x in trial) >= median(x["kernel_allocations"] for x in orig):
+        issues.append("whole-project allocations did not decrease")
+    return issues
 
 
 def emit(data):

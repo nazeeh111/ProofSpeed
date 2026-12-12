@@ -46,3 +46,26 @@ the early GRH measurements. It can only withhold a previous approval.
 For future iterations, use these examined projects as regression cases.
 A new claim on untouched projects needs a separately chosen cohort, with
 its selection and rule freeze recorded before looking at the results.
+
+## Complete library follow-up
+
+The initial full stock graph readings were taken on separate hosts. The
+automatic compact graph used fewer kernel allocations yet took longer on
+its runner. After observing that conflict, before collecting a successful
+four-pair comparison, we set a separate release veto for complete archives.
+Both sides must use the same matched builds and the same host for all
+eight fresh processes. Alternate the leading version by pair. Include all
+four pairs and measure both whole-process and internal kernel time.
+
+Withhold the complete archive if allocations do not fall, if either median
+time rises by more than the larger of 10% and 5 ms, or if median peak RSS
+rises by more than the larger of 5% and 1 MiB. Also withhold it if a
+metric regresses in every pair by more than both 1% and its absolute
+floor. These are the same slowdown thresholds used for module selection.
+The minimum 5% gain applies to the transformed module. The whole graph
+also contains hundreds of unaffected modules. Its paired measurements
+cannot turn a rejected module into a release candidate.
+
+This check is exploratory. The decision rule was informed by the earlier
+single runs. We report different-host independent checker measurements
+separately. The archive veto tests the stock Lean graph only.

@@ -16,6 +16,8 @@ import tarfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.cases import ROOT
+from bench.bundles import verify_archive
+from bench.fullcheck import selection as complete_libraries
 from bench.projects import project_runs, run_index
 from bench.recheck import require
 from bench.evidence import distribution
@@ -77,8 +79,11 @@ def inspect_arc(path):
 
 def verify(out, ref):
     packages = registered()
+    runs = project_runs()
+    complete, vetoes = complete_libraries(runs)
     files = set(p.name for p in out.iterdir())
-    require(files == FIXED | packages.keys() | {arc_name(k) for k in ARCS} | {k + ".ndjson.gz" for k in PROOFS},
+    require(files == FIXED | packages.keys() | complete.keys() | {arc_name(k) for k in ARCS}
+            | {k + ".ndjson.gz" for k in PROOFS},
             f"unexpected file list {sorted(files)}")
     require(all(p.is_file() and not p.is_symlink() and p.stat().st_size for p in out.iterdir()),
             "asset is empty, indirect or not a regular file")
@@ -88,7 +93,11 @@ def verify(out, ref):
     require(record["grh_libraries"] == packages, "unexpected GRH package index")
     require(record["grh_installs"] == installations(packages), "unexpected GRH installation index")
     require(record["withheld"] == withheld(), "incorrect fallback record")
-    require(record["grh_projects"] == run_index(project_runs()), "wrong project verification index")
+    require(record["grh_complete"] == complete and record["grh_complete_withheld"] == vetoes,
+            "unexpected complete GRH package choices")
+    for name, pair in complete.items():
+        verify_archive(out / name, pair["assembly"])
+    require(record["grh_projects"] == run_index(runs), "wrong project verification index")
     require(record["grh_imports"] == downstream_checks(packages), "unexpected GRH downstream checks")
     for name, info in packages.items():
         validate(out / name, info, record["grh_installs"][name])
@@ -124,6 +133,12 @@ def build(out, work, grh=None):
     for name, paths in ARCS.items():
         archive(ref, paths, out / arc_name(name))
     packages = registered()
+    runs = project_runs()
+    complete, vetoes = complete_libraries(runs)
+    for name, pair in complete.items():
+        require(grh is not None, "supply --grh for complete libraries")
+        verify_archive(grh / name, pair["assembly"])
+        shutil.copyfile(grh / name, out / name)
     for name, info in packages.items():
         require(grh is not None, "supply --grh with the checked package archive directory")
         validate(grh / name, info)
@@ -141,7 +156,8 @@ def build(out, work, grh=None):
             "toolchains": {"libraries": "4.36.0", "grh": "4.35.0"},
             "pins": read(ROOT / "bench/pins.json"), "assets": manifest(out), "replay": replay,
             "grh_libraries": packages, "grh_imports": downstream_checks(packages),
-            "grh_installs": installations(packages), "grh_projects": run_index(project_runs()),
+            "grh_installs": installations(packages), "grh_projects": run_index(runs),
+            "grh_complete": complete, "grh_complete_withheld": vetoes,
             "withheld": withheld()})
     (out / "SHA256SUMS").write_text("".join(f"{sha(p)}  {p.name}\n" for p in sorted(out.iterdir())))
     verify(out, ref)
