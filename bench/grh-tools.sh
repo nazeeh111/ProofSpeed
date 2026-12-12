@@ -14,6 +14,7 @@ cp -R lakefile.toml lake-manifest.json ProofSpeed.lean ProofSpeed Main.lean "$RU
 echo leanprover/lean4:v4.35.0 > "$RUNNER_TEMP/probe/lean-toolchain"
 (cd "$RUNNER_TEMP/probe" && lake build proofspeedProbe ProofSpeed.Command)
 echo "PROOFSPEED_PROBE=$RUNNER_TEMP/probe/.lake/build/bin/proofspeedProbe" >> "$GITHUB_ENV"
+if [[ "${2:-}" == --probe-only ]]; then exit 0; fi
 python3 bench/fetch.py "$edition" "$RUNNER_TEMP/upstream" --lean 4.35.0
 project="$RUNNER_TEMP/upstream/$edition"
 echo "GRH_PROJECT=$project" >> "$GITHUB_ENV"

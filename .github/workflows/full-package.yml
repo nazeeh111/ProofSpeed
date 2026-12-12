@@ -1,0 +1,37 @@
+name: Clean install of a complete GRH source package
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        type: choice
+        description: Checked automatic GRH edition
+        options: [grh, grh-compact]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      EDITION: ${{ inputs.edition }}
+      LEAN_NUM_THREADS: "3"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Fetch the registered archive and its recorded comparison objects
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 bench/fullcheck.py --prepare "$EDITION" --out "$RUNNER_TEMP/check"
+      - name: Prepare the pinned Lean release and graph probe
+        run: bench/grh-tools.sh "$EDITION" --probe-only
+      - name: Build from an empty package cache, check a client and verify all entries and five-root export
+        run: |
+          ulimit -s unlimited
+          python3 bench/fullcheck.py --check "$EDITION" --out "$RUNNER_TEMP/check"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: complete-installation
+          path: ${{ runner.temp }}/check/installation.json
+          if-no-files-found: error

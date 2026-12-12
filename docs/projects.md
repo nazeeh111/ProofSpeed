@@ -58,6 +58,8 @@ environment. These are already included in the kernel time.
 | [Readable · original](../results/downstream/48956984652.json) | 64,741 | 285 | 1,123.76 s | 1,268.67 s · 9,734 MiB | — |
 | [Readable · lift](../results/downstream/48959947648.json) | 64,741 | 285 | 948.30 s | 1,052.16 s · 9,088 MiB | — |
 | [Readable · pullbacks](../results/downstream/48956989280.json) | 64,741 | 285 | 1,072.46 s | 1,181.56 s · 9,096 MiB | — |
+| [Compact · original](../results/downstream/48960677717.json) | 52,272 | 468 | 1,243.53 s | 1,416.96 s · 9,976 MiB | — |
+| [Compact · combined](../results/downstream/48960681275.json) | 52,272 | 468 | 1,182.29 s | 1,353.63 s · 9,984 MiB | — |
 
 The next two processes work on all declarations required for the five
 public results, including reachable dependencies in Mathlib. The checked
@@ -84,6 +86,7 @@ different compiled proofs. The last contains all other local modules.
 | --- | ---: | ---: | ---: | ---: |
 | [Readable · lift](../results/downstream/48959947648.json) | 48.54 → 16.83 | 663.79 → 376.02 | 10,207.85 → 10,207.85 | 10,920.18 → 10,600.70 |
 | [Readable · pullbacks](../results/downstream/48956989280.json) | 48.54 → 19.92 | 663.79 → 376.02 | 10,207.85 → 10,207.85 | 10,920.18 → 10,603.79 |
+| [Compact · combined](../results/downstream/48960681275.json) | 95.40 → 31.65 | 320.20 → 201.68 | 11,729.43 → 11,729.43 | 12,145.03 → 11,962.76 |
 
 ### Changes by module
 
@@ -117,6 +120,19 @@ every module with a changed proof or allocation count, even if it regressed.
 | `Lib.Shimura.ArcExtension` | 1 | -7,993,022 |
 | `Lib.Shimura.ThetaGroup` | 1 | -3,243,081 |
 
+#### Compact · combined
+
+| Module | Changed proofs | Allocation change |
+| --- | ---: | ---: |
+| `Lib.Shimura.Uniformisation.LiftedIsogenies` | 2 | -63,795,651 |
+| `Lib.General.Geometry.ProjectiveSpace` | 6 | -63,755,587 |
+| `Lib.Shimura.ThetaModuli.FamilyFromPoints` | 1 | -16,008,207 |
+| `Lib.General.Geometry.SeparatingPoints` | 1 | -8,278,392 |
+| `Lib.Shimura.ThetaGroup.ComplexComparison` | 1 | -8,002,041 |
+| `Lib.Shimura.ThetaGroup.ThetaStructure` | 1 | -7,996,612 |
+| `Lib.Shimura.IntegralModel.UniversalPoints` | 1 | -7,986,587 |
+| `Lib.Shimura.ThetaGroup.SectionLifts` | 3 | -6,447,960 |
+
 
 ## Which final results use the edits?
 
@@ -147,6 +163,15 @@ declarations.
 - `New.Pic.pull_comp` — All five
 - `New.Pic.pull_id` — All five
 
+### Compact · combined
+
+- `LineBundle.exists_picClass_eq_pull_hyperplane` — All five
+- `LineBundle.pull_comp` — All five
+- `LineBundle.pull_id` — All five
+- `Pic.pull_comp` — All five
+- `Pic.pull_id` — All five
+- `ProjSpace.exists_isHomogCoords` — All five
+
 ## Largest local kernel replay times
 
 These are the five most expensive local modules in each recorded stock
@@ -163,3 +188,13 @@ replay of an unmodified edition. Time belongs to the whole module. Run
 | `Lib.PadicComparison.HodgeTate.Map` | 24.20 s | 211,793,659 |
 | `Lib.PadicComparison.HodgeTate.GaloisWeight` | 21.61 s | 187,805,451 |
 | `Lib.PadicComparison.Crystalline.ComparisonMap` | 20.31 s | 171,629,516 |
+
+### Compact · original
+
+| Module | Time | Kernel allocations |
+| --- | ---: | ---: |
+| `New.Exchange.GridParameters` | 31.73 s | 251,027,040 |
+| `Lib.PadicComparison.CrystallineFrobenius.CrystallineCohomology` | 28.54 s | 229,782,858 |
+| `Lib.Adelic.CuspForms.RealConvolution` | 27.20 s | 375,559,272 |
+| `Lib.Cohomology.Etale.Functoriality` | 26.44 s | 198,318,567 |
+| `Lib.PadicComparison.Crystalline.CrystallineClasses` | 23.13 s | 179,052,333 |
