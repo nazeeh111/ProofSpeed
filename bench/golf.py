@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -38,6 +39,16 @@ def inputs(work, tools, cases):
     return path.parent
 
 
+def parser_rejection(summary, case, source):
+    """Distinguish a rejected input from a broken parser process or missing output."""
+    [row] = [s.split("\t", 4) for s in summary.read_text().splitlines() if s.startswith("F\t")]
+    if row[1] != "0" or int(row[3]) < 1 or not re.match(r"^[0-9]+:[0-9]+: ", row[4]):
+        raise ValueError("no original parser error with a source location")
+    return {"pin": TOOL, "original": CASES[case]["sha256"], "lean_parser": "4.35.0",
+            "stage": "layout_input", "exit_code": 2, "stripped_sha256": sha(source),
+            "parser_errors": int(row[3]), "first_error": row[4][:240]}
+
+
 def layout(work, destination, lean, packages, cases):
     checkout(work / "golf", TOOL["url"], TOOL["rev"])
     tools = work / "golf/tools"
@@ -47,13 +58,23 @@ def layout(work, destination, lean, packages, cases):
         status = subprocess.run([sys.executable, "-I", tools / script, *args], cwd=work)
         if status.returncode not in codes:
             raise RuntimeError(f"{script} exited {status.returncode}")
+        return status.returncode
     def parse(tree, tag):
         report = work / (tag + ".json")
         run("parse_check.py", src, tree, *arguments, "--normalised", "--report", report,
             "--work", work / tag, codes=(0, 1))
         return read(report)["different"]
     joined, packed, alternate, final = [work / k for k in ("joined", "packed", "slow", "final")]
-    run("join_tactics.py", src, joined, *arguments, "--work", work / "join")
+    status = run("join_tactics.py", src, joined, *arguments, "--work", work / "join",
+                 codes=(0, 2) if len(cases) == 1 else (0,))
+    if status == 2:
+        [case] = cases
+        summary = work / "join/orig_out0.tsv"
+        rejection = parser_rejection(summary, case, src / f"Lib/{case}.lean")
+        destination.mkdir(parents=True, exist_ok=False)
+        save(destination / (case + ".json"), rejection)
+        print("Layout input rejected by the upstream parser", rejection, flush=True)
+        return
     run("pack_commands.py", joined, packed, "--join-imports", "--append-ambiguous", "--append-to-imports")
     run("pack_commands.py", joined, alternate, "--join-imports")
     changed = parse(packed, "pack-check")

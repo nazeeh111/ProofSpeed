@@ -110,10 +110,16 @@ def variant(source, profile, path, project, case, kind, run, consumer, meta):
         from bench.golf import TOOL
         directory = Path(os.environ["PROOFSPEED_GOLF"])
         report = read(directory / (case + ".json"))
-        data = (directory / (case + ".lean")).read_bytes()
-        if report["pin"] != TOOL or report["original"] != digest(source) or report["candidate"] != digest(data):
+        if report["pin"] != TOOL or report["original"] != digest(source):
             raise Rejected("pin", "wrong layout tool or input")
         meta["layout"] = report
+        if report.get("stage") == "layout_input":
+            if report["exit_code"] != 2 or report["parser_errors"] < 1 or "candidate" in report:
+                raise ValueError("ambiguous layout failure")
+            raise Rejected("layout_input", "the upstream parser rejected the comment-stripped input")
+        data = (directory / (case + ".lean")).read_bytes()
+        if report["candidate"] != digest(data):
+            raise Rejected("pin", "wrong layout output")
         if not report["normalized_parse"]:
             raise Rejected("parser", "layout tool rejected the normalized tree")
     elif kind == "model":
@@ -211,7 +217,7 @@ def experiment(case, work, out, repeat, checkout_path=None, suite="all"):
                 receipt["samples"] = {k: compressed_samples(v) for k, v in pairs.items()}
                 receipt["status"] = "checked"
             except Rejected as exc:
-                receipt.update(status="not applicable" if exc.stage == "no_suggestion" else "rejected",
+                receipt.update(status="not applicable" if exc.stage in ("no_suggestion", "layout_input") else "rejected",
                                stage=exc.stage, failed_process=exc.metrics)
                 print(str(exc)[-1000:], file=sys.stderr)
             save(out / (kind + ".json"), receipt)

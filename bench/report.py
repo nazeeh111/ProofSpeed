@@ -172,7 +172,13 @@ def normal(file):
         if block.get("stage"):
             reasons = [control_reason(case, key, obj, block["stage"])]
         candidate = block.get("candidate")
-        if key == "golf":
+        if key == "golf" and block.get("stage") == "layout_input":
+            info = block["layout"]
+            if (info["original"] != block["original"]["source"]["sha256"] or info["parser_errors"] < 1
+                    or info["exit_code"] != 2 or candidate or samples or "candidate" in info):
+                raise ValueError("invalid layout input rejection")
+            reasons = ["Upstream parser rejected the input before compaction"]
+        elif key == "golf":
             info = block["layout"]
             if info["original"] != block["original"]["source"]["sha256"]:
                 raise ValueError("layout source mismatch")
