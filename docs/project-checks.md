@@ -145,8 +145,38 @@ builds ended with exit 143. GitHub reported a loss of communication
 with the [readable original runner](https://github.com/nazeeh111/ProofSpeed/actions/runs/48965659197).
 The notices do not establish a cause.
 There is no time or memory estimate from a terminated process. The
-isolated jobs check both originals and all four variants with the same
-per-module protocol.
+isolated jobs use the same per-module protocol for each build. The
+[results ledger](projects.md) only aggregates runs with complete coverage.
+
+### Investigate an interrupted checker
+
+In the readable edition, several runs stopped in partition 2 of 4
+(partition numbers start at zero). A separate
+[diagnostic scan](../results/checker-scans/48984724369.json) ran against
+the unmodified project. It allowed 150 seconds and 10 GiB resident memory
+per invocation. Of the 201 modules, 200 finished. The scanner stopped
+[`PeriodCoefficients`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/PadicComparison/Primitive/PeriodCoefficients.lean)
+after 136.23 seconds when its RSS reading passed 10 GiB. This module
+belongs to the shared base that precedes the optimized source. The
+[stock replay](../results/downstream/48956984652.json) recorded 72 kernel
+additions and 17.72 seconds of kernel time for it.
+
+On Linux use the original checkpoint to repeat the scan.
+
+```sh
+PROOFSPEED_SCAN_PART=2 python3 bench/whole.py "$project" .work/scan original \
+  --resume .work/before --kernel lean4lean-scan --graph .work/before-lean/graph.json
+```
+
+To study one module, also set `PROOFSPEED_SCAN_MODULE` to its full name.
+The focused run raises the timeout to 30 minutes and removes the scanner's
+RSS cap. Ensure the machine has enough memory. In the hosted workflow a
+focused scan can use temporary swap space on its disposable Linux VM.
+Collect a finished diagnostic with `python3 bench/scan_receipts.py RUN_ID`.
+The receipt identifies the checkpoint and checker binary. A resource stop
+gives a lower bound on resources used. It supplies neither a completed
+timing nor evidence that the proof was rejected. The release guard never
+uses a diagnostic scan as a successful comparison.
 
 For a compact run, use `grh-compact` for the fetcher and project directory,
 a separate set of work paths, and `grh-compact-lift` or

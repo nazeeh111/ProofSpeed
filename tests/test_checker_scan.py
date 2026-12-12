@@ -14,3 +14,19 @@ class ScanTests(unittest.TestCase):
         log = "adding thmDecl First\nadding thmDecl Foo.β\nextra diagnostic\n"
         self.assertEqual(progress(log), {"logged_additions": 2, "last_logged_addition": "thmDecl Foo.β"})
         self.assertIsNone(progress("")["last_logged_addition"])
+
+    def test_scan_provenance_and_stop(self):
+        from bench.cases import ROOT
+        from bench.scan_receipts import validate
+        from proofspeed_cli.run import Rejected, read
+
+        rows = read(ROOT / "results/checker-scans/48984724369.json")
+        validate(rows)
+        with self.assertRaises(Rejected):
+            validate({**rows, "checker-scan": {**rows["checker-scan"], "build_run": "1"}})
+        with self.assertRaises(Rejected):
+            validate({**rows, "stop.84": {**rows["stop.84"], "module": "Other"}})
+        with self.assertRaises(Rejected):
+            validate({**rows, "stop.84": {**rows["stop.84"], "sampled_rss_bytes": 16}})
+        with self.assertRaises(Rejected):
+            validate({"checker-scan": rows["checker-scan"]})

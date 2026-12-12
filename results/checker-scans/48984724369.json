@@ -1,0 +1,35 @@
+{
+  "checker-scan": {
+    "binary_sha256": "5d08e8240720df3833d940d04b76aee14bdbef2f26a8aeedcdd453b9e712ba58",
+    "build_run": "48951708709",
+    "build_state_sha256": "38366b02fd76a54840a6d11b43e3795ec75557437e69a37966c02d602b7a5681",
+    "commit": "b072adeaf8c2daf52854daf2dcdc4e169ae46091",
+    "edition": "grh",
+    "failed": 1,
+    "graph_run": "48956984652",
+    "invocations": 201,
+    "kernel": "lean4lean",
+    "max_rss_bytes": 10737418240,
+    "objects": {
+      "bytes": 2364545088,
+      "modules": 803,
+      "parts": 803,
+      "parts_sha256": "ef2f68503705fe6c987a1d9991a5f84bd653de5ee88398501b3f4e1eda397ca6"
+    },
+    "part": 2,
+    "recipe": "original",
+    "scope": "diagnostic",
+    "source_run": "48984724369",
+    "timeout_seconds": 150,
+    "upstream": "72fead102f663d5c7a407964a13dc0cf9d977207"
+  },
+  "stop.84": {
+    "exit": -9,
+    "last_logged_addition": "thmDecl",
+    "logged_additions": 70,
+    "module": "Lib.PadicComparison.Primitive.PeriodCoefficients",
+    "sampled_rss_bytes": 10743541760,
+    "seconds": 136.23,
+    "stop": "RSS limit"
+  }
+}
