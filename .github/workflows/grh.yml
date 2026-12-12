@@ -1,0 +1,73 @@
+name: Pinned GRH measurements
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: Modules to measure in both editions
+        type: choice
+        options: [sample, full]
+        default: sample
+permissions:
+  contents: read
+jobs:
+  measure:
+    name: ${{ matrix.edition }} · ${{ inputs.scope }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [grh, grh-compact]
+    env:
+      EDITION: ${{ matrix.edition }}
+      SCOPE: ${{ inputs.scope }}
+      LEAN_NUM_THREADS: "3"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean and build the probe
+        run: |
+          bench/toolchain.sh 4.35.0 "$RUNNER_TEMP/lean"
+          echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
+          export PATH="$RUNNER_TEMP/lean/bin:$PATH"
+          mkdir -p "$RUNNER_TEMP/probe"
+          cp -R lakefile.toml lake-manifest.json ProofSpeed.lean ProofSpeed Main.lean "$RUNNER_TEMP/probe/"
+          cd "$RUNNER_TEMP/probe"
+          echo leanprover/lean4:v4.35.0 > lean-toolchain
+          lake build proofspeedProbe
+          echo "PROOFSPEED_PROBE=$PWD/.lake/build/bin/proofspeedProbe" >> "$GITHUB_ENV"
+          df -h .
+      - name: Fetch locked sources and Mathlib objects
+        run: |
+          python3 bench/fetch.py "$EDITION" "$RUNNER_TEMP/upstream" --lean 4.35.0
+          cd "$RUNNER_TEMP/upstream/$EDITION"
+          lake exe cache get
+          df -h .
+      - name: Build the matched Lean4Lean binary
+        run: |
+          python3 bench/fetch.py lean4lean "$RUNNER_TEMP/lean4lean" --lean 4.35.0
+          cd "$RUNNER_TEMP/lean4lean"
+          lake build lean4lean
+          echo "PROOFSPEED_LEAN4LEAN=$PWD/.lake/build/bin/lean4lean" >> "$GITHUB_ENV"
+      - name: Build and measure
+        run: |
+          ulimit -s unlimited
+          project="$RUNNER_TEMP/upstream/$EDITION"
+          extra=()
+          if [[ "$SCOPE" == full ]]; then
+            (cd "$project" && /usr/bin/time -v lake build Main)
+            extra=(--full --repeat 1)
+          else
+            (cd "$project" && lake build +Lib.ClassField.Places.GaloisDefs +Lib.General.Geometry.ProjectiveSpace)
+          fi
+          python3 bench/grh.py "$project" results "${extra[@]}"
+      - name: Publish receipts
+        if: always()
+        run: python3 bench/summary.py results
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ${{ matrix.edition }}-${{ inputs.scope }}
+          path: results/*.json
+          if-no-files-found: warn

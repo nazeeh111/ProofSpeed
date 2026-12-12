@@ -1,0 +1,22 @@
+{
+  "grh": {
+    "url": "https://github.com/lsernau/grh-lean.git",
+    "rev": "72fead102f663d5c7a407964a13dc0cf9d977207",
+    "lean": "4.35.0",
+    "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+    "editions": ["grh", "grh-compact"],
+    "targets": ["Lib.ClassField.Places.GaloisDefs", "Lib.General.Geometry.ProjectiveSpace"],
+    "roots": ["riemannHypothesis", "riemannZeta_eq_zero_re", "LFunction_ne_zero_of_half_lt_re",
+              "LFunction_eq_zero_re", "LFunction_eq_zero_re_of_isPrimitive"]
+  },
+  "lean4lean": {
+    "url": "https://github.com/digama0/lean4lean.git",
+    "4.35.0": "b73a4e74c5a6ac59800d64c08f79d3f3b746dd0c",
+    "4.36.0": "23fd0341e823a332ce5df21a1897c8afcbf34471"
+  },
+  "tryAtEachStep": {
+    "url": "https://github.com/dwrensha/tryAtEachStep.git",
+    "rev": "8f80e6101b208f66806c7e5bfbfd9996eb23ae63",
+    "lean": "4.36.0"
+  }
+}
