@@ -17,6 +17,7 @@ from proofspeed_cli.tree import local_receipt
 
 MAX_RSS = 10 * 2**30
 SECONDS = 150
+FOCUS_SECONDS = 8400
 
 
 def field(status, name):
@@ -49,13 +50,13 @@ def observe(project, binary, module, count, directory, *, focus=False):
                     except (FileNotFoundError, ProcessLookupError):
                         pass
                     elapsed = time.monotonic() - start
-                    if focus and elapsed >= next_update:
+                    if focus and next_update <= 3840 and elapsed >= next_update:
                         logged = os.pread(log.fileno(), 2**21, 0).decode("utf-8", "replace")
                         notice(f"memory.{next_update}", {"rss": maximum, "swap": swapped, **progress(logged)})
                         next_update *= 2
                     if not focus and maximum > MAX_RSS:
                         stop = "RSS limit"
-                    elif elapsed > (1800 if focus else SECONDS):
+                    elif elapsed > (FOCUS_SECONDS if focus else SECONDS):
                         stop = "timeout"
                     if stop:
                         break
@@ -90,7 +91,10 @@ def scan(target, binary, graph, record, out):
         need(focus in modules, "module not in diagnostic partition")
         modules = [focus]
         mem = Path("/proc/meminfo").read_text()
-        notice("memory", {k: field(mem, k) for k in ("MemTotal", "MemAvailable", "SwapTotal", "SwapFree")})
+        state = {k: field(mem, k) for k in ("MemTotal", "MemAvailable", "SwapTotal", "SwapFree")}
+        state["zram_capacity"] = sum(int(r.split()[2])*1024 for r in Path("/proc/swaps").read_text().splitlines()
+                                     if r.startswith("/dev/zram"))
+        notice("memory", state)
     expected = {m["module"]: m["replay_commands"] for m in graph["tree"]["modules"]}
     failures, observed = [], []
     for index, name in enumerate(modules):
@@ -106,7 +110,7 @@ def scan(target, binary, graph, record, out):
             print("Scanned", index+1, "of", len(modules), flush=True)
     target.check_stable()
     summary = {**record, "scope": "diagnostic", "part": part, "invocations": len(modules),
-               "max_rss_bytes": None if focus else MAX_RSS, "timeout_seconds": 1800 if focus else SECONDS,
+               "max_rss_bytes": None if focus else MAX_RSS, "timeout_seconds": FOCUS_SECONDS if focus else SECONDS,
                "failed": len(failures), "focus": focus}
     save(out / "diagnostic.json", {**summary, "failures": failures, "observations": observed})
     notice("checker-scan", summary)

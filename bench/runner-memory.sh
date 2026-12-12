@@ -11,6 +11,17 @@ df -h "$RUNNER_TEMP"
 for file in /sys/fs/cgroup/memory.{max,swap.max}; do
   if [[ -r "$file" ]]; then echo "$file $(cat "$file")"; fi
 done
+# Prefer compressed pages to disk I/O if the image provides zram. Use a
+# newly allocated device on the disposable runner and keep file swap as
+# overflow. No changes to the Lean runtime or checker binary are needed.
+if [[ -x /usr/sbin/zramctl ]] && sudo -n /usr/sbin/modprobe zram; then
+  if device=$(sudo -n /usr/sbin/zramctl --find --size 24G --algorithm zstd); then
+    if [[ "$device" =~ ^/dev/zram[0-9]+$ ]]; then
+      sudo -n /usr/sbin/mkswap "$device"
+      sudo -n /usr/sbin/swapon -p 100 "$device"
+    fi
+  fi
+fi
 # Leave 4 GiB for object restoration, report files, and the OS. Use real
 # allocated blocks even if the temporary filesystem supports sparse files.
 free_mib=$(df -BM --output=avail "$RUNNER_TEMP" | tail -1 | tr -cd '0-9')

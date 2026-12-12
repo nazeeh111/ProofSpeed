@@ -161,6 +161,14 @@ belongs to the shared base that precedes the optimized source. The
 [stock replay](../results/downstream/48956984652.json) recorded 72 kernel
 additions and 17.72 seconds of kernel time for it.
 
+A [focused run with extra disk swap](../results/checker-scans/48990294245.json)
+reached its initial 30-minute timeout at 72 logged additions. The last
+was [`New.Variety.tiltTheory`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/PadicComparison/Primitive/PeriodCoefficients.lean#L650).
+Lean4Lean [prints the name before checking](https://github.com/digama0/lean4lean/blob/b73a4e74c5a6ac59800d64c08f79d3f3b746dd0c/Lean4Lean/Replay.lean#L131-L144).
+Sampled maxima reached 14.33 GiB resident and 7.29 GiB swapped. We
+then increased the diagnostic timeout and enabled compressed swap on
+runners that support it.
+
 On Linux use the original checkpoint to repeat the scan.
 
 ```sh
@@ -169,7 +177,7 @@ PROOFSPEED_SCAN_PART=2 python3 bench/whole.py "$project" .work/scan original \
 ```
 
 To study one module, also set `PROOFSPEED_SCAN_MODULE` to its full name.
-The focused run raises the timeout to 30 minutes and removes the scanner's
+The focused run raises the timeout to 140 minutes and removes the scanner's
 RSS cap. Ensure the machine has enough memory. In the hosted workflow a
 focused scan can use temporary swap space on its disposable Linux VM.
 Collect a finished diagnostic with `python3 bench/scan_receipts.py RUN_ID`.
