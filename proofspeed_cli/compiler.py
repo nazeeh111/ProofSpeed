@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict
+import json
 import os
 from pathlib import Path
 import platform
@@ -15,7 +16,7 @@ from .package import emit
 from .project import Project, path_entry
 from .plan import plan
 from .search import search
-from .run import Rejected, read, save, sha
+from .run import Rejected, digest, read, save, sha
 
 
 def describe(project):
@@ -36,12 +37,32 @@ def inspect_source(project, build):
                 frontend={**frontend, "process": frontend_cost})
 
 
+def profile_digest(data):
+    """Check for damage to a cached diagnostic, independently of the input key."""
+    return digest(json.dumps(data, sort_keys=True, separators=(",", ":")).encode())
+
+
+def cached_profile(path, inputs):
+    try:
+        data = read(path)
+    except (FileNotFoundError, ValueError, RecursionError):
+        return None
+    if not isinstance(data, dict) or data.get("inputs") != inputs or data.get("proofspeed") != __version__:
+        return None
+    expected = data.pop("checkpoint_sha256", None)
+    if expected and expected == profile_digest(data):
+        return data
+    return None
+
+
 def profile(project: Project, work: Path, *, fresh=False):
     key, inputs = project.fingerprint()
     checkpoint = work / "profiles" / (key + ".json")
-    if not fresh and inputs["trace"] and inputs["objects"] and checkpoint.exists():
-        data = read(checkpoint)
-        if data.get("inputs") == inputs:
+    if checkpoint.is_symlink():
+        raise Rejected("checkpoint", "refusing a symbolic link in the profile cache")
+    if not fresh and inputs["trace"] and inputs["objects"]:
+        data = cached_profile(checkpoint, inputs)
+        if data is not None:
             return data, True
     work.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=work, ignore_cleanup_errors=True) as tmp:
@@ -52,7 +73,7 @@ def profile(project: Project, work: Path, *, fresh=False):
             raise Rejected("baseline", "profile and Lake build differ")
         data = {**describe(project), **inspect_source(project, build), "inputs": inputs,
                 "baseline": reference}
-        save(checkpoint, data)
+        save(checkpoint, {**data, "checkpoint_sha256": profile_digest(data)})
     return data, False
 
 

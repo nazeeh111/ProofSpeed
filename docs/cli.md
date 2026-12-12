@@ -44,6 +44,9 @@ after every module. A rejected module is marked failed and makes the
 command exit unsuccessfully. Repeating a profile or survey reuses the
 matching module checkpoints. The key includes the Lake trace, source,
 object parts, configuration, dependency manifest, probe and Lean release.
+Each completed profile has a SHA-256 checksum of its contents. Missing,
+truncated, corrupt or older unchecksummed profiles are recomputed on use.
+The checksum detects accidental damage. Treat the work directory as trusted.
 Use `--fresh` to ignore a checkpoint. Preserve the work directory to resume.
 Profiles are for diagnosis. Compiling always obtains new acceptance samples.
 An explicit JSON destination may be a new file or an earlier report of the
