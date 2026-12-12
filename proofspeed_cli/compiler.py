@@ -30,13 +30,19 @@ def describe(project):
 
 
 def inspect_source(project, build, *, definitions=False):
-    frontend, frontend_cost = project.source_profile(build.source, definitions=definitions)
+    frontend, frontend_cost = project.source_profile(build.source)
+    if not isinstance(frontend.get("declaration_locations"), list):
+        raise Rejected("probe", "source locations missing. Rebuild with 'lake build proofspeedProbe' "
+                       "and check PROOFSPEED_PROBE")
     data = annotate(project.profile(build, definitions=definitions), frontend)
-    if definitions:
-        places = {d["name"]: d for d in frontend.pop("definition_locations")}
-        for row in data["declarations"]:
-            if row["kind"] == "definition" and row.get("diagnostic"):
-                row["definition_location"] = places.get(row["name"])
+    # Noneditable equation statements are still useful source anchors. Keep
+    # them out of owner scoring, selection and all replacement ranges.
+    places = {d["name"]: d for d in frontend.pop("declaration_locations")}
+    for row in data["declarations"]:
+        place = places.get(row["name"])
+        if not row["span"] and place:
+            key = "definition_location" if row["kind"] == "definition" else "statement_location"
+            row[key] = place
     frontend.pop("spans")
     return dict(profile=data, source=build.stats(), compile=build.compile,
                 frontend={**frontend, "process": frontend_cost})
@@ -90,7 +96,7 @@ def explain(data, limit=8):
     for r in sorted(rows, key=lambda d: -d["diagnostic"]["allocations"])[:limit]:
         diag = r["diagnostic"]
         top = ", ".join(f"{i['constant']} × {i['count']}" for i in diag["reductions"][:4])
-        where = r.get("span") or r.get("definition_location") or {}
+        where = r.get("span") or r.get("statement_location") or r.get("definition_location") or {}
         lines = r.get("owner_lines") or [where.get("line", "?")]
         loc = ", ".join("L" + str(line) for line in lines)
         print(f"  {r['name']}  {loc}  {diag['allocations']:,} allocations"

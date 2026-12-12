@@ -1,0 +1,22 @@
+{
+  "case": "binomial",
+  "commit": "921b6dc4f800f37f697f6c313dfe1b049b678aeb",
+  "input_sha256": "41d930d07f395b5d72729e1112ae46a5de5cf4ba0c95d4d4fb7b4ed5cfa7d820",
+  "refactors_sha256": "254c77fb23fb00bd6da740659395e8412eb80bd1af62c96fd0fdaea4742c0f54",
+  "trials": {
+    "golf": {
+      "added": 0,
+      "added_internal": 0,
+      "bytes": 3224,
+      "lines": 51,
+      "original_run": 49028709771,
+      "original_stage": "contract",
+      "reason": "contract mismatch",
+      "removed": 0,
+      "removed_internal": 0,
+      "source_sha256": "b6ff69b1705825b341ce18849d28684e048418e081fd9cc20ff46fbab3cacc1e",
+      "stage": "contract"
+    }
+  },
+  "workflow": "49030433527"
+}

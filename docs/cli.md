@@ -64,6 +64,31 @@ Profiles are for diagnosis. Compiling always obtains new acceptance samples.
 An explicit JSON destination may be a new file or an earlier report of the
 same command. Other existing files and symbolic links are refused.
 
+## Follow a generated proof
+
+An equation compiler can generate a costly auxiliary proof without a
+direct source range. The following example downloads the pinned Binomial
+input and builds a standalone package from its original source.
+
+```sh
+python3 -c 'from pathlib import Path; from bench.cases import prepare; prepare("binomial", Path(".work/binomial"))'
+bin/proofspeed profile .work/binomial/standalone Tautology.Nat.Binomial \
+  --definitions --json .work/binomial/profile.json
+bin/proofspeed explain .work/binomial/profile.json \
+  --name Tautology.Nat.binom_symm_of_le._proof_1_6 \
+  --source .work/binomial/standalone/Tautology/Nat/Binomial.lean
+```
+
+On Lean 4.36.0, the helper accounts for 3,081 diagnostic unfolds, including
+252 of `List.rec`. The nearest located caller is
+[`Tautology.Nat.binom_symm_of_le` at line 108](https://github.com/siqiliu-tsinghua/tautology/blob/261012c7540673d59a4015371b7618b7573d43da/Tautology/Nat/Binomial.lean#L108),
+two dependency edges away. For declarations without a range or editable
+owner, `Used from` follows the graph toward callers. `Depends on` follows
+it toward the constants they use. The search stays inside this module and
+stops at the nearest recorded locations in each direction. A line found
+this way identifies a place to start reading. It grants no permission to
+edit the corresponding source.
+
 ## Replay the local import graph
 
 ```sh

@@ -4,12 +4,31 @@ from unittest import TestCase
 
 from bench.cases import COHORT, HERE, ROOT
 from bench.collect import digest
-from bench.report import GROUPS, normal
+from bench.rejections import validate
+from bench.report import GROUPS, control_reason, normal
 from bench.tables import ORDER
 from proofspeed_cli.run import read, digest as byte_digest
 
 
 class Transfer(TestCase):
+    def test_repeated_rejections(self):
+        checks = []
+        for case in COHORT["transfer"]:
+            report = read(ROOT / "results/transfer-diagnostics" / (case + ".json"))
+            validate(report)
+            self.assertEqual(report["case"], case)
+            for kind, row in report["trials"].items():
+                self.assertEqual(row["stage"], row["original_stage"])
+                self.assertEqual(row["stage"], "contract")
+                obj = {"source_run": row["original_run"]}
+                reason = control_reason(case, kind, obj, row["stage"])
+                self.assertFalse(reason.startswith("Stopped at"))
+                self.assertEqual(control_reason(case, kind, {}, row["stage"]), "Stopped at contract")
+                checks.append((case, kind, row["removed"], row["added"]))
+        self.assertCountEqual(checks, [("amo", "model", 1, 0), ("amo", "tryAtEachStep", 6, 0),
+                                      ("amo", "golf", 0, 0), ("binomial", "golf", 0, 0),
+                                      ("resolution", "model", 1, 0)])
+
     def test_frozen_cases_and_manual_terms(self):
         self.assertEqual(set(ORDER), {"GRH", *GROUPS.values()})
         old_owners = {v["repo"].split("/")[0] for key in ("development", "held_out", "exploratory", "follow_up")

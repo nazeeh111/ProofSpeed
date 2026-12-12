@@ -56,8 +56,9 @@ private def locations (env : Environment) (ctx : Parser.InputContext)
   return entries
 
 /-- Locations for explanation only. These never enter the set of editable spans. -/
-private def definitionLocations (env : Environment) : CoreM (Array Json) := do
+private def declarationLocations (env : Environment) : CoreM (Array Json) := do
   let names := env.constants.foldStage2 (fun acc n c => match c with
+    | .thmInfo _ => acc.push n
     | .defnInfo v => if v.safety == .safe then acc.push n else acc
     | _ => acc) #[]
   let mut entries := #[]
@@ -79,7 +80,7 @@ private def frontendOptions (args : List String) : IO Options := do
     else throw (IO.userError s!"expected boolean or natural number option {arg}")
   return opts.setBool "Elab.async".toName false
 
-unsafe def sourceProfile (file mod : String) (args : List String) (definitions := false) : IO Json := do
+unsafe def sourceProfile (file mod : String) (args : List String) : IO Json := do
   let input ← IO.FS.readFile file
   if input.contains '\r' then throw (IO.userError "use LF newlines for byte-accurate edits")
   let opts ← frontendOptions args
@@ -100,12 +101,10 @@ unsafe def sourceProfile (file mod : String) (args : List String) (definitions :
     throw (IO.userError "frontend rejected source")
   let (spans, _) ← (locations env ctx state.commands).toIO
     {fileName := file, fileMap := ctx.fileMap, options := opts} {env}
-  let mut extra := []
-  if definitions then
-    let (defs, _) ← (definitionLocations env).toIO
-      {fileName := file, fileMap := ctx.fileMap, options := opts} {env}
-    extra := [("definition_locations", Json.arr defs)]
-  return Json.mkObj <| extra ++ [
+  let (places, _) ← (declarationLocations env).toIO
+    {fileName := file, fileMap := ctx.fileMap, options := opts} {env}
+  return Json.mkObj [
+    ("declaration_locations", .arr places),
     ("header_ns", toJson (t1-t0)), ("load_ns", toJson (t2-t1)),
     ("elaboration_ns", toJson (t3-t2)), ("spans", .arr spans)]
 

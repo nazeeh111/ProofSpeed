@@ -1,0 +1,22 @@
+{
+  "case": "resolution",
+  "commit": "921b6dc4f800f37f697f6c313dfe1b049b678aeb",
+  "input_sha256": "b0a12bdf507b38e7edad9f64d6d1831410e4762f306a64bdfffa128fe8ae7b03",
+  "refactors_sha256": "254c77fb23fb00bd6da740659395e8412eb80bd1af62c96fd0fdaea4742c0f54",
+  "trials": {
+    "model": {
+      "added": 0,
+      "added_internal": 0,
+      "bytes": 8551,
+      "lines": 224,
+      "original_run": 49028710271,
+      "original_stage": "contract",
+      "reason": "declaration set changed",
+      "removed": 1,
+      "removed_internal": 0,
+      "source_sha256": "3592d7fdc142bd399cf4bcc9022d1e2a1dbffae4553aa23a9236027122fb4e41",
+      "stage": "contract"
+    }
+  },
+  "workflow": "49030433527"
+}

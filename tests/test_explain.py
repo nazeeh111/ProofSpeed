@@ -2,11 +2,20 @@
 import tempfile
 import unittest
 from pathlib import Path
-from proofspeed_cli.inspect import explanations, measurements_text
+from unittest.mock import Mock
+from proofspeed_cli.compiler import inspect_source
+from proofspeed_cli.inspect import explanations, measurements_text, provenance
 from proofspeed_cli.run import Rejected, digest
 
 
 class Explain(unittest.TestCase):
+    def test_incompatible_probe(self):
+        project = Mock()
+        project.source_profile.return_value = ({"spans": []}, {})
+        with self.assertRaisesRegex(Rejected, "lake build proofspeedProbe"):
+            inspect_source(project, Mock())
+        project.profile.assert_not_called()
+
     def test_counts_and_ownership(self):
         blob = "theorem α : True := by trivial".encode()
         row = {"name": "α", "kind": "theorem", "value_nodes": 10, "local_dependencies": ["generated"],
@@ -51,6 +60,32 @@ class Explain(unittest.TestCase):
             row["definition_location"]["line"] = 0
             with self.assertRaisesRegex(Rejected, "location"):
                 explanations(data, name="β", source=source)
+
+    def test_generated_names_use_only_recorded_edges(self):
+        def make(name, deps=(), line=None):
+            loc = {"line": line, "name": name} if line else None
+            return dict(name=name, local_dependencies=list(deps), statement_location=loc,
+                        span=None, owners=[], axioms=[], value_nodes=4, diagnostic=None)
+
+        items = [make("Recursive", ["ProofPart"], 4), make("Other", ["ProofPart"], 12),
+                 make("ProofPart", ["ProofPart", "Arbitrary._proof_1"]),
+                 make("Arbitrary._proof_1", ["ProofPart", "Base"]), make("Base", [], 2),
+                 make("Arbitrary", [], 7), make("top", ["Recursive"], 18)]
+        rows = {r["name"]: r for r in items}
+        links = provenance(rows, items)
+        self.assertNotIn("Recursive", links)
+        self.assertEqual(links["Arbitrary._proof_1"]["callers"],
+                         [{"name": "Other", "line": 12, "distance": 2},
+                          {"name": "Recursive", "line": 4, "distance": 2}])
+        self.assertEqual(links["Arbitrary._proof_1"]["uses"], [{"name": "Base", "line": 2, "distance": 1}])
+        data = {"module": "Test", "profile": {"count": len(items), "closure_count": 22, "kernel_ns": 1,
+                                             "import_ns": 1, "read_ns": 1, "declarations": items}}
+        text = explanations(data, name="Arbitrary._proof_1")
+        self.assertIn("Used from  Recursive  L4  (2 edges)", text)
+        self.assertIn("Depends on  Base  L2  (direct)", text)
+        self.assertNotIn("L7", text)
+        self.assertNotIn("L18", text)
+        self.assertTrue(all(row["span"] is None and not row["owners"] for row in items))
 
     def test_measurement_units(self):
         costs = {"peak_rss_bytes": 2 << 20, "wall_ns": 2_000_000}

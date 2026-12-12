@@ -1,0 +1,50 @@
+{
+  "case": "amo",
+  "commit": "921b6dc4f800f37f697f6c313dfe1b049b678aeb",
+  "input_sha256": "db2e3b1bce143026b2f722048831a5234172e14cae562a424faa8717dc35994e",
+  "refactors_sha256": "254c77fb23fb00bd6da740659395e8412eb80bd1af62c96fd0fdaea4742c0f54",
+  "trials": {
+    "golf": {
+      "added": 0,
+      "added_internal": 0,
+      "bytes": 13564,
+      "lines": 91,
+      "original_run": 49028709460,
+      "original_stage": "contract",
+      "reason": "contract mismatch",
+      "removed": 0,
+      "removed_internal": 0,
+      "source_sha256": "53d0fa3efd1e67a95e81c28df7cc03a8b58f36133db5ae33b77839f54564e40c",
+      "stage": "contract"
+    },
+    "model": {
+      "added": 0,
+      "added_internal": 0,
+      "bytes": 17440,
+      "lines": 438,
+      "original_run": 49028710271,
+      "original_stage": "contract",
+      "reason": "declaration set changed",
+      "removed": 1,
+      "removed_internal": 0,
+      "source_sha256": "69100e988cc71bb4eb1d3337d6f458e11a00cad778e4c79d84062056411e5169",
+      "stage": "contract"
+    },
+    "tryAtEachStep": {
+      "added": 0,
+      "added_internal": 0,
+      "bytes": 17509,
+      "edits": 12,
+      "lines": 437,
+      "original_run": 49028710271,
+      "original_stage": "contract",
+      "reason": "declaration set changed",
+      "removed": 6,
+      "removed_internal": 6,
+      "source_sha256": "d43db7a4f7b04efed43c4cf4a2f7b3524729575d1e3bcc2a0babd2c5e662630c",
+      "stage": "contract",
+      "suggestions": 18
+    }
+  },
+  "workflow": "49030433527"
+}

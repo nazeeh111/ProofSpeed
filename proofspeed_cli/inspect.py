@@ -1,6 +1,7 @@
 """Read-only explanations and incremental profiling across Lake modules."""
 from __future__ import annotations
 
+from collections import defaultdict
 from pathlib import Path
 from statistics import median
 import tempfile
@@ -74,9 +75,43 @@ def measurements_text(data):
     return "\n".join(lines)
 
 
+def position(row):
+    return row.get("span") or row.get("statement_location") or row.get("definition_location")
+
+
 def locations(row):
-    return ", ".join("L" + str(n) for n in (row.get("owner_lines") or
-                    [(row.get("span") or row.get("definition_location") or {}).get("line", "?")]))
+    lines = row.get("owner_lines") or ([position(row)["line"]] if position(row) else [])
+    return ", ".join("L" + str(n) for n in lines) or "no direct source range"
+
+
+def closest(rows, edges, name):
+    """Nearest located declarations along a directed path. Never infer a link by name."""
+    reached, frontier = {name}, {name}
+    distance = 0
+    while frontier:
+        distance += 1
+        frontier = {dep for n in frontier for dep in edges.get(n, ()) if dep in rows} - reached
+        reached.update(frontier)
+        found = [dict(name=n, line=position(rows[n])["line"], distance=distance)
+                 for n in sorted(frontier) if position(rows[n])]
+        if found:
+            return found
+    return []
+
+
+def provenance(rows, selected):
+    """A nearby caller or dependency is evidence of use, not a replacement location."""
+    forward, reverse = {}, defaultdict(list)
+    for name, row in rows.items():
+        forward[name] = row["local_dependencies"]
+        for dep in forward[name]:
+            reverse[dep].append(name)
+    result = {}
+    for row in selected:
+        name = row["name"]
+        if not position(row) and not row.get("owner_lines"):
+            result[name] = {"callers": closest(rows, reverse, name), "uses": closest(rows, forward, name)}
+    return result
 
 
 def explanations(data, *, name=None, top=8, part="original", source=None):
@@ -111,6 +146,7 @@ def explanations(data, *, name=None, top=8, part="original", source=None):
     else:
         selected = sorted((d for d in rows if d["diagnostic"]),
                           key=lambda r: -r["diagnostic"]["allocations"])[:top]
+    related = provenance(by_name, selected)
     for row in selected:
         diag = row["diagnostic"]
         lines.append(f"\n{row['name']}  {locations(row)}  {row['value_nodes']:,} value nodes")
@@ -125,11 +161,16 @@ def explanations(data, *, name=None, top=8, part="original", source=None):
             if sites:
                 names = ", ".join(f"{kind} L{line}" for kind, line in sites[:top])
                 lines.append("  Parsed tactics  " + names + ("…" if len(sites) > top else ""))
-        if source and row.get("definition_location"):
-            line = row["definition_location"]["line"]
+        if source and not row.get("span") and position(row):
+            line = position(row)["line"]
             if type(line) is not int or not 1 <= line <= len(raw_lines):
-                raise Rejected("explain", "definition location outside the source")
+                raise Rejected("explain", "declaration location outside the source")
             lines.append("  " + raw_lines[line - 1].decode()[:320])
+        for key, label in (("callers", "Used from"), ("uses", "Depends on")):
+            for nearby in related.get(row["name"], {}).get(key, [])[:top]:
+                hops = nearby["distance"]
+                via = "direct" if hops == 1 else f"{hops} edges"
+                lines.append(f"  {label}  {nearby['name']}  L{nearby['line']}  ({via})")
         if diag:
             lines.append(f"  Diagnostic recheck  {diag['allocations']:,} allocations  "
                          f"{diag['unfolds']:,} unfolds")

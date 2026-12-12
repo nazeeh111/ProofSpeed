@@ -8,7 +8,6 @@ unsafe def main (args : List String) : IO Unit := do
   let result ← match args with
     | ["version"] => pure <| Json.mkObj [("lean", toJson Lean.versionString), ("lean_commit", toJson Lean.githash)]
     | "source" :: file :: mod :: opts => sourceProfile file mod opts
-    | "source-definitions" :: file :: mod :: opts => sourceProfile file mod opts true
     | ["profile", file] => replayModule file true
     | ["profile-definitions", file] => replayModule file true true
     | ["replay", file] => replayModule file false

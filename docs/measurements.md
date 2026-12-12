@@ -311,6 +311,22 @@ both the manual and tactic-tool changes checked, but neither met the
 kernel threshold. For Resolution the tactic tool changed three proofs
 and missed the threshold.
 
+A [diagnostic rerun](https://github.com/nazeeh111/ProofSpeed/actions/runs/49030433527)
+repeated all five contract rejections without changing the timings. The
+model edits removed one declaration each in
+[At-most-one](../results/transfer-diagnostics/amo.json) and
+[Resolution](../results/transfer-diagnostics/resolution.json). The tactic
+tool removed six internal declarations in At-most-one. The layout tools
+kept the names in At-most-one and
+[Binomial](../results/transfer-diagnostics/binomial.json), but the exact
+declaration comparison failed. The diagnostic records do not establish
+which field differed.
+
+The [source explanation example](cli.md#follow-a-generated-proof) uses a
+fresh profile to locate the Binomial helper by its callers. These source
+links add context to the original measurements. They leave the eligible
+edit sites and the recorded benchmark untouched.
+
 Reproduce the main comparisons with
 `python3 bench/compare.py amo --work .work/amo --out .work/amo-results --repeat 5`.
 Use `binomial` and `resolution` with new directories for the other two.

@@ -83,17 +83,17 @@ measured inside the Lean process. Timing components overlap.
 | --- | --- | ---: | ---: | --- |
 | [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · ProofSpeed | 5 / 0 | — | Original retained. No applicable proof-body rewrite |
 | [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · Layout only | 5 | 1 | Checked. Kernel replay failed the 5% gain threshold. Kernel allocations did not decrease |
-| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · Same-model refactor | — | — | Rejected. Stopped at contract |
-| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · tryAtEachStep | — | — | Rejected. Stopped at contract |
-| [At-most-one encodings](../results/transfer-layout/proofspeed-amo.json) | Source compaction · GRH layout tools | — | — | Rejected. Stopped at contract |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · Same-model refactor | — | — | Rejected. Declaration set changed (1 removed, 0 added) |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · tryAtEachStep | — | — | Rejected. Declaration set changed (6 removed, 0 added) |
+| [At-most-one encodings](../results/transfer-layout/proofspeed-amo.json) | Source compaction · GRH layout tools | — | — | Rejected. Declaration mismatch with unchanged names |
 | [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · ProofSpeed | 5 / 0 | — | Original retained. No applicable proof-body rewrite |
 | [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · Layout only | 5 | 0 | Checked. Kernel replay failed the 5% gain threshold. Kernel allocations did not decrease |
 | [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · Same-model refactor | 5 | 1 | Checked. Kernel replay failed the 5% gain threshold |
 | [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · tryAtEachStep | 5 | 1 | Checked. Kernel replay failed the 5% gain threshold |
-| [Binomial identities](../results/transfer-layout/proofspeed-binomial.json) | Source compaction · GRH layout tools | — | — | Rejected. Stopped at contract |
+| [Binomial identities](../results/transfer-layout/proofspeed-binomial.json) | Source compaction · GRH layout tools | — | — | Rejected. Declaration mismatch with unchanged names |
 | [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · ProofSpeed | 5 / 0 | — | Original retained. No applicable proof-body rewrite |
 | [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · Layout only | 5 | 0 | Checked. Kernel replay failed the 5% gain threshold. Kernel allocations did not decrease |
-| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · Same-model refactor | — | — | Rejected. Stopped at contract |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · Same-model refactor | — | — | Rejected. Declaration set changed (1 removed, 0 added) |
 | [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · tryAtEachStep | 5 | 3 | Checked. Kernel replay failed the 5% gain threshold. Kernel allocations did not decrease |
 | [Resolution](../results/transfer-layout/proofspeed-resolution.json) | Source compaction · GRH layout tools | 5 | 4 | Checked. Kernel replay failed the 5% gain threshold. Kernel allocations did not decrease |
 
