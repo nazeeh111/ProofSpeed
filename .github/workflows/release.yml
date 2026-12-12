@@ -35,6 +35,8 @@ jobs:
         run: python3 tests/layout.py
       - name: Recheck original after a failed candidate or hint
         run: python3 tests/fallback.py
+      - name: Reject a faster proof with a larger axiom set
+        run: python3 tests/extensional.py
       - name: Validate module counts and exported bytes
         run: |
           if ! python3 tests/checker_scope.py > "$RUNNER_TEMP/scope.log" 2>&1; then

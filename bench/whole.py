@@ -1,0 +1,193 @@
+"""Checkpointed build of the local GRH graph, with an optional measured source substitution.
+
+The dependency-independent prefix can be reused by either edition of one
+module. We always build the actual Main consumer. Graph reachability alone
+never counts as a successful build.
+"""
+from __future__ import annotations
+
+import argparse
+from graphlib import TopologicalSorter
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from bench.cases import ROOT
+from bench.compare import announce
+from bench.corpus import clean
+from bench.evidence import need
+from bench.geometry.rebuild import recipe
+from bench.grh import PIN, diagnostic
+from proofspeed_cli.check import FOUNDATIONS, lean4lean_count, tools
+from proofspeed_cli.project import Project, module_path
+from proofspeed_cli.run import Rejected, measure, read, save, sha
+
+TARGET = {"grh": "Lib.General.Geometry.LineBundles",
+          "grh-compact": "Lib.General.Geometry.ProjectiveSpace"}
+STATEMENTS = {
+    "riemannHypothesis": "RiemannHypothesis",
+    "riemannZeta_eq_zero_re": "RiemannZetaZerosOnLine",
+    "LFunction_ne_zero_of_half_lt_re": "DirichletLNonvanishingRightOfHalf",
+    "LFunction_eq_zero_re": "DirichletLZerosOnLine",
+    "LFunction_eq_zero_re_of_isPrimitive": "PrimitiveDirichletLZerosOnLine",
+}
+
+
+def plan(edition):
+    inventory = read(ROOT / "results/grh/sources.json")
+    need(inventory["revision"] == PIN["rev"], "inventory mismatch")
+    modules = inventory["editions"][edition]["modules"]
+    graph = {m: set(v["imports"]) & modules.keys() for m, v in modules.items()}
+    order = list(TopologicalSorter({m: sorted(deps) for m, deps in graph.items()}).static_order())
+    affected = {TARGET[edition]}
+    for name in order:
+        if graph[name] & affected:
+            affected.add(name)
+    need("Main" in affected and "Challenge" not in modules, "unexpected GRH root graph")
+    return modules, [n for n in order if n not in affected], [n for n in order if n in affected]
+
+
+def signatures(project):
+    main = project / "src/Main.lean"
+    defs = project / "src/Statements.lean"
+    text = clean(main.read_text())
+    goals = dict(re.findall(r"(?m)^theorem\s+(\w+)\s*:\s*(\w+)\s*:=", text))
+    need(goals == STATEMENTS and list(goals) == PIN["roots"], "unexpected root types")
+    need(not re.search(r"\b(?:admit|sorry|native_decide|sorryAx)\b", text), "inadmissible root")
+    need(sha(defs) == "79ef7ca776e42abe1f46caee13ea09bd19f1e2d0b1620d8d5d200258f33b47bf",
+         "changed named propositions")
+    return {"theorems": goals, "statements_sha256": sha(defs), "main_sha256": sha(main)}
+
+
+def use_recipe(project, name):
+    if name in ["base", "original"]:
+        return None
+    file, doc, _, _ = recipe(name)
+    screen = doc["data"]["screen"]
+    need(screen["module"] == TARGET[project.name] and screen["edition"] == project.name, "wrong target")
+    patch = ROOT / "bench/geometry" / (name + ".diff")
+    subprocess.run(["git", "apply", "--check", patch], cwd=project.parent, check=True)
+    subprocess.run(["git", "apply", patch], cwd=project.parent, check=True)
+    source = project / "src" / module_path(screen["module"]).with_suffix(".lean")
+    need(sha(source) == doc["data"]["decision"]["output_sha256"], "patch differs from measured bytes")
+    return {"module": screen["module"], "source_sha256": sha(source), "receipt_sha256": sha(file)}
+
+
+def import_main(project, out):
+    p = Project(project, "Main", 1800)
+    f = out / "Client.lean"
+    f.write_text("import Main\n" + "".join(
+        f"example : {goal} := {name}\n#print axioms {name}\n" for name, goal in STATEMENTS.items()))
+    log, cost = p.run("import-main", [p.bin / "lean", "-j1", f])
+    deps = {}
+    for name in STATEMENTS:
+        hit = re.search(r"'" + re.escape(name) + r"' depends on axioms: \[([^]]*)\]", log)
+        if hit:
+            deps[name] = sorted(x.strip() for x in hit[1].split(","))
+        elif f"'{name}' does not depend on any axioms" in log:
+            deps[name] = []
+        else:
+            raise ValueError("missing axiom statement " + name)
+        need(set(deps[name]) <= set(FOUNDATIONS), "unsupported transitive axiom")
+    kernel, process = p.json("main-replay", [p.probe, "replay", p.cached_olean])
+    other = tools(p, ["lean4lean"])["lean4lean"]
+    log, charge = p.run("lean4lean", [other, "Main"])
+    count = lean4lean_count(log, kernel)
+    need(count >= len(STATEMENTS), "incomplete Main replay")
+    return {"consumer": cost, "source_sha256": sha(f), "axioms": deps,
+            "lean": {**process, **kernel}, "lean4lean": {**charge, "declarations": count, "sha256": sha(other)}}
+
+
+def run(project, out, case, resume=None, budget=275):
+    need(project.name in TARGET, "unknown project")
+    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
+    need(head == PIN["rev"], "wrong source revision")
+    modules, base, dependents = plan(project.name)
+    out.mkdir(parents=True, exist_ok=True)
+    for name in modules:
+        need(sha(project / "src" / module_path(name).with_suffix(".lean")) == modules[name]["sha256"],
+             f"unexpected input bytes for {name}")
+    contract = signatures(project)
+    transform = use_recipe(project, case)
+    order = base if case == "base" else base + dependents
+    current = {"edition": project.name, "upstream": head, "recipe": case,
+               "target": TARGET[project.name], "total": len(modules), "base": len(base),
+               "downstream_including_target": len(dependents), "transformation": transform,
+               "contract": contract, "source_run": os.environ.get("GITHUB_RUN_ID"),
+               "commit": os.environ.get("GITHUB_SHA"), "batches": [], "complete": False}
+    objects = project / ".lake/build/lib/lean"
+    start = time.monotonic()
+    if resume:
+        state = read(resume / "state.json")
+        need(state["edition"] == project.name and state["upstream"] == head and
+             state["recipe"] in ("base", case) and state["contract"] == contract,
+             "unrelated checkpoint")
+        need(state["recipe"] == "base" or state["transformation"] == transform, "changed recipe")
+        cache = resume / "objects.tar.zst"
+        need(sha(cache) == state["objects_sha256"], "corrupt build cache")
+        subprocess.run(["tar", "--zstd", "-xf", cache], cwd=project, check=True)
+        current["previous_run"] = state["source_run"]
+        current["resumed"] = state["built"]
+    def built():
+        return [name for name in order if (objects / module_path(name).with_suffix(".olean")).is_file()]
+    existing = set(built())
+    if resume:
+        need(len(existing) == current["resumed"], "incomplete checkpoint")
+    missing = [n for n in order if n not in existing]
+    print(project.name, "building", len(missing), "modules", flush=True)
+    deadline = start + budget * 60
+    for pos in range(0, len(missing), 32):
+        if time.monotonic() > deadline - 120:
+            break
+        chunk = missing[pos:pos+32]
+        try:
+            _, cost = measure("build", ["lake", "build", *["+" + n for n in chunk]],
+                              project, dict(os.environ), timeout=max(60, int(deadline - time.monotonic())))
+        except Rejected as exc:
+            if "timeout after" not in str(exc):
+                raise
+            current["interrupted_batch"] = exc.metrics
+            break
+        count = len(built())
+        current["batches"].append({"built": count, "targets": chunk, "process": cost})
+        current["built"] = count
+        save(out / "state.json", current)
+        print("Built", count, "of", len(order), "local modules", flush=True)
+    current["built"] = len(built())
+    current["complete"] = current["built"] == len(order)
+    if current["complete"] and case != "base":
+        current["main"] = import_main(project, out)
+    if case == "base" or not current["complete"]:
+        # Only public compiled objects from this pinned project. Never include
+        # the checkout, credentials, git history, dependencies or runner logs.
+        cache = out / "objects.tar.zst"
+        paths = [name for name in [".lake/build/lib/lean", ".lake/build/ir"] if (project / name).is_dir()]
+        need(paths and current["built"] > 0, "no checkpointable build")
+        for directory in paths:
+            for item in (project / directory).rglob("*"):
+                need(not item.is_symlink() and not item.name.startswith(".env"), "nonportable cache entry")
+        subprocess.run(["tar", "-I", "zstd -T2 -4", "-cf", cache, *paths], cwd=project, check=True)
+        current.update(objects_sha256=sha(cache), objects_bytes=cache.stat().st_size)
+    current["wall_seconds"] = round(time.monotonic() - start, 2)
+    save(out / "state.json", current)
+    summary = {k: v for k, v in current.items() if k != "batches"}
+    summary["state_sha256"] = sha(out / "state.json")
+    announce("downstream", summary)
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser()
+    cli.add_argument("project", type=Path)
+    cli.add_argument("out", type=Path)
+    cli.add_argument("case")
+    cli.add_argument("--resume", type=Path)
+    args = cli.parse_args()
+    try:
+        run(args.project.resolve(), args.out.resolve(), args.case, args.resume)
+    except Exception as exc:
+        diagnostic("downstream", exc)
+        raise

@@ -1,4 +1,4 @@
-"""Check an automatic equality rewrite using the carrier in an actual Lean type."""
+"""A much cheaper fieldwise proof must still fail if its axiom set grows."""
 from pathlib import Path
 import subprocess
 import sys
@@ -9,6 +9,7 @@ sys.path.insert(0, str(ROOT))
 from proofspeed_cli.compiler import inspect_source
 from proofspeed_cli.optimize import apply, proposals
 from proofspeed_cli.project import Project
+from proofspeed_cli.run import Rejected
 
 
 def main():
@@ -34,8 +35,14 @@ def main():
         decl = next(d for d in candidate["declarations"] if d["name"] == name)
         print("Rewritten", decl["diagnostic"]["unfolds"], decl["axioms"], flush=True)
         assert decl["diagnostic"]["unfolds"] < d["diagnostic"]["unfolds"]
-        assert p.compare(old, new)["changed"] == [name]
-        print("PASS direct structure equality rewrite")
+        assert d["axioms"] == [] and decl["axioms"] == ["propext"]
+        try:
+            p.compare(old, new)
+        except Rejected as exc:
+            assert exc.stage == "contract" and "gains axiom propext" in str(exc), str(exc)
+        else:
+            raise AssertionError("accepted a cheaper proof that introduced propext")
+        print("PASS cheaper fieldwise proof rejected for gaining propext")
 
 
 if __name__ == "__main__":

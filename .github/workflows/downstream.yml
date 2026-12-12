@@ -1,0 +1,63 @@
+name: GRH downstream build
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        type: choice
+        description: Pinned project
+        options: [grh, grh-compact]
+      recipe:
+        type: choice
+        description: Base excludes the edited module and every user of it
+        options: [base, original, grh-pullbacks, grh-compact-geometry, grh-compact-pullbacks, grh-compact-combined]
+        default: base
+      previous:
+        type: string
+        description: Optional run ID for a build checkpoint from this workflow
+        required: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    name: ${{ inputs.edition }} / ${{ inputs.recipe }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      EDITION: ${{ inputs.edition }}
+      RECIPE: ${{ inputs.recipe }}
+      PREVIOUS: ${{ inputs.previous }}
+      LEAN_NUM_THREADS: "3"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare locked sources, probe and Mathlib cache
+        run: bench/grh-tools.sh "$EDITION"
+      - name: Retrieve only a matching build from this repository
+        if: inputs.previous != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$PREVIOUS" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREVIOUS" | jq -e '
+            .path == ".github/workflows/downstream.yml" and .event == "workflow_dispatch"
+            and .head_branch == "main" and .conclusion == "success"'
+          gh run download "$PREVIOUS" --name "$EDITION-objects" -D "$RUNNER_TEMP/previous"
+          test "$(jq -r .source_run "$RUNNER_TEMP/previous/state.json")" = "$PREVIOUS"
+      - name: Compile batches or recheck the public results
+        run: |
+          ulimit -s unlimited
+          extra=()
+          if [[ -n "$PREVIOUS" ]]; then extra=(--resume "$RUNNER_TEMP/previous"); fi
+          python3 bench/whole.py "$GRH_PROJECT" "$RUNNER_TEMP/observed" "$RECIPE" "${extra[@]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ inputs.edition }}-objects
+          path: |
+            ${{ runner.temp }}/observed/objects.tar.zst
+            ${{ runner.temp }}/observed/state.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1

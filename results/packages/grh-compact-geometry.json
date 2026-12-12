@@ -1,0 +1,29 @@
+{
+  "archive": "grh-compact-geometry.tar.gz",
+  "archive_sha256": "94b1b15e7c14c66b4176adc51c24c82320b325576ff75de1860d8c77eb369e0d",
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "contract": {
+    "changed": [
+      "ProjSpace.exists_isHomogCoords"
+    ],
+    "checked": 145
+  },
+  "export_sha256": "d6b12d78c840c8a0dca113ad77f95842b3e826b8a2319b3aa9fb3d372acaa7f8",
+  "lean4lean": 143,
+  "leanchecker": true,
+  "local_modules": 4,
+  "module": "Lib.General.Geometry.ProjectiveSpace",
+  "nanoda": 49246,
+  "nanoda_printer_errors": 0,
+  "package": "grh-compact-geometry",
+  "package_run": "48943851131",
+  "packager": "a2a13da633c0d866b41ed8b766afb8fcddf44444",
+  "received_source": "589d82570c934868eb751eb405b62ab53771d5775137de51ecb454955b6e3af9",
+  "roots": 49,
+  "source_run": 48939539571,
+  "source_sha256": "c0451f96179fa5815381d6c83094c1879206cf866af3eb0009155c22858dfd2d"
+}
