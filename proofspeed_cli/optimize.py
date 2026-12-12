@@ -85,7 +85,17 @@ def proposals(data: bytes, profile: dict, *, only=None, passes=None):
             reverse = rhs + " = " + lhs
         previous = typed.get(d["type_hash"])
         candidate = None
-        if previous:
+        ext = d.get("extensionality")
+        if (passes and "ext" in passes and ext and re.fullmatch(r"[\w'.]+", ext)
+                and body.strip() in {"rfl", "by rfl", "by exact rfl"}
+                and d["diagnostic"]["unfolds"] >= 10000):
+            # Use the carrier found in the actual kernel type. The ext lemma
+            # has to be in scope and all fields must be solved by the original
+            # project's regular tactics. Never synthesize a new axiom or helper.
+            term = (f"by apply _root_.{ext} <;> (try funext) <;> "
+                    "(first | (simp <;> rfl) | rfl)")
+            candidate = ("ext", term, f"prove fields separately with {ext} to avoid whole-value conversion")
+        elif previous:
             term = ("@_root_." + previous if m else
                     "by apply _root_." + previous + " <;> assumption")
             candidate = ("share", term,

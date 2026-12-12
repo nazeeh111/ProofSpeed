@@ -5,7 +5,7 @@ on:
       scope:
         description: Modules to measure in both editions
         type: choice
-        options: [sample, full, geometry, pullbacks, combined]
+        options: [sample, full, geometry, pullbacks, combined, ext]
         default: sample
 permissions:
   contents: read
@@ -55,7 +55,7 @@ jobs:
           ulimit -s unlimited
           project="$RUNNER_TEMP/upstream/$EDITION"
           extra=()
-          if [[ "$SCOPE" == pullbacks || "$SCOPE" == combined ]]; then
+          if [[ "$SCOPE" == pullbacks || "$SCOPE" == combined || "$SCOPE" == ext ]]; then
             python3 bench/geometry/pullbacks.py "$project" results "$SCOPE"
             exit
           elif [[ "$SCOPE" == geometry ]]; then

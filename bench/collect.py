@@ -133,7 +133,7 @@ def grh(messages):
 def collect(run, cache, out, source_run):
     for job, messages in fetch(run, cache):
         dataset = job["name"]
-        if not re.fullmatch(r"(?:grh(?:-compact)?-(?:full|sample|pullbacks|combined)|grh-compact-geometry|proofspeed-[a-z0-9]+)", dataset):
+        if not re.fullmatch(r"(?:grh(?:-compact)?-(?:full|sample|pullbacks|combined|ext)|grh-compact-geometry|proofspeed-[a-z0-9]+)", dataset):
             raise ValueError("unknown receipt job")
         data = cohort(messages) if dataset.startswith("proofspeed-") or "screen" in messages else grh(messages)
         if data.get("environment") and str(data["environment"]["workflow_run"]) != str(source_run):

@@ -108,7 +108,7 @@ jobs:
             curl --fail --silent --show-error --location --retry 3 -O "$base/$file"
           done
           while read -r file; do
-            [[ "$file" =~ ^grh(-compact)?-(geometry|pullbacks|combined)\.tar\.gz$ ]]
+            [[ "$file" =~ ^grh(-compact)?-(geometry|pullbacks|combined|ext)\.tar\.gz$ ]]
             curl --fail --silent --show-error --location --retry 3 -O "$base/$file"
           done < <(jq -r '.grh_libraries|keys[]' release.json)
           if [[ -n "$SUMS" ]]; then echo "$SUMS  SHA256SUMS" | sha256sum --check -; fi

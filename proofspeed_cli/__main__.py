@@ -54,7 +54,7 @@ def parser():
                    help="fresh process pairs (default 3, fewer than 3 can only emit the original)")
     c.add_argument("--hints", type=Path, help="trusted JSON map of theorem names to candidate Lean proof terms")
     c.add_argument("--only", action="append", help="target a fully qualified theorem name")
-    c.add_argument("--pass", dest="passes", action="append", choices=["share", "symmetry", "lemma", "decide", "certificate"])
+    c.add_argument("--pass", dest="passes", action="append", choices=["share", "symmetry", "lemma", "decide", "certificate", "ext"])
     c.add_argument("--require-change", action="store_true", help="exit 2 on a safe fallback")
     v = sub.add_parser("verify", parents=[common], help="rebuild a package against a trusted original")
     v.add_argument("package", type=Path)

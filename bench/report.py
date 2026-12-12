@@ -199,7 +199,8 @@ def geometry():
                 raise ValueError("invalid geometry acceptance")
         yield {**ref(path, obj), "case": "GRH " + data["screen"]["module"].split(".")[-1],
                "module": data["screen"]["module"],
-               "version": "4.35.0", "method": "Manual hint", "group": "GRH", "revision": rec["selected"],
+               "version": "4.35.0", "method": "Automatic ext" if rec["selected"] == "ext" else "Manual hint",
+               "group": "GRH", "revision": rec["selected"],
                "status": "Accepted" if rec["accepted"] else "Original retained", "reasons": rec["reasons"],
                "left": "Compact", "right": "Candidate", "changes": (rec.get("contract") or {}).get("changed", []),
                "A": values(rec["original"], blocks.get("original", {}).get("measurements", [])),

@@ -26,3 +26,21 @@ and the compact ProjectiveSpace module. They are manually authored inputs.
 Each edition must pass its own independent contract and performance checks.
 The two files package different material so their absolute timings have
 different scopes.
+
+## Combined and automatic tests
+
+The combined experiment applies the coordinate proof and the four
+pullback terms in the same compact source file and checks them together
+over five fresh pairs. The two component results cannot be added.
+
+The separate `ext` experiment uses the opt-in compiler pass on each module,
+without a list of target names or a proof hint. The consumer checks the same
+pullback theorems on both sides. The pass was designed after looking at these
+modules. This is a development experiment outside the frozen holdout.
+
+The [coordinate change](grh-compact-geometry.diff) and the
+[readable](grh-pullbacks.diff) and [compact](grh-compact-pullbacks.diff)
+pullback changes apply at the checkout root of the pinned upstream revision.
+[diffs.py](diffs.py) regenerates them and rejects any output whose bytes do
+not match the recorded trial. The compiler obtains its own editable ranges
+from the Lean parser.

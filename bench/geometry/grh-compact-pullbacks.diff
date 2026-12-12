@@ -1,0 +1,46 @@
+--- a/grh-compact/src/Lib/General/Geometry/ProjectiveSpace.lean
++++ b/grh-compact/src/Lib/General/Geometry/ProjectiveSpace.lean
+@@ -22,9 +22,19 @@
+ lemma LineBundle.isUnit_transition {t} : LandsIn t (K.opens i) → LandsIn t (K.opens j) →
+   IsUnit (K.transition i j A t) := by grind [K.5, → K.6]
+ 
+-@[simp] lemma LineBundle.pull_comp : K.pull (q ≫ p) = (K.pull p).pull q := rfl
+-
+-@[simp] lemma LineBundle.pull_id : K.pull (𝟙 X) = K := rfl
++@[simp] lemma LineBundle.pull_comp : K.pull (q ≫ p) = (K.pull p).pull q := by
++  -- ProofSpeed changed this proof. See UPSTREAM.txt.
++  apply LineBundle.ext
++  · exact funext fun i ↦ Scheme.Hom.comp_preimage q p (K.opens i)
++  · exact funext fun i ↦ funext fun j ↦ funext fun R ↦ funext fun t ↦
++      congrArg (K.transition i j R) (Category.assoc t q p).symm
++
++@[simp] lemma LineBundle.pull_id : K.pull (𝟙 X) = K := by
++  -- ProofSpeed changed this proof. See UPSTREAM.txt.
++  apply LineBundle.ext
++  · exact funext fun i ↦ Scheme.Hom.id_preimage (K.opens i)
++  · exact funext fun i ↦ funext fun j ↦ funext fun R ↦ funext fun t ↦
++      congrArg (K.transition i j R) (Category.comp_id t)
+ 
+ /-- For π: Y → X flat, surjective, quasi-compact, sections s of L and u of π*(M ⊗ L⁻¹), u
+ constant on fibres of π, some section r of M, r_i zero off U_i, has r_i(πt) =
+@@ -116,9 +126,17 @@
+ 
+ @[simp] lemma Pic.pull_picClass : pull p K.picClass = (K.pull p).picClass := rfl
+ 
+-lemma Pic.pull_comp c : pull (q ≫ p) c = pull q (pull p c) := c.out_eq ▸ rfl
+-
+-@[simp] lemma Pic.pull_id c : pull (𝟙 X) c = c := c.out_eq ▸ rfl
++lemma Pic.pull_comp c : pull (q ≫ p) c = pull q (pull p c) := by
++  -- ProofSpeed changed this proof. See UPSTREAM.txt.
++  obtain ⟨ι, L⟩ := c
++  change Pic.pull (q ≫ p) (LineBundle.picClass L) = Pic.pull q (Pic.pull p (LineBundle.picClass L))
++  simp only [Pic.pull_picClass, LineBundle.pull_comp]
++
++@[simp] lemma Pic.pull_id c : pull (𝟙 X) c = c := by
++  -- ProofSpeed changed this proof. See UPSTREAM.txt.
++  obtain ⟨ι, L⟩ := c
++  change Pic.pull (𝟙 X) (LineBundle.picClass L) = LineBundle.picClass L
++  simp only [Pic.pull_picClass, LineBundle.pull_id]
+ 
+ lemma Pic.eq_zero_of_isLocalRing (c : Pic (Spec A)) [IsLocalRing A] : c = 0 := c.ind' fun _ ↦
+     (exists_landsIn _ (𝟙 _)).elim fun i h ↦

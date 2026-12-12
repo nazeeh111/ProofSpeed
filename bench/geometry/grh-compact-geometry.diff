@@ -1,0 +1,43 @@
+--- a/grh-compact/src/Lib/General/Geometry/ProjectiveSpace.lean
++++ b/grh-compact/src/Lib/General/Geometry/ProjectiveSpace.lean
+@@ -223,13 +223,33 @@
+ A-valued point of projective space. -/
+ lemma ProjSpace.exists_isHomogCoords {S : Scheme} {ι : Type} {A : CommRingCat} {i : ι} {v : ι →
+   A} (b : _ ⟶ S) (h : IsUnit (v i)) : ∃ s, s ≫ snd = b ∧
+-  ((hyperplaneBundle ι).pull fst).IsHomogCoords s v := ⟨_, lift_snd .., by
+-  rw [IsHomogCoords.pull_iff, lift_fst]; convert!
+-    (isLinearSystem_hyperplaneBundle.2 (landsIn_fromSpec (isAffineOpen_chart i) (Spec.map
+-    ((basicOpenIsoAway _ _ (X_mem_homogeneousSubmodule i) .refl).2 ≫ ofHom
+-    ((awayLift (eval₂Hom (castRingHom _) v) (X i) (by simpa)).comp (algebraMap ..)))))).smul
+-    h; ext; dsimp [hyperplaneBundle, coordRatio]; erw [ofSection_map_fromSpec,
+-    comp_apply, Iso.hom_inv_id_apply, awayLift_mk (v := h.unit.2), mul_left_comm] <;> simp⟩
++  ((hyperplaneBundle ι).pull fst).IsHomogCoords s v := by
++  -- ProofSpeed adaptation of the two GRH editions. Share the chart map and
++  -- evaluate its sections before transporting the coordinate predicate.
++  let ev : MvPolynomial ι ℤ →+* A := eval₂Hom (castRingHom A) v
++  have hinv : ev (X i) * (v i)⁻¹ʳ = 1 := by simp [ev, Ring.mul_inverse_cancel _ h]
++  let ψ : HomogeneousLocalization.Away (homogeneousSubmodule ι ℤ) (X i) →+* A :=
++    (awayLift ev (X i) (.of_mul_eq_one _ hinv)).comp (algebraMap _ (Localization.Away (X i)))
++  let e := basicOpenIsoAway _ _ (X_mem_homogeneousSubmodule i) .refl
++  let φ : Γ(ProjSpace ι, (hyperplaneBundle ι).opens i) ⟶ A := e.inv ≫ ofHom ψ
++  let x : Spec A ⟶ ProjSpace ι := Spec.map φ ≫ (isAffineOpen_chart i).fromSpec
++  have hx : LandsIn x ((hyperplaneBundle ι).opens i) :=
++    landsIn_fromSpec (isAffineOpen_chart i) (Spec.map φ)
++  have coord (j : ι) : v i * (hyperplaneBundle ι).transition i j A x = v j := by
++    let f : HomogeneousLocalization.Away (homogeneousSubmodule ι ℤ) (X i) :=
++      Away.isLocalizationElem (X_mem_homogeneousSubmodule i) (X_mem_homogeneousSubmodule j)
++    let c := awayToSection (homogeneousSubmodule ι ℤ) (X i) f
++    have heval : ψ f = ev (X j ^ 1) * (v i)⁻¹ʳ ^ 1 := awayLift_mk ev (X i) (X j ^ 1) _ hinv 1
++    have hs : (hyperplaneBundle ι).transition i j A x = φ c :=
++      ofSection_map_fromSpec (isAffineOpen_chart i) c φ
++    rw [hs]
++    change v i * ψ (e.inv (e.hom f)) = v j
++    simp [heval, ev, mul_left_comm (v i), Ring.mul_inverse_cancel _ h]
++  have vector : v = v i • fun j : ι ↦ (hyperplaneBundle ι).transition i j A x :=
++    funext fun j ↦ by rw [Pi.smul_apply, smul_eq_mul, coord]
++  refine ⟨lift x b, lift_snd x b, ?_⟩
++  rw [IsHomogCoords.pull_iff, lift_fst, vector]
++  exact (isLinearSystem_hyperplaneBundle.2 hx).smul h
+ 
+ /-- L is a linear system, s: X → S is proper, and morphisms to X with the same composite to S
+ and the same homogeneous coordinates under L are equal. -/

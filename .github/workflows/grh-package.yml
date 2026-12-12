@@ -5,7 +5,7 @@ on:
       package:
         type: choice
         description: An accepted module with a recorded gate
-        options: [grh-compact-geometry, grh-pullbacks, grh-compact-pullbacks, grh-compact-combined]
+        options: [grh-compact-geometry, grh-pullbacks, grh-compact-pullbacks, grh-compact-combined, grh-ext, grh-compact-ext]
         default: grh-compact-geometry
 permissions:
   contents: read

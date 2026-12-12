@@ -41,11 +41,15 @@ def proof_data(report, names):
 
 def summarize(report, out, project, hints, completed, recipe):
     choices = {e["name"] for e in report["edits"]}
+    if recipe == "ext":
+        hints = {e["name"]: e["replacement"] for e in report["proposals"]}
     final = {"case": recipe, "selected": recipe, "accepted": completed and report["accepted"],
              "reasons": report["reasons"] + ([] if completed else ["incomplete package"]),
              "original": proof_data(report["original"], hints), "contract": report.get("contract"),
              "tried": sorted(hints), "selected_names": sorted(choices),
              "output_sha256": sha(out / "library" / project.rel.with_suffix(".lean")) if completed else None}
+    if recipe == "ext":
+        final["automatic"] = {k: v for k, v in hints.items() if k in choices}
     if "candidate" in report:
         final["candidate"] = proof_data(report["candidate"], hints)
     save(out / "geometry.json", final)
@@ -75,7 +79,7 @@ def run(root, out, recipe="pullbacks"):
     h = HERE / "pullbacks.json"
     # Both editions give the lemmas the same local names under different namespaces.
     hints = {("New." if readable else "") + name: term for name, term in read(h).items()}
-    if recipe not in {"pullbacks", "combined"} or recipe == "combined" and readable:
+    if recipe not in {"pullbacks", "combined", "ext"} or recipe == "combined" and readable:
         raise ValueError("unsupported recipe")
     extra = {}
     if recipe == "combined":
@@ -92,8 +96,11 @@ def run(root, out, recipe="pullbacks"):
         check = work / "Check.lean"
         check.write_text("".join(f"#check {name}\n#print axioms {name}\n" for name in hints))
         try:
+            # The same fixed consumer runs in each comparison. In the ext
+            # experiment no names or terms are supplied to the optimizer.
+            params = {"passes": ["ext"]} if recipe == "ext" else {"hints": hints}
             report = build_package(p, out / "library", work, engines=ENGINES,
-                                   repeats=5 if recipe == "combined" else 3, consumer=check, hints=hints)
+                                   repeats=5 if recipe == "combined" else 3, consumer=check, **params)
         except Exception:
             journals = list(work.glob("run-*.json"))
             if journals and "original" in (last := read(journals[-1])):

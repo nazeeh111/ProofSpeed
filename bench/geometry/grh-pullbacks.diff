@@ -1,0 +1,47 @@
+--- a/grh/src/Lib/General/Geometry/LineBundles.lean
++++ b/grh/src/Lib/General/Geometry/LineBundles.lean
+@@ -616,10 +616,20 @@
+   IsUnit.of_mul_eq_one (K.transition j i A t) (transition_mul_transition K hi hj)
+ 
+ @[simp]
+-lemma pull_comp : K.pull (q ≫ p) = (K.pull p).pull q := rfl
++lemma pull_comp : K.pull (q ≫ p) = (K.pull p).pull q := by
++  -- ProofSpeed changed this proof. See UPSTREAM.txt.
++  apply LineBundle.ext
++  · exact funext fun i ↦ Scheme.Hom.comp_preimage q p (K.opens i)
++  · exact funext fun i ↦ funext fun j ↦ funext fun R ↦ funext fun t ↦
++      congrArg (K.transition i j R) (Category.assoc t q p).symm
+ 
+ @[simp]
+-lemma pull_id : K.pull (𝟙 X) = K := rfl
++lemma pull_id : K.pull (𝟙 X) = K := by
++  -- ProofSpeed changed this proof. See UPSTREAM.txt.
++  apply LineBundle.ext
++  · exact funext fun i ↦ Scheme.Hom.id_preimage (K.opens i)
++  · exact funext fun i ↦ funext fun j ↦ funext fun R ↦ funext fun t ↦
++      congrArg (K.transition i j R) (Category.comp_id t)
+ 
+ /-- Let `π : Y ⟶ X` be flat, surjective and quasi-compact, and let `u` be a section of the
+ pullback of `M ⊗ L⁻¹` along `π` whose value at a point of `Y` depends only on its image in `X`.
+@@ -973,13 +983,17 @@
+ 
+ /-- Pull-back along `q ≫ p` is pull-back along `p` followed by pull-back along `q`. -/
+ lemma pull_comp (c : Pic X) : pull (q ≫ p) c = pull q (pull p c) := by
+-  obtain ⟨L⟩ := c
+-  rfl
++  -- ProofSpeed changed this proof. See UPSTREAM.txt.
++  obtain ⟨ι, L⟩ := c
++  change Pic.pull (q ≫ p) (LineBundle.picClass L) = Pic.pull q (Pic.pull p (LineBundle.picClass L))
++  simp only [Pic.pull_picClass, LineBundle.pull_comp]
+ 
+ @[simp]
+ lemma pull_id (c : Pic X) : pull (𝟙 X) c = c := by
+-  obtain ⟨L⟩ := c
+-  rfl
++  -- ProofSpeed changed this proof. See UPSTREAM.txt.
++  obtain ⟨ι, L⟩ := c
++  change Pic.pull (𝟙 X) (LineBundle.picClass L) = LineBundle.picClass L
++  simp only [Pic.pull_picClass, LineBundle.pull_id]
+ 
+ /-- The Picard group of the spectrum of a local ring `A` is trivial. -/
+ lemma eq_zero_of_isLocalRing (c : Pic (Spec A)) [IsLocalRing A] : c = 0 := by

@@ -218,6 +218,19 @@ def replayCommands (input : Input) : Nat := Id.run do
     | _ => count := count + 1
   return count
 
+/-- A proposal may use an available extensionality theorem for the carrier
+    of a stated equality. Searching by name is only a hint to elaboration. -/
+def extensionality? (env : Kernel.Environment) (ci : ConstantInfo) : Option String := do
+  guard ci.isTheorem
+  let target := ci.type.getForallBody
+  guard (target.isAppOfArity ``Eq 3)
+  let some carrier := target.getAppArgs[0]!.getAppFn.constName? | none
+  let ext := Name.str carrier "ext"
+  let some lemmaInfo := env.find? ext | none
+  guard lemmaInfo.isTheorem
+  guard (!isPrivateName ext && !ext.isInternal)
+  return ext.toString
+
 def replayModule (file : System.FilePath) (detail : Bool) : IO Json := do
   let t0 ← IO.monoNanosNow
   let input ← readInput file
@@ -255,6 +268,7 @@ def replayModule (file : System.FilePath) (detail : Bool) : IO Json := do
       ("type_nodes", toJson (← ci.type.numObjs)), ("value_nodes", toJson nodes),
       ("local_dependencies", namesJson deps),
       ("axioms", namesJson (graph.axioms.getD ci.name {})),
+      ("extensionality", toJson (extensionality? checked ci)),
       ("diagnostic", ← diagnose checked ci)])
   return Json.mkObj (times ++ [("declarations", .arr rows), ("closure_count", toJson graph.size),
     ("imports", toJson (input.header.imports.map fun i => i.module.toString)),

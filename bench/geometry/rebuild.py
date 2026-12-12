@@ -22,13 +22,13 @@ from bench.geometry.pullbacks import attribute
 from bench.grh import PIN, diagnostic
 from proofspeed_cli.check import check_changed_export, paired, public_roots, tools
 from proofspeed_cli.compiler import declaration_map, describe, inspect_source
-from proofspeed_cli.optimize import affected, apply, check_hint_ranges, hinted
+from proofspeed_cli.optimize import affected, apply, check_hint_ranges, hinted, proposals
 from proofspeed_cli.package import emit
 from proofspeed_cli.project import Project
 from proofspeed_cli.run import digest, read, save, sha
 from proofspeed_cli.verify import verify
 
-CASES = ["grh-compact-geometry", "grh-pullbacks", "grh-compact-pullbacks", "grh-compact-combined"]
+CASES = ["grh-compact-geometry", "grh-pullbacks", "grh-compact-pullbacks", "grh-compact-combined", "grh-ext", "grh-compact-ext"]
 
 
 def recipe(name):
@@ -40,7 +40,10 @@ def recipe(name):
     need(screen["edition"] == name.rsplit("-", 1)[0] and screen["rev"] == PIN["rev"], "wrong edition")
     need(screen["input"] == decision["original"]["source"]["sha256"], "wrong original")
     need(screen["selected"] == decision["selected"], "screening choice differs")
-    if name.endswith("-geometry"):
+    if name.endswith("-ext"):
+        hints = decision["automatic"]
+        need(set(hints) == set(decision["selected_names"]), "ambiguous automatic edit")
+    elif name.endswith("-geometry"):
         term = HERE / (decision["selected"] + ".lean.in")
         need(sha(term) == screen["attempts"][screen["selected"]]["term_sha256"], "term changed")
         hints = {screen["name"]: term.read_text()}
@@ -98,7 +101,11 @@ def distribute(p, name, out, work, receipt, doc, samples, hints, consumer):
     base = p.json("reference", [p.probe, "compare", p.cached_olean, old.olean])[0]
     need(not base["changed"], "Lake compiled a different reference")
     before = inspect_source(p, old)
-    edits = hinted(raw, before["profile"], hints)
+    if name.endswith("-ext"):
+        edits = proposals(raw, before["profile"], only=set(hints), passes=["ext"])
+        need({e.name: e.replacement for e in edits} == hints, "automatic proof discovery drifted")
+    else:
+        edits = hinted(raw, before["profile"], hints)
     new = apply(raw, edits)
     need(digest(new) == decision["output_sha256"], "recipe does not produce the exact measured bytes")
     print("Checking the selected edits", flush=True)
