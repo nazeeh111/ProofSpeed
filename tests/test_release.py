@@ -63,7 +63,7 @@ class Release(unittest.TestCase):
                 target = root / filename
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(text)
-                for command in ["profile", "verify", "survey"]:
+                for command in ["profile", "verify", "survey", "replay-tree"]:
                     args = [command, str(root), "T"] + ([str(root / "Package")] if command == "verify" else [])
                     with patch("proofspeed_cli.__main__.Project") as project, redirect_stderr(io.StringIO()):
                         self.assertEqual(main([*args, "--json", str(target)]), 1)

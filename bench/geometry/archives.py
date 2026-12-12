@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from bench.cases import ROOT
 from bench.collect import REPO, api
 from bench.evidence import need
-from bench.geometry.rebuild import CASES, recipe
+from bench.geometry.rebuild import CASES, check_distribution, footer, recipe
 from proofspeed_cli.run import digest, read, save, sha
 
 FOLDER = ROOT / "results/packages"
@@ -35,7 +35,9 @@ def binding(info):
     need(info["received_source"] == sha(file) and info["source_run"] == doc["source_run"],
          "wrong source receipt")
     need(info["module"] == doc["data"]["screen"]["module"] and
-         info["source_sha256"] == d["output_sha256"] and info["local_modules"] > 0,
+         info.get("measured_sha256", info["source_sha256"]) == d["output_sha256"] and
+         info.get("notice_bytes", 0) == len(footer(name)) and
+         (footer(name) or info["source_sha256"] == d["output_sha256"]) and info["local_modules"] > 0,
          "module or source differs from gate")
     need(info["contract"]["checked"] == d["contract"]["checked"] and
          sorted(info["contract"]["changed"]) == sorted(d["contract"]["changed"]), "wrong change")
@@ -96,6 +98,8 @@ def validate(path, info):
         need(get("lean-toolchain").strip() == b"leanprover/lean4:v4.35.0", "wrong GRH toolchain")
         release = json.loads(get("proofspeed/report.json"))
         state = json.loads(get("proofspeed/state.json"))
+        check_distribution(info["package"], get(state["file"]),
+                           info.get("measured_sha256", info["source_sha256"]))
         need(release["accepted"] is True and not release["reasons"] and
              state["module"] == info["module"] and digest(get(state["file"])) ==
              state["emitted"] == info["source_sha256"] and

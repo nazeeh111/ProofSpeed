@@ -1,0 +1,210 @@
+"""Measure and verify local GRH replay separately from the Main wrapper.
+
+The raw per-module readings are published in original replay order. The
+transport uses inventory positions to stay within the Checks message limit.
+The reconstructed document must hash to the runner's graph.json before use.
+"""
+from __future__ import annotations
+
+import argparse
+from copy import deepcopy
+import os
+from pathlib import Path
+import re
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from bench.cases import ROOT
+from bench.collect import api, digest, fetch
+from bench.evidence import need
+from bench.geometry.rebuild import recipe
+from bench.receipts import notice
+from bench.whole import PIN, STATEMENTS, TARGET, plan
+from proofspeed_cli.check import FOUNDATIONS
+from proofspeed_cli.inspect import replay_tree
+from proofspeed_cli.project import Project
+from proofspeed_cli.run import read, save, sha
+
+BASE = ROOT / "results/downstream"
+FIELDS = ["count", "replayed", "replay_commands", "kernel_ns", "kernel_allocations"]
+
+
+def tracked(edition):
+    cases = [edition + "-pullbacks"]
+    if edition == "grh-compact":
+        cases.append(edition + "-geometry")
+    return sorted({name for case in cases
+                   for name in recipe(case)[1]["data"]["decision"]["contract"]["changed"]})
+
+
+def expected(edition, case):
+    files, _, _ = plan(edition)
+    result = {name: row["sha256"] for name, row in files.items()}
+    if case not in ("base", "original"):
+        _, doc, _, _ = recipe(case)
+        screen = doc["data"]["screen"]
+        need(edition == screen["edition"] and screen["module"] == TARGET[edition],
+             "wrong project or target")
+        result[TARGET[edition]] = doc["data"]["decision"]["output_sha256"]
+    return result
+
+
+def verify_build(state):
+    ed, case = state["edition"], state["recipe"]
+    files, base, rest = plan(ed)
+    n = len(base) if case == "base" else len(files)
+    need(state["upstream"] == PIN["rev"] and state["target"] == TARGET[ed] and
+         state["total"] == len(files) and state["base"] == len(base) and
+         state["downstream_including_target"] == len(rest), "unexpected graph")
+    need(0 < state["built"] <= n and state["complete"] == (state["built"] == n),
+         "incorrect build coverage")
+    need(state["contract"]["theorems"] == STATEMENTS and
+         state["contract"]["statements_sha256"] == files["Statements"]["sha256"] and
+         state["contract"]["main_sha256"] == files["Main"]["sha256"], "root statement drift")
+    if case in ("base", "original"):
+        need(state["transformation"] is None, "changed reference")
+    else:
+        path, doc, _, _ = recipe(case)
+        need(state["transformation"] == {
+            "module": TARGET[ed], "source_sha256": expected(ed, case)[TARGET[ed]],
+            "receipt_sha256": sha(path)}, "unmeasured replacement")
+    if state["complete"] and case != "base":
+        main = state["main"]
+        need(set(main["axioms"]) == set(STATEMENTS) and
+             all(set(xs) <= set(FOUNDATIONS) for xs in main["axioms"].values()), "incorrect root scope")
+        for label in ["consumer", "lean", "lean4lean"]:
+            cost = main[label]
+            need(cost["exit_code"] == 0 and cost["wall_ns"] > 0 and cost["peak_rss_bytes"] > 0,
+                 "failed root check")
+        need(main["lean"]["replay_commands"] == main["lean4lean"]["declarations"] >= len(STATEMENTS),
+             "incomplete wrapper replay")
+    else:
+        need("main" not in state and state["objects_bytes"] > 0 and
+             re.fullmatch("[0-9a-f]{64}", state["objects_sha256"]), "missing checkpoint")
+
+
+def verify_graph(record):
+    ed, case = record["edition"], record["recipe"]
+    need(case != "base" and record["upstream"] == PIN["rev"], "unexpected graph source")
+    graph = record["tree"]
+    need(graph["root"] == "Main" and graph["modules"][-1]["module"] == "Main"
+         and set(graph["axioms"]) <= set(FOUNDATIONS), "incorrect replay scope")
+    need(sorted(graph["used_by"]) == tracked(ed)
+         and all(set(roots) <= set(STATEMENTS) for roots in graph["used_by"].values()),
+         "incorrect public root trace")
+    sources = expected(ed, case)
+    need(len(graph["modules"]) == len(sources), "incomplete replay")
+    files, _, _ = plan(ed)
+    seen = set()
+    for row in graph["modules"]:
+        name = row["module"]
+        need(name not in seen and name in sources and row["source_sha256"] == sources[name],
+             "incorrect replayed source")
+        need(set(files[name]["imports"]) & files.keys() <= seen, "local dependency missing at replay")
+        need(all(type(row[k]) is int and row[k] >= 0 for k in FIELDS)
+             and row["count"] >= row["replayed"] >= row["replay_commands"], "invalid module reading")
+        seen.add(name)
+    need(graph["closure_count"] >= graph["replayed"] and record["process"]["exit_code"] == 0
+         and record["process"]["peak_rss_bytes"] > 0 and
+         0 < graph["kernel_ns"] <= record["process"]["wall_ns"], "inconsistent replay")
+    for key in ("count", "replayed", "kernel_ns", "kernel_allocations"):
+        need(graph[key] == sum(r[key] for r in graph["modules"]), "wrong " + key)
+
+
+def measure_graph(project, out, state, state_sha):
+    verify_build(state)
+    target = Project(project, "Main", 18000)
+    data = replay_tree(target, tracked(state["edition"]))
+    data.update(edition=state["edition"], upstream=state["upstream"], recipe=state["recipe"],
+                build_run=state["source_run"], build_state_sha256=state_sha,
+                source_run=os.environ.get("GITHUB_RUN_ID"), commit=os.environ.get("GITHUB_SHA"))
+    verify_graph(data)
+    save(out / "graph.json", data)
+    print("Replayed", len(data["tree"]["modules"]), "modules", flush=True)
+
+
+def pages(data):
+    verify_graph(data)
+    codes = {n: i for i, n in enumerate(sorted(expected(data["edition"], data["recipe"])))}
+    doc = deepcopy(data)
+    rows = [[codes[row["module"]], *[row[f] for f in FIELDS]]
+            for row in doc["tree"].pop("modules")]
+    result = {"graph": {"measurement_sha256": digest(data), "record": doc}}
+    for index in range(0, len(rows), 55):
+        result[f"rows.{index // 55}"] = rows[index:index+55]
+    return result
+
+
+def restore(packets):
+    head = packets["graph"]
+    doc = deepcopy(head["record"])
+    files = sorted(expected(doc["edition"], doc["recipe"]).items())
+    rows = []
+    for n in range((len(files) + 54) // 55):
+        for code, *values in packets[f"rows.{n}"]:
+            need(type(code) is int and 0 <= code < len(files), "wrong module position")
+            module, source = files[code]
+            rows.append({"module": module, "source_sha256": source,
+                         **dict(zip(FIELDS, values, strict=True))})
+    doc["tree"]["modules"] = rows
+    need(digest(doc) == head["measurement_sha256"], "graph differs from original measurements")
+    verify_graph(doc)
+    return doc
+
+
+def reference(folder, run):
+    path = folder / f"{run}.json"
+    value = read(path)
+    need(value["source_run"] == str(run), "incorrect build identity")
+    verify_build(value)
+    return value
+
+
+def check_link(data, folder):
+    if "tree" in data:
+        verify_graph(data)
+        build = reference(folder, data["build_run"])
+        need(build["state_sha256"] == data["build_state_sha256"] and
+             build["complete"] and (data["edition"], data["recipe"]) == (build["edition"], build["recipe"]),
+             "wrong source checkpoint")
+        return
+    verify_build(data)
+    if "previous_run" in data:
+        old = reference(folder, data["previous_run"])
+        need(data["edition"] == old["edition"] and old["recipe"] in ("base", data["recipe"])
+             and data["resumed"] == old["built"] <= data["built"], "wrong previous checkpoint")
+
+
+def collect(run, folder):
+    meta = api(f"actions/runs/{run}")
+    need(meta["conclusion"] == "success" and meta["path"] == ".github/workflows/downstream.yml" and
+         meta["head_branch"] == "main" and meta["event"] == "workflow_dispatch", "unexpected run")
+    jobs = list(fetch(run, ROOT / ".work/records"))
+    need(len(jobs) == 1, "unexpected job count")
+    job, messages = jobs[0]
+    data = restore(messages) if "graph" in messages else messages["downstream"]
+    need(data["source_run"] == str(run) and data["commit"] == job["ref"] == meta["head_sha"],
+         "wrong source identity")
+    check_link(data, folder)
+    path = folder / f"{run}.json"
+    need(not path.exists() or read(path) == data, "another receipt is already recorded")
+    save(path, data)
+    print(run, data["edition"], data["recipe"], data.get("built", "replay"), data.get("complete", True))
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser()
+    cmds = cli.add_subparsers(dest="operation", required=True)
+    writer = cmds.add_parser("emit")
+    writer.add_argument("path", type=Path)
+    writer.add_argument("half", type=int, choices=[0, 1])
+    reader = cmds.add_parser("collect")
+    reader.add_argument("runs", nargs="+", type=int)
+    commands = cli.parse_args()
+    if commands.operation == "emit":
+        for number, (key, packet) in enumerate(pages(read(commands.path)).items()):
+            if number % 2 == commands.half:
+                notice(key, packet)
+    else:
+        for run in commands.runs:
+            collect(run, BASE)

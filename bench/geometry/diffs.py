@@ -35,7 +35,8 @@ def make(root, case):
         lines[start-1:end] = [header + sep + term.strip() + "\n"]
     new = "".join(lines).encode()
     need(digest(new) == info["decision"]["output_sha256"], f"wrong output digest for {case}")
-    return unified(str(file), before, new)
+    header = "# ProofSpeed changed the pullback proofs in this patch.\n" if case.endswith("-ext") else ""
+    return header + unified(str(file), before, new)
 
 
 if __name__ == "__main__":

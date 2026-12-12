@@ -15,6 +15,11 @@ on:
         type: string
         description: Optional run ID for a build checkpoint from this workflow
         required: false
+      phase:
+        type: choice
+        description: Build the project or time replay of a completed build
+        options: [build, replay]
+        default: build
 permissions:
   contents: read
   actions: read
@@ -26,6 +31,7 @@ jobs:
     env:
       EDITION: ${{ inputs.edition }}
       RECIPE: ${{ inputs.recipe }}
+      PHASE: ${{ inputs.phase }}
       PREVIOUS: ${{ inputs.previous }}
       LEAN_NUM_THREADS: "3"
     steps:
@@ -51,13 +57,21 @@ jobs:
           ulimit -s unlimited
           extra=()
           if [[ -n "$PREVIOUS" ]]; then extra=(--resume "$RUNNER_TEMP/previous"); fi
+          if [[ "$PHASE" == replay ]]; then extra+=(--replay); else extra+=(--keep); fi
           python3 bench/whole.py "$GRH_PROJECT" "$RUNNER_TEMP/observed" "$RECIPE" "${extra[@]}"
+      - name: Publish the first half of the local kernel timings
+        if: inputs.phase == 'replay'
+        run: python3 bench/graph.py emit "$RUNNER_TEMP/observed/graph.json" 0
+      - name: Publish the second half of the local kernel timings
+        if: inputs.phase == 'replay'
+        run: python3 bench/graph.py emit "$RUNNER_TEMP/observed/graph.json" 1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: ${{ inputs.edition }}-objects
+          name: ${{ inputs.edition }}-${{ inputs.phase == 'replay' && 'timings' || 'objects' }}
           path: |
             ${{ runner.temp }}/observed/objects.tar.zst
             ${{ runner.temp }}/observed/state.json
+            ${{ runner.temp }}/observed/graph.json
           if-no-files-found: error
           compression-level: 0
           retention-days: 1

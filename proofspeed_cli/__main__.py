@@ -6,7 +6,7 @@ from pathlib import Path
 
 from . import __version__
 from .compiler import build_package, explain, profile
-from .inspect import explanations, measure_original, measurements_text, survey
+from .inspect import explanations, measure_original, measurements_text, replay_tree, survey
 from .package import rollback
 from .project import Project, path_entry
 from .verify import verify
@@ -39,6 +39,11 @@ def parser():
     s = sub.add_parser("survey", parents=[common], help="profile all local imports and write a resumable index")
     s.add_argument("--json", type=Path, help="index path (default WORK/survey.json)")
     s.add_argument("--fresh", action="store_true")
+    t = sub.add_parser("replay-tree", parents=[common], help="replay the entire local import graph in one process")
+    t.add_argument("--json", type=Path, help="save per-module kernel costs and source digests")
+    t.add_argument("--top", type=positive, default=8)
+    t.add_argument("--trace", action="append", default=[],
+                   help="list public root theorems whose closure uses this local declaration")
     e = sub.add_parser("explain", help="inspect a profile or compiler report without rebuilding")
     e.add_argument("report", type=Path)
     e.add_argument("--name", help="one declaration and its generated theorem helpers")
@@ -79,11 +84,26 @@ def main(argv=None):
             return 0
         work = (args.work or args.project / ".proofspeed").resolve()
         path_entry(work)
-        if args.command in {"survey", "profile", "verify"}:
+        if args.command in {"survey", "profile", "verify", "replay-tree"}:
             target = args.json or (work / "survey.json" if args.command == "survey" else None)
             if target:
                 report_target(target, args.command)
         project = Project(args.project, args.module, args.timeout)
+        if args.command == "replay-tree":
+            report = replay_tree(project, args.trace)
+            if args.json:
+                write_report(args.json, args.command, report)
+            tree, proc = report["tree"], report["process"]
+            modules = len(tree['modules'])
+            print(f"{modules} local module{'s' if modules != 1 else ''}  {tree['replayed']:,} replayed constants  "
+                  f"{tree['kernel_ns']/1e9:.3f} s kernel  {proc['wall_ns']/1e9:.3f} s process  "
+                  f"{proc['peak_rss_bytes'] / 2**20:.1f} MiB peak RSS")
+            for row in sorted(tree["modules"], key=lambda r: -r["kernel_ns"])[:args.top]:
+                print(f"  {row['kernel_ns']/1e6:10.3f} ms  {row['module']}")
+            print("Axioms  " + (", ".join(tree["axioms"]) or "none"))
+            for name, users in sorted(tree["used_by"].items()):
+                print(f"{name}  " + (", ".join(users) or "no public theorem in the root uses it"))
+            return 0
         if args.command == "survey":
             report = survey(project, work, target, fresh=args.fresh)
             print(f"Index written to {target}")

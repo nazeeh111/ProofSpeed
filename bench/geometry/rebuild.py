@@ -31,6 +31,19 @@ from proofspeed_cli.verify import verify
 CASES = ["grh-compact-geometry", "grh-pullbacks", "grh-compact-pullbacks", "grh-compact-combined", "grh-ext", "grh-compact-ext"]
 
 
+def footer(name):
+    # The manually supplied terms already include an inline notice.
+    if name.endswith("-ext"):
+        return b"\n-- ProofSpeed modified the pullback proofs. See UPSTREAM.txt and proofspeed/change.diff.\n"
+    return b""
+
+
+def check_distribution(name, source, measured):
+    notice = footer(name)
+    need(source.endswith(notice) and digest(source[:len(source) - len(notice)]) == measured,
+         "distributed proof differs from measured bytes")
+
+
 def recipe(name):
     file = ROOT / "results/geometry" / (name + ".json")
     doc = read(file)
@@ -106,10 +119,14 @@ def distribute(p, name, out, work, receipt, doc, samples, hints, consumer):
         need({e.name: e.replacement for e in edits} == hints, "automatic proof discovery drifted")
     else:
         edits = hinted(raw, before["profile"], hints)
-    new = apply(raw, edits)
-    need(digest(new) == decision["output_sha256"], "recipe does not produce the exact measured bytes")
+    measured = apply(raw, edits)
+    new = measured + footer(name)
+    check_distribution(name, new, decision["output_sha256"])
     print("Checking the selected edits", flush=True)
     trial = p.compile(new, work / "candidate")
+    if footer(name):
+        exact = p.compile(measured, work / "measured")
+        need(not p.compare(exact, trial)["changed"], "notice changed the proof")
     contract = p.compare(old, trial)
     need(sorted(contract["changed"]) == sorted(decision["contract"]["changed"])
          and contract["checked"] == decision["contract"]["checked"], "different mathematical change")
@@ -130,7 +147,8 @@ def distribute(p, name, out, work, receipt, doc, samples, hints, consumer):
               "verification": checks, "checkers": {k: sha(v) for k, v in paths.items()},
               "performance_evidence": {"case": name, "run": doc["source_run"], "sha256": sha(receipt),
                                        "ref": doc["data"]["screen"]["commit"],
-                                       "measured_source": decision["output_sha256"]}}
+                                       "measured_source": decision["output_sha256"],
+                                       "release_notice_bytes": len(footer(name))}}
     report["declarations"] = declaration_map(report)
     target = out / "package"
     print("Staging and comparing the entire local import closure", flush=True)
@@ -145,6 +163,7 @@ def distribute(p, name, out, work, receipt, doc, samples, hints, consumer):
             "received_source": sha(receipt), "source_run": doc["source_run"],
             "package_run": os.environ.get("GITHUB_RUN_ID"), "packager": os.environ.get("GITHUB_SHA"),
             "module": p.module, "contract": contract, "local_modules": len(report["staged"]["checked"]),
+            "measured_sha256": digest(measured), "notice_bytes": len(footer(name)),
             "source_sha256": digest(new), "export_sha256": checks["candidate"][0]["export"]["sha256"],
             "axioms": checks["candidate"][0]["export"]["axioms"], "roots": len(roots),
             "lean4lean": checks["candidate"][0]["lean4lean"]["declarations"],
@@ -192,7 +211,9 @@ def main(a):
             (src / ".lake/packages").symlink_to(root / ".lake/packages", target_is_directory=True)
             result = verify(project, src, work, ENGINES, consumer)
             check = result["checks"]
-            need(result["emitted"] == doc["data"]["decision"]["output_sha256"], "different package")
+            released = (src / project.rel.with_suffix(".lean")).read_bytes()
+            check_distribution(a.name, released, doc["data"]["decision"]["output_sha256"])
+            need(result["emitted"] == digest(released), "different package")
             need(check["export"]["sha256"] == samples["candidate"][0]["export"]["sha256"],
                  "different export after download")
             notice = {"name": a.name, "source_sha256": result["emitted"],

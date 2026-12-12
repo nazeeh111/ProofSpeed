@@ -5,11 +5,32 @@ from pathlib import Path
 from statistics import median
 import tempfile
 
-from .check import paired, public_roots, tools
+from .check import FOUNDATIONS, paired, public_roots, tools
 from .compiler import describe, profile
 from .package import package_files
 from .project import Build, Project
 from .run import Rejected, save, sha, write_report
+
+
+def replay_tree(project, trace=()):
+    """Load the external environment once, then replay each local file once."""
+    home = project.path / ".lake/build/lib/lean"
+    data, process = project.json("tree", [project.probe, "tree", home, project.module, *trace])
+    rows = data["modules"]
+    order = [r["module"] for r in rows]
+    if (not order or order[-1] != project.module or data["root"] != project.module
+            or set(trace) != set(data.get("used_by", {}))
+            or len(set(order)) != len(rows) or not set(data["axioms"]) <= set(FOUNDATIONS)):
+        raise Rejected("tree", "inconsistent replay scope")
+    for key in ("kernel_ns", "kernel_allocations", "replayed", "count"):
+        if data[key] != sum(row[key] for row in rows):
+            raise Rejected("tree", f"inconsistent {key} total")
+    for row in rows:
+        source = project.traced_source(row["module"])
+        row["source_sha256"] = sha(source)
+    report = describe(project)
+    report["cache"]["imports"] = "external imports prebuilt, local objects replayed"
+    return {**report, "tree": data, "process": process}
 
 
 def measure_original(project: Project, data, work, engines, repeat):

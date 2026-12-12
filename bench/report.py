@@ -206,7 +206,8 @@ def geometry():
                "version": "4.35.0", "method": "Automatic ext" if rec["selected"] == "ext" else "Manual hint",
                "group": "GRH", "revision": rec["selected"],
                "status": "Accepted" if rec["accepted"] else "Original retained", "reasons": rec["reasons"],
-               "left": "Compact", "right": "Candidate", "changes": (rec.get("contract") or {}).get("changed", []),
+               "left": "Readable" if data["screen"]["edition"] == "grh" else "Compact",
+               "right": "Candidate", "changes": (rec.get("contract") or {}).get("changed", []),
                "A": values(rec["original"], blocks.get("original", {}).get("measurements", [])),
                "B": values(rec.get("candidate"), blocks.get("candidate", {}).get("measurements", []))}
 

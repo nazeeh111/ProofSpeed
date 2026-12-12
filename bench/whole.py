@@ -102,7 +102,7 @@ def import_main(project, out):
             "lean": {**process, **kernel}, "lean4lean": {**charge, "declarations": count, "sha256": sha(other)}}
 
 
-def run(project, out, case, resume=None, budget=275):
+def run(project, out, case, resume=None, budget=275, *, keep=False, replay=False):
     need(project.name in TARGET, "unknown project")
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
     need(head == PIN["rev"], "wrong source revision")
@@ -137,6 +137,12 @@ def run(project, out, case, resume=None, budget=275):
     existing = set(built())
     if resume:
         need(len(existing) == current["resumed"], "incomplete checkpoint")
+    if replay:
+        need(resume and case != "base" and state["recipe"] == case and state["complete"]
+             and len(existing) == len(modules), "a complete matching graph is required for replay")
+        from bench.graph import measure_graph
+        measure_graph(project, out, state, sha(resume / "state.json"))
+        return
     missing = [n for n in order if n not in existing]
     print(project.name, "building", len(missing), "modules", flush=True)
     deadline = start + budget * 60
@@ -161,7 +167,7 @@ def run(project, out, case, resume=None, budget=275):
     current["complete"] = current["built"] == len(order)
     if current["complete"] and case != "base":
         current["main"] = import_main(project, out)
-    if case == "base" or not current["complete"]:
+    if keep or case == "base" or not current["complete"]:
         # Only public compiled objects from this pinned project. Never include
         # the checkout, credentials, git history, dependencies or runner logs.
         cache = out / "objects.tar.zst"
@@ -185,9 +191,11 @@ if __name__ == "__main__":
     cli.add_argument("out", type=Path)
     cli.add_argument("case")
     cli.add_argument("--resume", type=Path)
+    cli.add_argument("--keep", action="store_true", help="save a whole build for fresh replay")
+    cli.add_argument("--replay", action="store_true", help="time a completed graph from --resume")
     args = cli.parse_args()
     try:
-        run(args.project.resolve(), args.out.resolve(), args.case, args.resume)
+        run(args.project.resolve(), args.out.resolve(), args.case, args.resume, keep=args.keep, replay=args.replay)
     except Exception as exc:
         diagnostic("downstream", exc)
         raise

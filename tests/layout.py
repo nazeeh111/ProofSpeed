@@ -86,7 +86,26 @@ def main():
         umbrella = top.compile(top.file.read_bytes(), root / "umbrella")
         assert top.downstream(umbrella, consumer)
         print("PASS child and root umbrella imports", flush=True)
-        from proofspeed_cli.inspect import survey
+        from proofspeed_cli.inspect import replay_tree, survey
+        tree = replay_tree(top, ["realApi", "liftN", "fixture"])["tree"]
+        names = [r["module"] for r in tree["modules"]]
+        assert set(names) == {"App", "App.Main", "App.Main.Base", "Core.Base"}
+        assert names[-2:] == ["App.Main", "App"]
+        assert tree["kernel_ns"] > 0 and tree["replayed"] > 0
+        assert tree["axioms"] == []
+        assert tree["used_by"] == {"realApi": ["umbrella"], "liftN": ["umbrella"], "fixture": []}
+        print("PASS graph replay distinguished type, proof and unused dependencies", flush=True)
+        (root / "core/Core/Damaged.lean").write_text("theorem invalid : False := by sorry\n")
+        (root / "app/App/Damaged.lean").write_text(
+            "import Core.Damaged\ntheorem valid : True := True.intro\n")
+        damaged = Project(root, "App.Damaged", 1200)
+        try:
+            replay_tree(damaged)
+        except Rejected as exc:
+            assert exc.stage == "tree" and "sorryAx" in str(exc), str(exc)
+        else:
+            raise AssertionError("unused admitted import not rejected")
+        print("PASS graph replay rejected an admission in an unused sibling proof", flush=True)
         for hit in [False, True]:
             index = survey(top, root / "cache", root / "index.json")
             assert index["complete"]

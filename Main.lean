@@ -1,5 +1,6 @@
 import ProofSpeed
 import ProofSpeed.Source
+import ProofSpeed.Tree
 open Lean ProofSpeed
 
 unsafe def main (args : List String) : IO Unit := do
@@ -9,6 +10,7 @@ unsafe def main (args : List String) : IO Unit := do
     | "source" :: file :: mod :: opts => sourceProfile file mod opts
     | ["profile", file] => replayModule file true
     | ["replay", file] => replayModule file false
+    | "tree" :: home :: root :: names => Tree.replay home root.toName names
     | ["compare", old, new] => do compareModules (← readInput old) (← readInput new)
-    | _ => throw (IO.userError "usage: proofspeedProbe profile|replay MODULE.olean | compare OLD.olean NEW.olean")
+    | _ => throw (IO.userError "usage: proofspeedProbe profile|replay MODULE.olean | compare OLD.olean NEW.olean | tree LIB_DIR ROOT")
   IO.println result.compress

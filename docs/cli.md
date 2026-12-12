@@ -49,6 +49,30 @@ Profiles are for diagnosis. Compiling always obtains new acceptance samples.
 An explicit JSON destination may be a new file or an earlier report of the
 same command. Other existing files and symbolic links are refused.
 
+## Replay the local import graph
+
+```sh
+bin/proofspeed replay-tree checked/Counts Bench.Counts --trace Counts.edges \
+  --json .work/tree.json
+```
+
+The probe follows compiled module headers, loads the external dependencies
+once and calls Lean's stock replay on each local module in dependency
+order. It rejects shadowed declarations, checks the entire local graph for
+unapproved axioms and records each source digest from the Lake trace. The
+kernel total is the sum of the replay calls. The separate process time
+also includes reading objects, external imports and auditing dependencies.
+Use `survey` for resumable, detailed source profiles. Each `replay-tree`
+call starts a fresh process.
+
+Repeat `--trace NAME` to find which public theorems of the root module use
+a local declaration in their types or values, transitively. The closure
+includes the root itself. In the released Counts package the proof of
+`Counts.edges` reaches all four public theorems. The original module has
+only one such use. A module can import another without using any specific
+theorem from it. This command measures local replay and reports dependencies.
+It issues no performance decision.
+
 ## Compile a separate package
 
 ```sh
