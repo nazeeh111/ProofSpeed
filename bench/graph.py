@@ -222,9 +222,16 @@ def collect(run, folder):
     need(meta["conclusion"] == "success" and meta["path"] == ".github/workflows/downstream.yml" and
          meta["head_branch"] == "main" and meta["event"] == "workflow_dispatch", "unexpected run")
     jobs = list(fetch(run, ROOT / ".work/records"))
-    need(len(jobs) == 1, "unexpected job count")
+    need(len(jobs) in (1, 2), "unexpected job count")
     job, messages = jobs[0]
-    if "five-root" in messages:
+    if len(jobs) == 2:
+        from bench.module_checks import join, restore as restore_modules
+        need(all(item["ref"] == meta["head_sha"] for item, _ in jobs), "wrong kernel job identity")
+        pieces = [restore_modules(data) for _, data in jobs]
+        need(all(f"part-{part['part']}" in item["name"] for part, (item, _) in zip(pieces, jobs)),
+             "different module assignment")
+        data = join(pieces)
+    elif "five-root" in messages:
         from bench.export_pairs import restore as restore_exports
         data = restore_exports(messages)
     elif "library" in messages:

@@ -56,6 +56,9 @@ def validate(record, state, folder, *, reference=None):
     need(state["state_sha256"] == record["build_state_sha256"] and
          re.fullmatch("[0-9a-f]{64}", record["binary_sha256"]), "inconsistent tool or build")
     data = record["result"]
+    need(("partitions" in record) == (record.get("scope") == "per-module"), "ambiguous checker scope")
+    if "partitions" in record:
+        need(record["kernel"] == "lean4lean" and "objects" in record, "unexpected module checker")
     if record["kernel"] == "nanoda":
         exported, checked = data["export"], data["nanoda"]
         check_time(exported)
@@ -72,6 +75,9 @@ def validate(record, state, folder, *, reference=None):
         check_time(data)
         graph = reference if reference is not None else read(folder / (str(record["graph_run"]) + ".json"))
         verify_graph(graph)
+        if record.get("scope") == "per-module":
+            from bench.module_checks import validate as check_files
+            check_files(record, graph)
         modules, _, _ = plan(state["edition"])
         need(graph["build_state_sha256"] == state["state_sha256"] and
              graph["build_run"] == state["source_run"] and graph["edition"] == state["edition"] and
@@ -84,6 +90,9 @@ def check(project: Path, out, state, state_sha, kernel, *, graph=None):
     pinned = {**state, "state_sha256": state_sha}
     verify_build(pinned)
     target = RestoredProject(project, "Main", 18000, expected(state["edition"], state["recipe"]))
+    per_file = kernel == "lean4lean-files"
+    if per_file:
+        kernel = "lean4lean"
     binary = tools(target, [kernel])[kernel]
     record = {"upstream": PIN["rev"], "build_run": state["source_run"],
               "edition": state["edition"], "recipe": state["recipe"], "kernel": kernel,
@@ -102,6 +111,11 @@ def check(project: Path, out, state, state_sha, kernel, *, graph=None):
              and local["recipe"] == state["recipe"] and local["edition"] == state["edition"],
              "different local graph input")
         record["graph_run"] = local["source_run"]
+        if per_file:
+            from bench.module_checks import run as individual
+            record["objects"] = target.objects
+            individual(target, binary, local, record, out)
+            return
         modules, _, _ = plan(state["edition"])
         prefixes = sorted({name.split(".")[0] for name in modules})
         output, process = target.run("lean4lean", [binary, "--verbose", *prefixes])

@@ -84,6 +84,25 @@ done
   `Statements` and `Main`. Its module list and total declaration additions
   must match the stock graph. This checker loads dependencies for each module.
 
+To measure Lean4Lean in a separate fresh process for every local module,
+use the additional mode below. All local module names in these two pins
+are disjoint under prefix matching. Each check requires the exact module
+name and the exact count of kernel additions.
+
+```sh
+python3 bench/whole.py "$project" .work/before-l4l-files original \
+  --resume .work/before --kernel lean4lean-files --graph .work/before-lean/graph.json
+```
+
+The hosted version partitions the sorted module list into even and odd
+positions. Each of two runners checks its modules sequentially. The
+collector requires both disjoint lists, the same checker and matching
+hashes for every local object part. It reports the **sum of subprocess
+times** and the **maximum per-process peak RSS**. These aggregates include
+repeated startup and import costs. They are distinct from elapsed time on
+one machine and from the memory used by two concurrent checkers. The raw
+records retain each process and its module.
+
 For a compact run, use `grh-compact` for the fetcher and project directory,
 a separate set of work paths, and `grh-compact-lift` or
 `grh-compact-combined` as the case in all three stages. The latter contains

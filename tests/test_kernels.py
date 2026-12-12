@@ -60,3 +60,49 @@ class Lean4LeanPrefixes(unittest.TestCase):
         self.assertCountEqual([r["module"] for g in groups.values() for r in g], names)
         with self.assertRaises(Rejected):
             checker_groups(rows + rows[:1])
+
+
+class ProcessSeries(unittest.TestCase):
+    def test_exact_partition_and_peaks(self):
+        import json
+        from bench.graph import BASE
+        from bench.module_checks import assignment, join, pages, restore, validate as verify_series
+        from proofspeed_cli.run import read
+        # Synthetic measurements on a real module and declaration inventory.
+        graph = read(BASE / "48956984652.json")
+        commands = {r["module"]: r["replay_commands"] for r in graph["tree"]["modules"]}
+        pieces = []
+        for part in [0, 1]:
+            names = assignment("grh", part)
+            rows = [{"module": n, "declarations": commands[n], "wall_ns": 92202315678,
+                     "peak_rss_bytes": 15506445252 + i, "user_ns": 84133473321,
+                     "system_ns": 1700550000, "exit_code": 0} for i, n in enumerate(names)]
+            piece = {"part": part, "kernel": "lean4lean", "scope": "per-module", "job": f"part-{part}",
+                     "processes": rows, "host": {}, "edition": "grh", "binary_sha256": "a"*64}
+            packets = pages(piece)
+            self.assertLessEqual(len(packets), 10)
+            for data in packets.values():
+                self.assertLess(len(json.dumps(data, separators=(",", ":")).encode()), 4000)
+            self.assertEqual(restore(packets), piece)
+            packets["processes.0"][0][1] += 55
+            with self.assertRaises(Rejected):
+                restore(packets)
+            pieces.append(piece)
+        complete = join(pieces)
+        verify_series(complete, graph)
+        self.assertEqual(complete["result"]["peak_rss_bytes"], 15506445252 + 401)
+        self.assertEqual(complete["result"]["wall_ns"], 92202315678 * 803)
+        with self.assertRaises(Rejected):
+            join(pieces[:1])
+        for k in ["declarations", "exit_code", "peak_rss_bytes"]:
+            bad = deepcopy(pieces)
+            bad[0]["processes"][0][k] = 1 if k == "exit_code" else 0
+            with self.assertRaises(Rejected):
+                verify_series(join(bad), graph)
+        bad = deepcopy(pieces)
+        bad[1]["processes"][0]["module"] = bad[0]["processes"][0]["module"]
+        with self.assertRaises(Rejected):
+            verify_series(join(bad), graph)
+        pieces[1]["binary_sha256"] = "b"*64
+        with self.assertRaises(Rejected):
+            join(pieces)

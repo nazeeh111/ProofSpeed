@@ -22,20 +22,25 @@ on:
       phase:
         type: choice
         description: Build the project, replay its graph or use a separate kernel
-        options: [build, replay, nanoda, lean4lean, interfaces, pairs, effects, library, exports]
+        options: [build, replay, nanoda, lean4lean, interfaces, pairs, effects, library, exports, lean4lean-files]
         default: build
 permissions:
   contents: read
   actions: read
 jobs:
   build:
-    name: ${{ inputs.edition }} / ${{ inputs.recipe }}
+    name: ${{ inputs.edition }} / ${{ inputs.recipe }} / ${{ inputs.phase }} / part-${{ matrix.part }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(inputs.phase == 'lean4lean-files' && '[0,1]' || '[0]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 355
     env:
       EDITION: ${{ inputs.edition }}
       RECIPE: ${{ inputs.recipe }}
       PHASE: ${{ inputs.phase }}
+      PROOFSPEED_PART: ${{ matrix.part }}
       PREVIOUS: ${{ inputs.previous }}
       REFERENCE: ${{ inputs.reference }}
       LEAN_NUM_THREADS: "3"
@@ -73,7 +78,7 @@ jobs:
             replay) extra+=(--replay) ;;
             interfaces) extra+=(--reference "$RUNNER_TEMP/reference") ;;
             pairs|effects|library|exports) extra+=("--$PHASE" "$RUNNER_TEMP/reference") ;;
-            nanoda|lean4lean) extra+=(--kernel "$PHASE") ;;
+            nanoda|lean4lean|lean4lean-files) extra+=(--kernel "$PHASE") ;;
             build) extra+=(--keep) ;;
           esac
           python3 bench/whole.py --disposable "$GRH_PROJECT" "$RUNNER_TEMP/observed" "$RECIPE" "${extra[@]}"
@@ -89,7 +94,7 @@ jobs:
         run: python3 bench/graph.py emit "$RUNNER_TEMP/observed/$REPORT.json" 1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: ${{ inputs.edition }}-${{ inputs.phase == 'build' && 'objects' || inputs.phase == 'library' && 'library' || 'timings' }}
+          name: ${{ inputs.edition }}-${{ inputs.phase == 'build' && 'objects' || inputs.phase == 'library' && 'library' || inputs.phase == 'lean4lean-files' && format('checks-{0}', matrix.part) || 'timings' }}
           path: |
             ${{ runner.temp }}/observed/objects.tar.zst
             ${{ runner.temp }}/observed/state.json
@@ -100,6 +105,7 @@ jobs:
             ${{ runner.temp }}/observed/effects.json
             ${{ runner.temp }}/observed/library.json
             ${{ runner.temp }}/observed/exports.json
+            ${{ runner.temp }}/observed/modules-*.json
             ${{ runner.temp }}/observed/*-full.tar.gz
           if-no-files-found: error
           compression-level: 0

@@ -197,6 +197,13 @@ also runs Lean from export, as in `verify`. The report describes the
 current builds. It does not repeat a performance decision. A full check
 can take hours.
 
+On the tested Apple silicon host, the pinned Lean4Lean for 4.36.0
+terminated with signal 11 when invoked on the common prefix of two
+test modules. Both individual invocations succeeded. This is why
+`verify-tree` isolates independently addressable names. If one module's
+full name is itself another module's prefix, Lean4Lean can still select
+both. The driver rejects any failure or coverage mismatch.
+
 ## Import the diagnostic in Lean
 
 In another Lean 4.36.0 Lake project, a local dependency can point to the checkout.
