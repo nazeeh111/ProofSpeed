@@ -1,0 +1,87 @@
+name: ProofSpeed comparison
+on:
+  workflow_dispatch:
+    inputs:
+      cohort:
+        description: Named preset or individual case
+        type: choice
+        options: [all, development, held_out, counts, raft, fin, cantor, landauer, stones]
+        default: all
+      suite:
+        description: Comparison block
+        type: choice
+        options: [all, compiler, baselines]
+        default: all
+permissions:
+  contents: read
+jobs:
+  choose:
+    runs-on: ubuntu-24.04
+    outputs:
+      cases: ${{ steps.selection.outputs.cases }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: selection
+        env:
+          COHORT: ${{ inputs.cohort }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          with open("bench/cohort.json") as stream:
+              data = json.load(stream)
+          all_cases = data["development"] | data["held_out"]
+          requested = os.environ["COHORT"]
+          cases = list(all_cases) if requested == "all" else (
+              [requested] if requested in all_cases else list(data[requested]))
+          print("cases=" + json.dumps(cases))
+          PY
+  measure:
+    name: ${{ matrix.case }}
+    needs: choose
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        case: ${{ fromJSON(needs.choose.outputs.cases) }}
+    env:
+      CASE: ${{ matrix.case }}
+      SUITE: ${{ inputs.suite }}
+      LEAN_NUM_THREADS: "3"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build pinned tools
+        run: |
+          bench/toolchain.sh 4.36.0 "$RUNNER_TEMP/lean"
+          echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
+          export PATH="$RUNNER_TEMP/lean/bin:$PATH"
+          lake build proofspeedProbe ProofSpeed.Command
+          lake env lean tests/Command.lean
+          python3 bench/fetch.py lean4lean "$RUNNER_TEMP/l4l"
+          (cd "$RUNNER_TEMP/l4l" && lake build lean4lean)
+          echo "PROOFSPEED_LEAN4LEAN=$RUNNER_TEMP/l4l/.lake/build/bin/lean4lean" >> "$GITHUB_ENV"
+          python3 bench/fetch.py tryAtEachStep "$RUNNER_TEMP/try"
+          (cd "$RUNNER_TEMP/try" && lake build tryAtEachStep)
+          echo "PROOFSPEED_TRY=$RUNNER_TEMP/try/.lake/build/bin/tryAtEachStep" >> "$GITHUB_ENV"
+      - name: Check adverse inputs
+        if: matrix.case == 'counts'
+        run: |
+          python3 -m unittest discover -s tests
+          python3 tests/contracts.py
+      - name: Run comparisons
+        run: |
+          ulimit -s unlimited
+          python3 bench/compare.py "$CASE" --work "$RUNNER_TEMP/data" --out results --suite "$SUITE" --repeat 5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: proofspeed-${{ matrix.case }}
+          path: |
+            results/*.json
+            results/library/proofspeed/*.json
+          if-no-files-found: warn

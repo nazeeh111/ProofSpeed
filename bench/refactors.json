@@ -1,0 +1,13 @@
+{
+  "cantor": {
+    "Cantor.diagonal_differs": "(Bool.not_eq_self (f n n)).mp",
+    "Cantor.diagonal_ne": "fun h => diagonal_differs f n (congrFun h n).symm"
+  },
+  "landauer": {
+    "PhysProofSoC.LandauerTile.bitErasures_le_64": "popcount64_le_64 (old &&& ~~~new)",
+    "PhysProofSoC.LandauerTile.bitToggles_symm": "congrArg popcount64 (BitVec.xor_comm a b)"
+  },
+  "stones": {
+    "SteppingStones.initial_prior": "by simp [prior, initial]"
+  }
+}
