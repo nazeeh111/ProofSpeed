@@ -40,6 +40,22 @@ tests fit together. For a local check against the pinned Raft source and
 a fresh importing Lake project, run
 `python3 bench/recheck.py --work .work/recheck` with a new work directory.
 
+## Check report changes
+
+The Python suite independently checks the offline report's markup and
+compares every series with its CSV row. It covers missing readings,
+sample counts, minima, medians, maxima, units and release decisions.
+To exercise every project, method and view in the Node test harness, run
+
+```sh
+python3 bench/report.py --out .work/report
+node tests/report.mjs .work/report/ProofSpeed.html
+```
+
+The harness simulates the controls. For layout changes, also open
+`ProofSpeed.html` offline and check long names, the small-screen table
+and the evidence links.
+
 ## Add a transformation
 
 [Source.lean](ProofSpeed/Source.lean) finds parsed bodies and records UTF-8
