@@ -33,6 +33,8 @@ jobs:
         run: python3 tests/contracts.py
       - name: Test import graphs and checkpoint reuse
         run: python3 tests/layout.py
+      - name: Recompile a checked module and read direct proof references
+        run: python3 tests/effects.py
       - name: Check repeated theorems and reject a hidden admission
         run: |
           if ! python3 tests/duplicates.py > "$RUNNER_TEMP/duplicates.log" 2>&1; then

@@ -124,6 +124,9 @@ def measure_graph(project, out, state, state_sha):
 
 
 def pages(data):
+    if "effects" in data:
+        from bench.effects import pages as diagnostic_pages
+        return diagnostic_pages(data)
     verify_graph(data)
     codes = {n: i for i, n in enumerate(sorted(expected(data["edition"], data["recipe"])))}
     doc = deepcopy(data)
@@ -161,8 +164,11 @@ def reference(folder, run):
 
 
 def check_link(data, folder):
-    if "pairs" in data:
-        from bench.paired import validate
+    if "pairs" in data or "effects" in data:
+        if "effects" in data:
+            from bench.effects import validate
+        else:
+            from bench.paired import validate
         def referenced(run, key):
             obj = read(folder / f"{run}.json")
             need(obj["source_run"] == run and key in obj, "unrelated protocol receipt")
@@ -204,7 +210,10 @@ def collect(run, folder):
     jobs = list(fetch(run, ROOT / ".work/records"))
     need(len(jobs) == 1, "unexpected job count")
     job, messages = jobs[0]
-    if "paired" in messages:
+    if "effects" in messages:
+        from bench.effects import restore as restore_diagnostics
+        data = restore_diagnostics(messages)
+    elif "paired" in messages:
         from bench.paired import restore as restore_pairs
         data = restore_pairs(messages)
     elif "interfaces" in messages:
@@ -221,7 +230,7 @@ def collect(run, folder):
     path = folder / f"{run}.json"
     need(not path.exists() or read(path) == data, "another receipt is already recorded")
     save(path, data)
-    part = next((k for k in ("pairs", "interfaces") if k in data), data.get("kernel", "replay"))
+    part = next((k for k in ("pairs", "effects", "interfaces") if k in data), data.get("kernel", "replay"))
     print(run, data["edition"], data["recipe"], data.get("built", part),
           data.get("complete", True))
 

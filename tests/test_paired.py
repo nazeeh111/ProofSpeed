@@ -66,3 +66,31 @@ class ProjectPairs(unittest.TestCase):
                 nums["kernel_allocations"] -= 1
             with self.subTest(issue), self.assertRaises(Rejected):
                 validate(data, self.a, self.b)
+
+    def test_diagnostic_transport_and_repeat(self):
+        from bench.effects import pages, restore
+        from bench.graph import expected
+        details = {k: v for k, v in self.data.items() if k != "pairs"}
+        changes = self.b["interfaces"]["interfaces"]["changes"]
+        details["effects"] = {}
+        for side, case in (("original", self.a), ("rewrite", self.b)):
+            sources = expected("grh", case["build"]["recipe"])
+            rows = {}
+            for name, diff in changes.items():
+                rows[name] = {"module": name, "source_sha256": sources[name], "checked": diff["checked"],
+                              "repeat": {"changed": [], "checked": diff["checked"]},
+                              "compile": {"exit_code": 0, "wall_ns": 20, "peak_rss_bytes": 42},
+                              "frontend": {"load_ns": 1, "elaboration_ns": 10},
+                              "proofs": [{"name": n, "direct": [], "allocations": 37, "value_nodes": 6,
+                                          "unfolds": 5, "top": [["Eq.mp", 3]], "axioms": []}
+                                         for n in diff["changed"]]}
+            details["effects"][side] = rows
+        check_link(details, BASE)
+        packets = pages(details)
+        self.assertLessEqual(len(packets), 20)
+        self.assertEqual(restore(packets), details)
+        packets["rewrite.0"]["repeat"]["changed"].append("changedAfterBuild")
+        with self.assertRaises(Rejected):
+            restore(packets)
+        with self.assertRaises(Rejected):
+            check_link(details, BASE)

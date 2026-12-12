@@ -130,3 +130,24 @@ comparison is separate from the module selection rule. Repeated checking
 of fixed objects cannot establish how variable a fresh elaboration would
 be. The [project results](projects.md) distinguish these pairs from
 single observations on different machines.
+
+## Inspect proof changes in unedited clients
+
+For the automatic rewrite, run the same two builds through the diagnostic
+pass. This operates separately from any timing decision.
+
+```sh
+python3 bench/whole.py "$project" .work/effects grh-lift \
+  --resume .work/after --effects .work/before
+```
+
+The [diagnostic pass](../bench/effects.py) takes every changed declaration
+from the structural comparison. It recompiles the source of each affected
+module with the corresponding prebuilt imports and requires all proof
+values to agree with that side's earlier build. It reports the sum of
+individual unfold counters, the top four reduced constants per proof, the
+proof value size, source positions and actual transitive axioms. Separate
+frontend measurements include loading and command elaboration. The
+[reference reader](../bench/References.lean) looks for direct occurrences
+of the tracked laws in compiled proof values, including implicit arguments.
+A missing direct occurrence does not rule out a transitive dependency.

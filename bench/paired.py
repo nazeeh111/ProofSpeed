@@ -110,7 +110,7 @@ def restore(messages):
     return data
 
 
-def run(project, out, state, state_sha, reference):
+def run(project, out, state, state_sha, reference, *, effects=False):
     from bench.projects import project_runs
     runs = project_runs()
     candidates = [case for case in runs.values() if case["build"]["recipe"] == state["recipe"]]
@@ -140,8 +140,13 @@ def run(project, out, state, state_sha, reference):
             target.require_resolution("Main", target.cached_olean, target.env, out)
         record = {"source_run": os.environ.get("GITHUB_RUN_ID"), "commit": os.environ.get("GITHUB_SHA"),
                   "protocol": settings, "build_run": settings["rewrite"]["run"],
-                  "local_rebuild": not published, "pairs": [], "recipe": state["recipe"],
+                  "local_rebuild": not published, "recipe": state["recipe"],
                   "edition": project.name, "probe_sha256": sha(targets["original"].probe)}
+        if effects:
+            from bench.effects import run as diagnose
+            diagnose(out, record, targets, before, after)
+            return
+        record["pairs"] = []
         for i, label in enumerate(ORDER):
             target = targets[label]
             row = replay_tree(target, tracked(project.name))

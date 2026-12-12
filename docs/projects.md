@@ -34,7 +34,10 @@ against the original parents with the per-declaration axiom check. See
 
 | Comparison | Modules compared | Declarations | Changed proofs | Modules with changed proof bodies |
 | --- | ---: | ---: | ---: | --- |
+| [Readable · lift](../results/downstream/48959959358.json) | 803 | 64,741 | 13 | Lib.General.Geometry.DenseComplexPoints, Lib.General.Geometry.LineBundles, Lib.Shimura.ArcExtension, Lib.Shimura.Deformation.TangentBound, Lib.Shimura.IntegralModel.UniversalFamily, Lib.Shimura.ThetaGroup, Lib.Shimura.ThetaModuli.FamilyFromPoints, Lib.Shimura.ThetaModuli.ThetaFamilyRigidity |
 | [Readable · pullbacks](../results/downstream/48955910290.json) | 803 | 64,741 | 13 | Lib.General.Geometry.DenseComplexPoints, Lib.General.Geometry.LineBundles, Lib.Shimura.ArcExtension, Lib.Shimura.Deformation.TangentBound, Lib.Shimura.IntegralModel.UniversalFamily, Lib.Shimura.ThetaGroup, Lib.Shimura.ThetaModuli.FamilyFromPoints, Lib.Shimura.ThetaModuli.ThetaFamilyRigidity |
+| [Compact · combined](../results/downstream/48960550145.json) | 794 | 52,272 | 16 | Lib.General.Geometry.ProjectiveSpace, Lib.General.Geometry.SeparatingPoints, Lib.Shimura.IntegralModel.UniversalPoints, Lib.Shimura.ThetaGroup.ComplexComparison, Lib.Shimura.ThetaGroup.SectionLifts, Lib.Shimura.ThetaGroup.ThetaStructure, Lib.Shimura.ThetaModuli.FamilyFromPoints, Lib.Shimura.Uniformisation.LiftedIsogenies |
+| [Compact · lift](../results/downstream/48960552874.json) | 794 | 52,272 | 15 | Lib.General.Geometry.ProjectiveSpace, Lib.General.Geometry.SeparatingPoints, Lib.Shimura.IntegralModel.UniversalPoints, Lib.Shimura.ThetaGroup.ComplexComparison, Lib.Shimura.ThetaGroup.SectionLifts, Lib.Shimura.ThetaGroup.ThetaStructure, Lib.Shimura.ThetaModuli.FamilyFromPoints, Lib.Shimura.Uniformisation.LiftedIsogenies |
 
 ## Fresh processes
 

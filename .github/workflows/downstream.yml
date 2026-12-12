@@ -17,12 +17,12 @@ on:
         required: false
       reference:
         type: string
-        description: Original full build run ID for interfaces or paired graph checks
+        description: Original full build run ID for interfaces, pairs or diagnostics
         required: false
       phase:
         type: choice
         description: Build the project, replay its graph or use a separate kernel
-        options: [build, replay, nanoda, lean4lean, interfaces, pairs]
+        options: [build, replay, nanoda, lean4lean, interfaces, pairs, effects]
         default: build
 permissions:
   contents: read
@@ -61,7 +61,7 @@ jobs:
             test "$(jq -r .source_run "$folder/state.json")" = "$run"
           }
           fetch_checkpoint "$PREVIOUS" "$RUNNER_TEMP/previous"
-          if [[ "$PHASE" == interfaces || "$PHASE" == pairs ]]; then
+          if [[ "$PHASE" == interfaces || "$PHASE" == pairs || "$PHASE" == effects ]]; then
             fetch_checkpoint "$REFERENCE" "$RUNNER_TEMP/reference"
           fi
       - name: Compile batches or recheck the public results
@@ -72,17 +72,21 @@ jobs:
           case "$PHASE" in
             replay) extra+=(--replay) ;;
             interfaces) extra+=(--reference "$RUNNER_TEMP/reference") ;;
-            pairs) extra+=(--pairs "$RUNNER_TEMP/reference") ;;
+            pairs|effects) extra+=("--$PHASE" "$RUNNER_TEMP/reference") ;;
             nanoda|lean4lean) extra+=(--kernel "$PHASE") ;;
             build) extra+=(--keep) ;;
           esac
           python3 bench/whole.py --disposable "$GRH_PROJECT" "$RUNNER_TEMP/observed" "$RECIPE" "${extra[@]}"
-      - name: Publish the first half of the local kernel timings
-        if: inputs.phase == 'replay'
-        run: python3 bench/graph.py emit "$RUNNER_TEMP/observed/graph.json" 0
-      - name: Publish the second half of the local kernel timings
-        if: inputs.phase == 'replay'
-        run: python3 bench/graph.py emit "$RUNNER_TEMP/observed/graph.json" 1
+      - name: Publish the first half of the local measurements
+        if: inputs.phase == 'replay' || inputs.phase == 'effects'
+        env:
+          REPORT: ${{ inputs.phase == 'effects' && 'effects' || 'graph' }}
+        run: python3 bench/graph.py emit "$RUNNER_TEMP/observed/$REPORT.json" 0
+      - name: Publish the second half of the local measurements
+        if: inputs.phase == 'replay' || inputs.phase == 'effects'
+        env:
+          REPORT: ${{ inputs.phase == 'effects' && 'effects' || 'graph' }}
+        run: python3 bench/graph.py emit "$RUNNER_TEMP/observed/$REPORT.json" 1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: ${{ inputs.edition }}-${{ inputs.phase == 'build' && 'objects' || 'timings' }}
@@ -93,6 +97,7 @@ jobs:
             ${{ runner.temp }}/observed/independent.json
             ${{ runner.temp }}/observed/interfaces.json
             ${{ runner.temp }}/observed/paired.json
+            ${{ runner.temp }}/observed/effects.json
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
