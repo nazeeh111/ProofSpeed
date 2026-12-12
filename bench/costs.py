@@ -13,6 +13,7 @@ from bench.receipts import notice
 from proofspeed_cli.run import read, save, sha
 
 CASES_TO_READ = COHORT["held_out"] | COHORT["follow_up"]
+ELIGIBLE = CASES_TO_READ | COHORT["transfer"]
 
 
 def location(entry):
@@ -44,7 +45,7 @@ def extract(report):
 
 def validate(doc, source):
     case = doc["case"]
-    need(case in CASES_TO_READ and doc["source_run"] == str(source["source_run"]), "different case or run")
+    need(case in ELIGIBLE and doc["source_run"] == str(source["source_run"]), "different case or run")
     d = source["data"]["decision"]
     spec = CASES[case]
     src = doc["profile"]
@@ -66,19 +67,26 @@ def validate(doc, source):
 
 
 def source_case(case):
-    folder = "large" if case in COHORT["follow_up"] else "first-run"
+    folder = ("transfer" if case in COHORT["transfer"] else
+              "large" if case in COHORT["follow_up"] else "first-run")
     return read(ROOT / "results" / folder / ("proofspeed-" + case + ".json"))
 
 
 def emit(folder, run, dataset):
     case = dataset.removeprefix("proofspeed-")
-    if case not in CASES_TO_READ:
+    if case not in ELIGIBLE:
         return
     [report] = list(folder.rglob("report.json"))
     decision = folder / "decision.json"
     doc = {"case": case, "source_run": run, "decision_sha256": sha(decision),
            "report_sha256": sha(report), "profile": extract(read(report))}
-    validate(doc, source_case(case))
+    # Match the exact input report to the decision in the same artifact. This
+    # also permits collecting a new batch in a single run. Collection must
+    # independently match the compact receipt saved under results/.
+    decision_data = read(decision)
+    decision_data["measurement_sha256"] = doc["decision_sha256"]
+    decision_data["affected_count"] = len(decision_data["affected"])
+    validate(doc, {"source_run": run, "data": {"decision": decision_data}})
     values = doc["profile"]["most_allocations"]
     notice("cost-header", {"digest": digest(doc), "profile": {k: v for k, v in doc["profile"].items()
                                                                if k != "most_allocations"},

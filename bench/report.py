@@ -11,6 +11,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.cases import CASES, COHORT, HERE, ROOT
 from bench.collect import digest
+from bench.costs import CASES_TO_READ, validate as validate_costs
 from bench.projects import comparisons
 from proofspeed_cli.check import median_regression, regression
 from proofspeed_cli.run import read
@@ -158,7 +159,18 @@ def normal(file):
         else:
             verdict = "Original retained"
         changed = decision.get("changed", decision.get("contract", {}).get("changed", []))
-        yield {**common, "method": COMPARISONS["compiler"], "status": verdict,
+        trace = {}
+        if case in CASES_TO_READ and file.parent.name in ("first-run", "large", "transfer"):
+            path = BASE / "source-costs" / (case + ".json")
+            costs = read(path)
+            validate_costs(costs, obj)
+            spec = CASES[case]
+            trace["sourceTrace"] = {
+                "source": f"https://github.com/{spec['repo']}/blob/{spec['rev']}/{spec['source']}",
+                "record": path.relative_to(ROOT).as_posix(),
+                "rows": costs["profile"]["most_allocations"],
+            }
+        yield {**common, **trace, "method": COMPARISONS["compiler"], "status": verdict,
                "reasons": reasons, "changes": changed, "sites": search.get("sites"),
                "proposals": decision.get("proposals", len(decision.get("edits", []))),
                "A": values(decision["original"], before), "B": values(decision.get("candidate"), after)}

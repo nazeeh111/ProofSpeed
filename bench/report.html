@@ -41,6 +41,7 @@ aside{border-left:1px solid var(--soft);padding:20px 0 4px 24px}
 aside p,aside ul{margin-top:8px}
 aside article + article{padding-top:16px;margin-top:16px;border-top:1px solid var(--soft)}
 aside ul{padding:0;list-style:none;margin-bottom:0}
+aside .source-name{font-weight:600}
 aside li{font:12px/1.6 var(--figure);overflow-wrap:anywhere;padding:4px 0}
 aside a{display:inline-block;padding:4px 0;margin-right:16px}
 .legend{gap:8px;font-size:12px;color:var(--muted)}
@@ -161,6 +162,23 @@ const percent=(d,k)=>diff(val(d,"A",k),val(d,"B",k));
 const fmt=(d,side,k)=>display(val(d,side,k),k,d.whole);
 const clip=xs=>xs.map(x=>'<li>'+token(x)+'</li>').join("");
 const blob="https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/";
+function sourceTrace(trace){
+ const entry=(h,i)=>{
+  const loc=h.line?'line '+h.line:'module source';
+  const anchor=h.line?'#L'+h.line:'';
+  const label='<a href="'+token(trace.source+anchor)+'">'+loc+'</a>';
+  const head='<li><span class="source-name">'+token(h.name)+'</span> '+label;
+  const totals='<div>'+h.allocations.toLocaleString('en-US')+' allocations · '+h.unfolds.toLocaleString('en-US')+' unfolds</div>';
+  const top=h.most_unfolded.map(([name,n])=>token(name)+' × '+n.toLocaleString('en-US'));
+  return head+totals+(i===0&&top.length?'<div class="meta">'+top.join('<br>')+'</div>':'')+'</li>';
+ };
+ const [first,...rest]=trace.rows;
+ if(!first)return "";
+ return '<article><h2>Original proof costs</h2><p>Largest allocation counts in separate diagnostic rechecks.</p>'+
+        '<ul>'+entry(first,0)+'</ul>'+(rest.length?'<details><summary>Show '+rest.length+' more</summary><ul>'+
+        rest.map((r,i)=>entry(r,i+1)).join("")+'</ul></details>':'')+
+        '<a href="'+blob+token(trace.record)+'">Source profile</a></article>';
+}
 function explain(d){
  let guard=d.reasons.length?d.reasons.map(t=>t.charAt(0).toUpperCase()+t.slice(1)).join(". ")+".":d.status==="Accepted"?"The candidate passed the contract and the performance checks.":d.status==="Observed"?"These upstream measurements do not establish an interface-preserving rewrite.":"This comparison did not publish a replacement.";
  if(d.whole)guard="Complete builds ran on separate runners. Single readings and sums across processes cannot establish a speedup."+(d.reasons.length?" "+guard:"");
@@ -179,7 +197,7 @@ function explain(d){
  if(d.sites!=null)result+='<p class="meta">'+d.sites+' tactic sites inspected · '+d.proposals+' proposed edits</p>';
  if(d.other)result+='<p>Runner load and the imported dependencies can affect both results.</p>';
  if(d.hot?.length){const h=d.hot[0];result+='<p>Most diagnostic allocations in the compact module</p><ul>'+clip([h.name+' · line '+(h.line??"unknown"),h.unfolds.toLocaleString("en-US")+' unfolds',...h.top.slice(0,3).map(x=>x.constant+' × '+x.count.toLocaleString("en-US"))])+'</ul>'}
- result+='</article><article><h2>Evidence</h2><p>Lean '+token(d.version)+' · '+token(d.group)+'</p>';
+ result+='</article>'+(d.sourceTrace?sourceTrace(d.sourceTrace):"")+'<article><h2>Evidence</h2><p>Lean '+token(d.version)+' · '+token(d.group)+'</p>';
  if(d.run)result+='<a href="https://github.com/nazeeh111/ProofSpeed/actions/runs/'+Number(d.run)+'">Run '+Number(d.run)+'</a>';
  result+='<a href="'+blob+token(d.record)+'">'+(d.same_host||d.independent_pairs||d.paired_modules?"Paired readings":d.whole?token(d.left)+" graph":d.other?"Readable JSON":"Raw JSON")+'</a>';
  if(d.other)result+='<a href="'+blob+token(d.other)+'">Compact JSON</a>';

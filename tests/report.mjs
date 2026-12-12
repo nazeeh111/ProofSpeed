@@ -57,6 +57,15 @@ for (const [n, row] of rows.entries()) {
     const rendered = [...ids.values()].map(c => c.textContent + c.innerHTML).join("");
     assert(!/undefined|NaN|Infinity/.test(rendered), row.record);
     assert(rendered.includes(row.record));
+    if(row.sourceTrace){
+      const trace=row.sourceTrace;
+      assert(rendered.includes("Original proof costs"));
+      assert(rendered.includes(trace.record));
+      for(const r of trace.rows){
+        assert(rendered.includes(trace.source+(r.line?"#L"+r.line:"")));
+        assert(rendered.includes(r.allocations.toLocaleString("en-US")+" allocations"));
+      }
+    }
     assert(ids.get("metrics").innerHTML.includes("<tr>"));
   }
 }
