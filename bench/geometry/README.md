@@ -44,3 +44,19 @@ pullback changes apply at the checkout root of the pinned upstream revision.
 [diffs.py](diffs.py) regenerates them and rejects any output whose bytes do
 not match the recorded trial. The compiler obtains its own editable ranges
 from the Lean parser.
+
+## From trial to downstream check
+
+The [case study](../../docs/grh.md) gives the source costs, trial decisions
+and reproduction commands. The [five-term compact patch](grh-compact-combined.diff)
+and [automatic readable patch](grh-ext.diff) have separate receipts. For
+the latter, `rebuild.py` must find the same replacements again via the
+compiler's own pass. The distributor adds an attribution comment and
+requires matching compiled values and export SHA-256. The measured source
+digest and distributed digest are recorded separately.
+
+The archive always includes a source backup, changed-source diff and a map
+for every declaration. The [import checks](../../results/imports/) recompile
+the unedited file immediately above the target and require that its
+declaration table and proof values still match. They use only the released
+local sources plus the external Mathlib dependencies.

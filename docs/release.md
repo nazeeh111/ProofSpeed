@@ -1,27 +1,38 @@
-ProofSpeed v0.1.0 is an experimental open-source Lean proof compiler. It
-profiles reductions, rewrites proof bodies and emits an ordinary Lake
-package with a declaration map, a source diff and rollback data.
+ProofSpeed v0.1.0 is an experimental open-source compiler for Lean proofs.
+It profiles kernel reductions, rewrites theorem bodies and emits importable
+Lake packages with declaration maps, source diffs and rollback data.
 
-The release includes two checked libraries on Lean 4.36.0. In the Raft
-log-continuity module, median kernel replay fell from 10.42 to 5.72 ms
-across five Linux pairs. Whole Lean process time fell from 144.23 to
-138.72 ms. Counts is a synthetic calibration case. The automatic compiler
-retained the originals on all three held-out projects. A separate set of
-measurements covers the two pinned GRH editions on Lean 4.35.0 and Mathlib.
+Five supplied proof terms reduced median kernel replay in the compact GRH
+`ProjectiveSpace` module from **7.84 to 2.55 seconds** over five Linux pairs.
+The full Lean replay process fell from 10.56 to 5.21 seconds and Nanoda from
+64.01 to 57.32 seconds. All 145 declarations retained their mathematical
+interfaces. An unchanged upstream importer rebuilt with 43 declarations intact.
 
-[Start here](https://github.com/nazeeh111/ProofSpeed/tree/v0.1.0) ·
-[Measurements and limitations](https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/docs/measurements.md) ·
-[Trust boundary](https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/docs/contract.md)
+Without proof hints, the field-equality pass reduced kernel time in readable
+GRH `LineBundles` from 4.57 to 3.03 seconds. Nanoda took 5.4% longer on that
+variant. The automatic Raft rewrite reduced kernel time from 10.42 to 5.72 ms
+and total Lean replay time from 144.23 to 138.72 ms. These are module trials
+on development inputs. The frozen compiler kept the original proofs on
+all three held-out projects.
 
-## Choose an asset
+[Getting started](https://github.com/nazeeh111/ProofSpeed/tree/v0.1.0) ·
+[GRH instructions](https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/docs/grh.md) ·
+[All comparisons](https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/docs/results.md) ·
+[What is verified](https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/docs/contract.md)
 
-- Download the **source** archive for the CLI, Lean integration, tests and benchmarks.
-- The **libraries** archive contains two importable source packages, each with its own license.
-- The **evidence** archive contains the public receipts, inputs and analysis scripts. Use the source archive to rerun the experiments.
-- Open **ProofSpeed.html** locally to explore timings, memory and proof sizes, or use **measurements.csv**.
-- **counts.ndjson.gz** and **raft.ndjson.gz** are independently checked theorem closures. The release JSON records the source commit, checks and dependencies.
+## Choose a download
 
-After downloading all assets into a new directory, verify them and build the CLI.
+- **ProofSpeed-v0.1.0-source.tar.gz** includes the CLI, Lean integration, checked examples, tests and reproduction scripts.
+- **ProofSpeed-v0.1.0-libraries.tar.gz** contains the Raft log-continuity source port and the Counts calibration package for Lean 4.36.0. **raft.ndjson.gz** and **counts.ndjson.gz** are their independently checked theorem closures.
+- **grh-compact-combined.tar.gz** contains the five supplied edits for Lean 4.35.0 with the pinned Mathlib. **grh-compact-geometry.tar.gz** and **grh-compact-pullbacks.tar.gz** isolate the two parts. **grh-ext.tar.gz** and **grh-pullbacks.tar.gz** are alternative rewrites of the readable module. Use one GRH archive at a time. The packages reuse module names and require the external dependencies.
+- Open **ProofSpeed.html** locally to compare time, peak RSS and proof sizes. **measurements.csv** gives the same data in native units. **ProofSpeed-v0.1.0-evidence.tar.gz** contains the records, inputs and analysis scripts.
+- **release.json** binds the source commit, toolchains, check results and asset digests. **SHA256SUMS** covers every other uploaded file.
+
+## Verify a proof
+
+Download all assets into a new directory for the checksum step. On macOS,
+use `shasum -a 256 -c SHA256SUMS`. For the example below, install the
+pinned Lean 4.36.0 release and Python 3.11 or newer.
 
 ```sh
 sha256sum --check SHA256SUMS
@@ -29,7 +40,11 @@ tar -xzf ProofSpeed-v0.1.0-source.tar.gz
 cd ProofSpeed
 lake build proofspeedProbe ProofSpeed.Command
 bin/proofspeed verify examples/Triangles Bench.Counts checked/Counts
+(cd checked/Counts && lake build && lake env lean proofspeed/Check.lean)
 ```
 
-Use the matching Lean 4.36.0 release, Python 3.11 or newer, and a POSIX system.
-For macOS, `shasum -a 256 -c SHA256SUMS` checks the downloaded files.
+Use the [measurement guide](https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/docs/measurements.md)
+for fresh-pair thresholds, separate checker scopes, cache conditions,
+regressions, fallbacks and the early Nanoda printer warning. A new run can
+make a different performance decision. Use only trusted projects and
+toolchains. Lean elaboration and Lake can execute code.

@@ -5,6 +5,12 @@ to check. The unit is a **module**. A shorter source file, a smaller proof DAG
 or a faster search is insufficient to accept a rewrite. The reported results
 are observations on the named inputs and machines.
 
+The [comparison index](results.md) includes timings and peak resident
+memory, term sizes, source lengths, coverage, regressions and links to
+the per-round data. The [GRH results](grh.md) distinguish compiler-generated
+proofs from supplied terms. All timing percentages refer to their own
+paired baselines.
+
 ## How to read a measurement
 
 | Field or process | Scope |
@@ -40,7 +46,9 @@ The release driver requires at least three fresh pairs. The predefined small
 project comparison uses five. This is a practical selection rule with small
 samples, without a statistical significance or universal speedup claim.
 
-## Two distributed examples
+## Raft and the calibration package
+
+![Raft log continuity on Lean 4.36.0. Median kernel replay fell from 10.42 to 5.72 ms. Whole Lean replay fell from 144.23 to 138.72 ms.](replay.svg)
 
 [Linux recheck](../results/recheck/) on GitHub-hosted Ubuntu 24.04, Lean
 4.36.0. The units in this table are milliseconds and MiB. The corresponding
@@ -113,11 +121,65 @@ batch. Rejection of a batch is not evidence that every suggestion fails.
 The controls have their own fresh baseline, with the same process and
 contract checks. No candidate checking metrics are invented after failure.
 
+### External source compression
+
+A second, separately recorded control uses the
+[public GRH layout tools](https://github.com/user8485720/grh-golf-entry/tree/18efe4cdfb90f3a4d895aca766377f3c61f831dc/tools).
+The [adapter](../bench/golf.py) removes comments, joins tactics, packs
+commands and squeezes whitespace. It runs the tool's normalized parser
+comparison under Lean 4.35.0, then compiles the result under each original
+4.36.0 setup. Renaming is disabled because declaration names are part of
+the contract. This was added after the primary comparison and covers
+every held-out file.
+
+| Project | Physical lines | UTF-8 bytes | Normalized parse | Kernel contract |
+| --- | ---: | ---: | --- | --- |
+| [Cantor](../results/golf/proofspeed-cantor.json) | 75 → 3 | 3,366 → 1,477 | Matched | Identical theorem values, no reduction in kernel allocations |
+| [Landauer](../results/golf/proofspeed-landauer.json) | 122 → 1 | 4,675 → 2,505 | Matched | Rejected |
+| [Stepping Stones](../results/golf/proofspeed-stones.json) | 722 → 20 | 34,458 → 28,350 | Matched | Rejected |
+
+Only Cantor reached the paired replay stage. The other two trials supply
+source sizes. A successful parser comparison does not establish equality
+of the elaborated declaration tables.
+
+### What the rejected edits changed
+
+A [diagnostic rerun](https://github.com/nazeeh111/ProofSpeed/actions/runs/48951841309)
+recreated all six unsuccessful control trials, without changing the optimizer
+or using new inputs. All six failed at the original stage. This check adds
+no timing samples. The GRH layout outputs also matched their original
+candidate SHA-256 digests.
+
+- The [Cantor](../results/diagnostics/cantor.json) model edit gained a transitive
+  axiom. The [Stepping Stones](../results/diagnostics/stones.json) model edit
+  left goals open on line 126.
+- The tactic batch removed one internal declaration from
+  [Landauer](../results/diagnostics/landauer.json). In Stepping Stones it
+  removed 26 internal declarations and added five. The contract covers
+  generated helpers.
+- The two rejected layout trials preserved the declaration names but
+  failed structural comparison. The recorded evidence does not isolate
+  which expression or binder metadata changed. Rejection under this strict
+  interface does not imply that the underlying mathematics is invalid.
+
+To reproduce just these decisions, run the
+[layout workflow](../.github/workflows/golf.yml) in `diagnose` mode. The
+[harness](../bench/rejections.py) uses the same input pins and refactors
+and reports aggregate declaration changes without copying the proof files.
+
+### Additional arithmetic proofs
+
 Four [additional arithmetic files](../results/exploratory/) from one OEIS
 repository are exploratory. A000224 had no matches. A008578's eight
 proposals did not survive isolation. Instrumented search failed on A071685
 and A077866. Their upstream builds and fallback packages passed. Search
 failures are separate from evidence of no applicable rewrite.
+
+A [later search with smaller batches](../results/search-retry/) completed
+24 of 24 sites in A071685 and 21 of 24 sites in A077866. It found five
+and eight candidate edits respectively. Neither group passed isolation.
+Both original files stayed in place. The incomplete search does not rule
+out an applicable proof at an untested site.
 
 ## GRH editions
 
@@ -148,6 +210,25 @@ recheck unfolded constants 687,980 times, including `Membership.mem`
 diagnostic unfolds respectively. See [the manual proof experiments](../bench/geometry/)
 for the distinct question of replacing a proof inside one fixed edition.
 
+## Replaying the checked libraries
+
+The [4.36.0 packages](../checked/) contain a copy of the original source,
+the measured edit and a declaration map. The release job requires the
+[original recheck](../results/recheck/) and a separate
+[validation run](../results/validation/) to agree on the source bytes,
+changed declarations and export digests and to pass the performance gate.
+A new build checks the selected proof against upstream, replays the exported
+bytes, rolls back a disposable copy and imports the two packages into a
+separate Lake client.
+
+The [4.35.0 package records](../results/packages/) bind the GRH trials
+to their release archives. The [downstream receipts](../results/imports/)
+compare an actual upstream importing file against its old compiled form,
+including every proof body. The compact coordinate, pullback and combined
+packages overlap, as do the readable alternatives. Install one version of
+a module at a time. See [the GRH case study](grh.md) for commands and
+per-trial outcomes.
+
 ## Reproduce
 
 Use the [installation steps](cli.md) to build the matching probe and
@@ -161,11 +242,13 @@ python3 bench/fetch.py tryAtEachStep .work/try
 export PROOFSPEED_TRY="$PWD/.work/try/.lake/build/bin/tryAtEachStep"
 python3 bench/compare.py cantor --work .work/cantor --out .work/cantor-results --repeat 5
 python3 bench/compare.py raft --work .work/raft-run --out .work/raft-results --repeat 5
+python3 bench/tables.py
+python3 bench/figure.py
 python3 bench/report.py --out dist
 ```
 
-The last command regenerates the offline interactive report and CSV from the
-committed JSON. It needs only Python. The CSV stores the native units and
+The last three commands regenerate the comparison tables, figures,
+offline interactive report and CSV from the committed JSON. They need only Python. The CSV stores the native units and
 counts, medians, minima and maxima. Missing readings are empty. A single
 observation is labeled separately in the report. The [receipt reader](../bench/collect.py)
 reassembles per-round blocks and verifies their serialized SHA-256 against

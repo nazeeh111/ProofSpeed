@@ -4,15 +4,22 @@ import sys
 from xml.sax.saxutils import escape
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from bench.report import BASE, ROOT, measure, normal
+from bench.report import BASE, ROOT, geometry, measure, normal
 
 
-def figure():
-    record = next(normal(BASE / "recheck/proofspeed-raft.json"))
+def figure(*, grh=False):
+    if grh:
+        record = next(r for r in geometry() if r["revision"] == "combined")
+        heading, title = "Compact GRH · ProjectiveSpace", "Compact GRH, five supplied proofs"
+        unit, scale = "s", 1e9
+    else:
+        record = next(normal(BASE / "recheck/proofspeed-raft.json"))
+        heading, title = "Raft · log continuity", "Raft log continuity"
+        unit, scale = "ms", 1e6
     runs = len(record["A"]["kernel"])
     assert record["status"] == "Accepted" and len(record["B"]["kernel"]) == runs
     parts = ['''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1088 356" role="img" aria-labelledby="title desc">
-<title id="title">Raft log continuity, measured on Lean 4.36.0</title>
+<title id="title">TITLE_TEXT</title>
 <desc id="desc">Median kernel, whole process and independent replay times, normalized per row to the original.</desc>
 <style>
 text{font-family:Arial,Helvetica,sans-serif;fill:#17191c;font-size:20px}
@@ -24,7 +31,8 @@ text{font-family:Arial,Helvetica,sans-serif;fill:#17191c;font-size:20px}
 </style>
 <rect width="1088" height="356" rx="12" class="pad"/>
 <path class="ink" d="M28 23h4v7h27v4H32v5h16v4H32v7h-4z"/>''']
-    parts += [f'<text x="72" y="44" class="head">Raft · log continuity</text>',
+    parts[0] = parts[0].replace("TITLE_TEXT", escape(f"{title}, measured on Lean {record['version']}"))
+    parts += [f'<text x="72" y="44" class="head">{escape(heading)}</text>',
               f'<text x="1056" y="43" text-anchor="end" class="quiet">Lean {record["version"]} on Linux · {runs} fresh pairs · median time</text>',
               '<path d="M28 66 H1060" class="divider"/>',
               '<text x="28" y="97" class="quiet">Check</text>',
@@ -34,12 +42,12 @@ text{font-family:Arial,Helvetica,sans-serif;fill:#17191c;font-size:20px}
     for i, (key, label) in enumerate([("kernel", "Lean kernel"), ("lean", "Full Lean process"),
                                       ("lean4lean", "Lean4Lean"), ("nanoda", "Nanoda")]):
         y = 136 + 48 * i
-        a, b = [measure(record[k][key]) / 1e6 for k in "AB"]
+        a, b = [measure(record[k][key]) / scale for k in "AB"]
         assert 0 < b <= a
         parts.append(f'<text x="28" y="{y}">{escape(label)}</text>')
         parts.append(f'<rect x="263" y="{y-15}" width="306" height="5" class="original"/>')
         parts.append(f'<rect x="263" y="{y-5}" width="{306*b/a:.3f}" height="5" class="trial"/>')
-        for x, n in [(743, f"{a:.2f} ms"), (911, f"{b:.2f} ms"), (1056, f"−{(1-b/a)*100:.1f}%")]:
+        for x, n in [(743, f"{a:.2f} {unit}"), (911, f"{b:.2f} {unit}"), (1056, f"−{(1-b/a)*100:.1f}%")]:
             parts.append(f'<text x="{x}" y="{y}" class="number">{n}</text>')
     parts += ['<path d="M28 304 H1060" class="divider"/>',
               '<text x="28" y="336" class="quiet">Kernel replay is part of the Lean process. The two independent checkers run separately.</text>',
@@ -49,3 +57,4 @@ text{font-family:Arial,Helvetica,sans-serif;fill:#17191c;font-size:20px}
 
 if __name__ == "__main__":
     (ROOT / "docs/replay.svg").write_text(figure())
+    (ROOT / "docs/geometry.svg").write_text(figure(grh=True))

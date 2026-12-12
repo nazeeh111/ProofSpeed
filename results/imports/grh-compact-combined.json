@@ -1,0 +1,28 @@
+{
+  "archive_sha256": "354db104b1f06de813454647af431eae9e64a3a049966c3e820b4b876be01322",
+  "commit": "8c19047604287c7bea20714153c550c0e7dc4942",
+  "downstream": {
+    "contract": {
+      "changed": [],
+      "checked": 43
+    },
+    "module": "Lib.General.Geometry.TensorPowers",
+    "process": {
+      "exit_code": 0,
+      "peak_rss_bytes": 7688265728,
+      "system_ns": 816143000,
+      "user_ns": 12773907000,
+      "wall_ns": 13584294844
+    },
+    "sha256": "4326891b06b0d98c4fc6e515a657735600d7a3cd52b8ee422a530adecdd66a74"
+  },
+  "export_sha256": "a06c71789a02b673d0b6d1367f99812b1c8633309edf0ab3509c9ecbe33031ae",
+  "import_run": 48951835533,
+  "lean4lean": 143,
+  "leanchecker": true,
+  "local_modules": 4,
+  "name": "grh-compact-combined",
+  "nanoda": 49247,
+  "roots": 49,
+  "source_sha256": "d1d25b05a1830e357759c956c21b127fcf819b998a72c9855106c3d73d51cbb5"
+}

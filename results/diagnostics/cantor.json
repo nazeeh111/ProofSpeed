@@ -1,0 +1,22 @@
+{
+  "case": "cantor",
+  "commit": "8c19047604287c7bea20714153c550c0e7dc4942",
+  "input_sha256": "c0c0b2347b22025d5a34ad2ada830bf3d4da68f36b4b3c8d579908b966b46160",
+  "refactors_sha256": "de3371624414da2234ec1af762cb3a23f6d0c3a5a3d23f784595d0bc10a0bc4e",
+  "trials": {
+    "model": {
+      "added": 0,
+      "added_internal": 0,
+      "bytes": 3338,
+      "lines": 71,
+      "original_run": 48938011649,
+      "original_stage": "contract",
+      "reason": "gains axiom",
+      "removed": 0,
+      "removed_internal": 0,
+      "source_sha256": "6e9b0268b924015b118766ac3b374716c17e98784696f4bf8f060198ff37caf9",
+      "stage": "contract"
+    }
+  },
+  "workflow": "48951841309"
+}

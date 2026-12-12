@@ -32,22 +32,22 @@ measured inside the Lean process. Timing components overlap.
 | --- | --- | ---: | ---: | --- |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · ProofSpeed | — | — | Original retained. No applicable proof-body rewrite |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 5 | 0 | Checked. Kernel replay failed the 5% gain threshold. Kernel allocations did not decrease |
-| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Same-model refactor | — | — | Rejected. Stopped at contract |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Same-model refactor | — | — | Rejected. A declaration gained an axiom |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 5 | 1 | Checked |
 | [Cantor](../results/validation/proofspeed-cantor.json) | Validation · ProofSpeed | 5 / 0 | — | Original retained. No applicable proof-body rewrite |
 | [Cantor](../results/golf/proofspeed-cantor.json) | Source compaction · GRH layout tools | 5 | 0 | Checked. Kernel replay failed the 5% gain threshold. Kernel allocations did not decrease |
 | [Landauer](../results/first-run/proofspeed-landauer.json) | First run · ProofSpeed | — | — | Original retained. No applicable proof-body rewrite |
 | [Landauer](../results/first-run/proofspeed-landauer.json) | First run · Layout only | 5 | 0 | Checked. Kernel replay failed the 5% gain threshold. Kernel allocations did not decrease |
 | [Landauer](../results/first-run/proofspeed-landauer.json) | First run · Same-model refactor | 5 | 2 | Checked. Kernel replay failed the 5% gain threshold |
-| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · tryAtEachStep | — | — | Rejected. Stopped at contract |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | First run · tryAtEachStep | — | — | Rejected. Declaration set changed (1 removed, 0 added) |
 | [Landauer](../results/validation/proofspeed-landauer.json) | Validation · ProofSpeed | 5 / 0 | — | Original retained. No applicable proof-body rewrite |
-| [Landauer](../results/golf/proofspeed-landauer.json) | Source compaction · GRH layout tools | — | 0 | Rejected. Stopped at contract |
+| [Landauer](../results/golf/proofspeed-landauer.json) | Source compaction · GRH layout tools | — | — | Rejected. Declaration mismatch with unchanged names |
 | [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · ProofSpeed | 5 | 3 | Original retained. Kernel replay failed the 5% gain threshold |
 | [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · Layout only | 5 | 0 | Checked. Kernel replay failed the 5% gain threshold. Kernel allocations did not decrease |
-| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · Same-model refactor | — | — | Rejected. Stopped at compile |
-| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · tryAtEachStep | — | — | Rejected. Stopped at contract |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · Same-model refactor | — | — | Rejected. Unsolved goals on line 126 |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · tryAtEachStep | — | — | Rejected. Declaration set changed (26 removed, 5 added) |
 | [Stepping Stones](../results/validation/proofspeed-stones.json) | Validation · ProofSpeed | 5 | 3 | Original retained. Kernel replay failed the 5% gain threshold |
-| [Stepping Stones](../results/golf/proofspeed-stones.json) | Source compaction · GRH layout tools | — | 0 | Rejected. Stopped at contract |
+| [Stepping Stones](../results/golf/proofspeed-stones.json) | Source compaction · GRH layout tools | — | — | Rejected. Declaration mismatch with unchanged names |
 
 ### Development
 

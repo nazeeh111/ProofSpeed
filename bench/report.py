@@ -78,6 +78,22 @@ def ref(file, data):
     return {"record": file.relative_to(ROOT).as_posix(), "run": data.get("source_run")}
 
 
+def control_reason(case, kind, obj, stage):
+    """Use a repeated diagnostic only when it covers the same initial trial."""
+    path = BASE / "diagnostics" / (case + ".json")
+    if not path.exists():
+        return "Stopped at " + stage
+    doc = read(path)
+    row = doc["trials"].get(kind)
+    if not row or row["original_run"] != obj.get("source_run") or row["stage"] != stage:
+        return "Stopped at " + stage
+    if row["reason"] == "declaration set changed":
+        return f"Declaration set changed ({row['removed']} removed, {row['added']} added)"
+    return {"unsolved goals": "Unsolved goals on line " + str(row.get("line", "?")),
+            "gains axiom": "A declaration gained an axiom",
+            "contract mismatch": "Declaration mismatch with unchanged names"}.get(row["reason"], row["reason"])
+
+
 def normal(file):
     obj = read(file)
     mac = file.parent.name == "macos"
@@ -142,7 +158,7 @@ def normal(file):
         changed = block.get("contract", {}).get("changed", [])
         reasons = block.get("regressions", [])
         if block.get("stage"):
-            reasons = ["Stopped at " + block["stage"]]
+            reasons = [control_reason(case, key, obj, block["stage"])]
         candidate = block.get("candidate")
         if key == "golf":
             info = block["layout"]

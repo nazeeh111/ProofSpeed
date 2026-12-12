@@ -1,27 +1,37 @@
 # ProofSpeed
 
 **Make Lean proofs cheaper to check without changing what they prove.**
-ProofSpeed profiles kernel reductions at their source, tries smaller proofs,
-and emits a separate, importable Lake package. A candidate must preserve the
-declarations, pass independent replay and beat a measured performance gate.
-Otherwise the original proof stays in the package.
+ProofSpeed finds expensive kernel reductions, tries replacement proofs and
+emits ordinary Lean source in a separate Lake package. A rewrite must preserve
+the mathematical interface, pass independent checks and improve measured
+kernel replay. Otherwise the original proof stays in the package.
 
-[Checked libraries](checked/) · [CLI and Lean integration](docs/cli.md) ·
-[How verification works](docs/contract.md) · [Results and limits](docs/measurements.md) ·
-[Releases](https://github.com/nazeeh111/ProofSpeed/releases)
+[Get the release](https://github.com/nazeeh111/ProofSpeed/releases) ·
+[CLI and Lean integration](docs/cli.md) · [Verification](docs/contract.md) ·
+[GRH case study](docs/grh.md) · [Results and fallbacks](docs/results.md)
 
-![Raft log continuity on Lean 4.36.0. Median kernel replay went from 10.42 to 5.72 ms. Whole Lean replay went from 144.23 to 138.72 ms.](docs/replay.svg)
+![Compact GRH ProjectiveSpace with five supplied proof terms. Median kernel replay went from 7.84 to 2.55 seconds and full Lean replay from 10.56 to 5.21 seconds.](docs/geometry.svg)
 
-This is one [Raft log-continuity module](checked/Raft/), ported from Lean
-4.28.0. The [five Linux pairs](results/recheck/proofspeed-raft.json)
-show a 45.1% reduction in kernel replay time and a 3.8% reduction in the
-full Lean process. ProofSpeed kept the originals on **all three held-out
-projects**. No whole-project speedup is established.
+In one [compact GRH module](docs/grh.md), five supplied proof terms cut
+median kernel replay by **67.5%** over [five Linux pairs](results/geometry/grh-compact-combined.json).
+The source grew by 38 lines. The kernel checked the same 145 declarations,
+and the unchanged [downstream importer](results/imports/grh-compact-combined.json)
+compiled with all 43 declarations intact, including their proof bodies.
+
+Without proof hints, the compiler rewrote two field equalities in readable
+[GRH LineBundles](results/geometry/grh-ext.json) and three proofs in
+[Raft log continuity](checked/Raft/). In the [Raft recheck](results/recheck/proofspeed-raft.json),
+kernel time fell 45.1% and total Lean replay time fell 3.8%.
+These are module measurements on development inputs. The frozen compiler
+kept the originals on **all three held-out projects**. See the
+[protocol and limits](docs/measurements.md) for the comparison tools,
+independent checker regressions and coverage.
 
 ## Check a proof
 
 Use Python 3.11 or newer, Git and the pinned Lean 4.36.0 release on Linux
-or macOS. The default independent path needs `leanexport`, `nanoda_bin` and
+or macOS. For the separate 4.35.0 libraries, use the [GRH instructions](docs/grh.md).
+The default independent path needs `leanexport`, `nanoda_bin` and
 `leanchecker` in the Lean installation.
 
 ```sh
@@ -67,6 +77,7 @@ values fell from 2,388 to 1,732 expression nodes.
 
 ```sh
 bin/proofspeed survey examples/Triangles Bench --work .work/survey
+bin/proofspeed replay-tree checked/Counts Bench.Counts --trace Counts.edges
 bin/proofspeed compile examples/Triangles Bench.Counts --repeat 5 \
   --check examples/Triangles/Check.lean --out .work/optimized
 cat .work/optimized/proofspeed/change.diff
@@ -74,6 +85,7 @@ bin/proofspeed rollback .work/optimized
 ```
 
 The output path must be new. Repeating the survey uses module checkpoints.
+The trace shows which public theorems actually use a local declaration.
 Compilation collects fresh acceptance measurements. Use `#proofspeed`
 inside Lean for a read-only diagnostic on one theorem.
 

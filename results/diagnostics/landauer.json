@@ -1,0 +1,37 @@
+{
+  "case": "landauer",
+  "commit": "8c19047604287c7bea20714153c550c0e7dc4942",
+  "input_sha256": "975ae33d21f4e1fdca1d329a4c3f02494ba2ce271e994c6b5dc49e99b2efb41b",
+  "refactors_sha256": "de3371624414da2234ec1af762cb3a23f6d0c3a5a3d23f784595d0bc10a0bc4e",
+  "trials": {
+    "golf": {
+      "added": 0,
+      "added_internal": 0,
+      "bytes": 2505,
+      "lines": 1,
+      "original_run": 48946688653,
+      "original_stage": "contract",
+      "reason": "contract mismatch",
+      "removed": 0,
+      "removed_internal": 0,
+      "source_sha256": "f25addfa101c13d57eaebfcd2b61f5b9fe6fdbf145e5253f5af4f7c273c61d1c",
+      "stage": "contract"
+    },
+    "tryAtEachStep": {
+      "added": 0,
+      "added_internal": 0,
+      "bytes": 4818,
+      "edits": 6,
+      "lines": 122,
+      "original_run": 48938011649,
+      "original_stage": "contract",
+      "reason": "declaration set changed",
+      "removed": 1,
+      "removed_internal": 1,
+      "source_sha256": "f3bfc439bf5b4f459c56e6f5112b433c0e28d1c612dfcb43b5934d72debcc96a",
+      "stage": "contract",
+      "suggestions": 6
+    }
+  },
+  "workflow": "48951841309"
+}

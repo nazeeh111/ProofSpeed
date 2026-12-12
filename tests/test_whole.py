@@ -51,5 +51,17 @@ class PublicResults(unittest.TestCase):
                 with self.assertRaises(Rejected):
                     validate_import(info, bad)
 
+    def test_repeated_controls(self):
+        from bench.rejections import validate
+        paths = sorted((Path(__file__).resolve().parents[1] / "results/diagnostics").glob("*.json"))
+        self.assertEqual([f.stem for f in paths], ["cantor", "landauer", "stones"])
+        for f in paths:
+            report = read(f)
+            validate(report)
+            for row in report["trials"].values():
+                self.assertEqual(row["stage"], row["original_stage"])
+
     def test_release_figure_matches_receipt(self):
-        self.assertEqual((Path(__file__).resolve().parents[1] / "docs/replay.svg").read_text(), figure())
+        docs = Path(__file__).resolve().parents[1] / "docs"
+        self.assertEqual((docs / "replay.svg").read_text(), figure())
+        self.assertEqual((docs / "geometry.svg").read_text(), figure(grh=True))
