@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from copy import copy
 import json
 import os
 from pathlib import Path
@@ -125,7 +126,11 @@ def variant(source, profile, path, project, case, kind, run, consumer, meta):
     elif kind == "model":
         data = manual(case, source, profile)
     elif kind == "tryAtEachStep":
-        data = try_tools(project, source, profile, run, meta)
+        runner = project
+        if "tool_seconds" in meta:
+            runner = copy(project)
+            runner.timeout = meta["tool_seconds"]
+        data = try_tools(runner, source, profile, run, meta)
     else:
         raise ValueError(kind)
     path.write_text(unified(project.file.name, source, data))
@@ -141,6 +146,8 @@ def announce(name, obj):
 
 
 def experiment(case, work, out, repeat, checkout_path=None, suite="all"):
+    if suite == "try-retry" and case != "arrangements":
+        raise ValueError("the time-budget follow-up covers only arrangements")
     work.mkdir(parents=True, exist_ok=True)
     out.mkdir(parents=True, exist_ok=True)
     root, upstream = prepare(case, work, checkout_path)
@@ -158,7 +165,7 @@ def experiment(case, work, out, repeat, checkout_path=None, suite="all"):
     save(out / "environment.json", stamp)
     announce("environment", stamp)
     package = out / "library"
-    if suite not in {"baselines", "golf"}:
+    if suite not in {"baselines", "golf", "try-retry"}:
         report = build_package(p, package, work / "checkpoints", engines=ENGINES,
                                repeats=repeat, consumer=consumer, passes=passes)
         attribute(case, package, upstream)
@@ -201,8 +208,11 @@ def experiment(case, work, out, repeat, checkout_path=None, suite="all"):
         original["downstream"] = p.downstream(base, consumer)
         profile = original["profile"]
         roots = public_roots(profile)
-        for kind in (["golf"] if suite == "golf" else ["compact", "model", "tryAtEachStep"]):
+        controls = {"golf": ["golf"], "try-retry": ["tryAtEachStep"]}
+        for kind in controls.get(suite, ["compact", "model", "tryAtEachStep"]):
             receipt = {"case": case, "kind": kind, "original": small_profile(original)}
+            if suite == "try-retry":
+                receipt["tool_seconds"] = 9600
             try:
                 edit = variant(source, profile, out / (kind + ".diff"), p, case, kind, run,
                                consumer, receipt)
@@ -231,7 +241,7 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--checkout", type=Path)
     parser.add_argument("--repeat", type=int, default=5)
-    parser.add_argument("--suite", choices=["all", "compiler", "baselines", "golf"], default="all")
+    parser.add_argument("--suite", choices=["all", "compiler", "baselines", "golf", "try-retry"], default="all")
     args = parser.parse_args()
     if args.repeat < 1:
         parser.error("--repeat must be positive")

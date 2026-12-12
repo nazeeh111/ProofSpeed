@@ -10,7 +10,7 @@ on:
       suite:
         description: Comparison block
         type: choice
-        options: [all, compiler, baselines]
+        options: [all, compiler, baselines, try-retry]
         default: all
 permissions:
   contents: read
@@ -26,6 +26,7 @@ jobs:
       - id: selection
         env:
           COHORT: ${{ inputs.cohort }}
+          SUITE: ${{ inputs.suite }}
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
@@ -33,6 +34,8 @@ jobs:
               data = json.load(stream)
           all_cases = data["development"] | data["held_out"] | data["exploratory"] | data["follow_up"]
           requested = os.environ["COHORT"]
+          if os.environ["SUITE"] == "try-retry":
+              requested = "arrangements"
           cases = list(all_cases) if requested == "all" else (
               [requested] if requested in all_cases else list(data[requested]))
           print("cases=" + json.dumps(cases))
