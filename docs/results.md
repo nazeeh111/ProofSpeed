@@ -254,11 +254,11 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | Coordinates · Supplied terms | 299 → 319 | 18,093 → 19,395 | 293,889 → 292,983 | 296,878 → 295,972 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-lift.json) | Fields and quotients · Automatic | 299 → 309 | 18,093 → 18,714 | 293,889 → 295,416 | 296,878 → 298,405 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | Pullbacks · Supplied terms | 299 → 317 | 18,093 → 19,071 | 293,889 → 294,788 | 296,878 → 297,777 |
-| [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | 477,124 → 112,827 | 30,050,271 → 7,420,187 | — | — |
+| [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | 477,124 → 112,827 | 30,050,271 → 7,420,187 | — → 89,870,075 | — → 96,856,964 |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 477,124 → 477,138 | 30,050,271 → 30,051,221 | — | — |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | 477,124 → 477,130 | 30,050,271 → 30,050,904 | — | — |
-| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 112,827 → 112,837 | 7,420,187 → 7,420,808 | — | — |
-| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 112,827 → 112,865 | 7,420,187 → 7,422,467 | — | — |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 112,827 → 112,837 | 7,420,187 → 7,420,808 | 89,870,075 → 89,872,854 | 96,856,964 → 96,859,743 |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 112,827 → 112,865 | 7,420,187 → 7,422,467 | 89,870,075 → — | 96,856,964 → — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · ProofSpeed | 75 → — | 3,366 → — | 325 → — | 635 → — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 75 → 55 | 3,366 → 3,346 | 325 → 325 | 635 → 635 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Same-model refactor | 75 → — | 3,366 → — | 325 → — | 635 → — |

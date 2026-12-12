@@ -43,6 +43,26 @@ against the original parents with the per-declaration axiom check. See
 | [Compact · combined](../results/downstream/48960550145.json) | 794 | 52,272 | 16 | 8 |
 | [Compact · lift](../results/downstream/48960552874.json) | 794 | 52,272 | 15 | 8 |
 
+## Complete automatic libraries
+
+The [archive builder](../bench/bundles.py) checks each module-qualified
+entry, including generated names. The proof-node counts sum expression
+objects within each theorem value, including internal helpers. Total value
+nodes also include definitions and compiler-only entries. Repeated names
+in sibling modules are counted separately. These measurements and physical
+source lengths answer different questions.
+
+| Comparison | Theorems | Original → emitted proof nodes | Original → emitted value nodes | Fewer axioms¹ | Release |
+| --- | ---: | ---: | ---: | ---: | --- |
+| [Compact · lift](../results/downstream/48965626960.json) | 43,426 | 89,870,075 → 89,872,854 | 96,856,964 → 96,859,743 | 0 | Pending |
+
+¹ Count of local entries with a strict decrease in the transitive axiom
+set. An increase fails the contract. Runtime-only entries have no axiom
+claim. Each approved complete archive also requires a [cold installation,
+new client and independent replay](project-checks.md#assemble-a-complete-lake-library)
+and the [paired slowdown checks](../bench/SPLIT.md#complete-library-follow-up).
+The separate module packages retain their own paired decisions.
+
 ## Single observations on separate runners
 
 Each process starts with a built project. The Lean graph probe reads local
