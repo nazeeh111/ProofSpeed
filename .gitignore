@@ -1,0 +1,15 @@
+.work/
+.stackplus-review/
+.lake/
+.proofspeed/
+*.olean*
+*.ilean
+*.trace
+*.pyc
+__pycache__/
+*.egg-info/
+.venv/
+dist/
+build/
+.DS_Store
+.env*

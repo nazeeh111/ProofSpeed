@@ -1,0 +1,10 @@
+ProofSpeed
+Copyright 2026 ProofSpeed contributors
+
+The Lean module reader and replay setup in ProofSpeed.lean are adapted from
+LeanChecker.lean, Copyright (c) 2023 Kim Morrison. All rights reserved.
+Authors: Kim Morrison, Sebastian Ullrich. Apache-2.0.
+https://github.com/leanprover/lean4/tree/v4.36.0
+
+Lean, Mathlib, the independent checkers and input projects are separate works.
+Their licenses continue to apply to those works and any derived libraries.

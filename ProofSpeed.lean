@@ -1,0 +1,231 @@
+import Lean
+import Lean.Replay
+
+/-!
+# ProofSpeed
+
+A module is replayed against its direct imports. Both alternatives use the same
+parent kernel environment. Type and definition comparisons are structural, never
+based on the hashes in the report. Diagnostic rechecks are outside timed replay.
+-/
+open Lean
+
+namespace ProofSpeed
+
+abbrev Table := Std.HashMap Name ConstantInfo
+
+structure Input where
+  header : ModuleData
+  data : ModuleData
+  constants : Table
+
+/-- Read all parts, since an exported interface may omit theorem bodies. -/
+def readInput (file : System.FilePath) : IO Input := do
+  let mut files := #[file]
+  for level in [OLeanLevel.server, OLeanLevel.private] do
+    let part := level.adjustFileName file
+    if ← part.pathExists then files := files.push part
+  let parts ← readModuleDataParts files
+  let some (header, _) := parts[0]? | throw (IO.userError "empty module")
+  let some (data, _) := parts.back? | throw (IO.userError "no module data")
+  if data.constants.size != data.constNames.size then
+    throw (IO.userError "name table length mismatch")
+  let mut constants : Table := {}
+  for name in data.constNames, c in data.constants do
+    if name != c.name || constants.contains name then
+      throw (IO.userError s!"invalid or duplicate declaration {name}")
+    constants := constants.insert name c
+  return {header, data, constants}
+
+def parentEnv (input : Input) : IO Kernel.Environment := do
+  let imports := input.header.imports
+  let (_, state) ← (importModulesCore imports).run
+  let env ← finalizeImport state imports {} 0 false false (isModule := true)
+  return env.toKernelEnv
+
+def kind : ConstantInfo → String
+  | .thmInfo _ => "theorem"
+  | .axiomInfo _ => "axiom"
+  | .defnInfo _ => "definition"
+  | .opaqueInfo _ => "opaque"
+  | .inductInfo _ => "inductive"
+  | .ctorInfo _ => "constructor"
+  | .recInfo _ => "recursor"
+  | .quotInfo _ => "quotient"
+
+def listNames (s : NameSet) : Array Name := Id.run do
+  let mut a := #[]
+  for n in s do a := a.push n
+  return a.qsort Name.lt
+
+def namesJson (s : NameSet) := toJson ((listNames s).map toString)
+
+def foundations : NameSet := .ofList
+  ["propext".toName, "Quot.sound".toName, "Classical.choice".toName]
+
+structure Graph where
+  axioms : Std.HashMap Name NameSet
+  size : Nat
+
+/--
+Read actual types and bodies, including opaque values. Propagate used axioms
+backwards over the reverse dependency graph to a fixed point. This also handles
+cycles in inductive blocks and does not trust an imported axiom summary.
+-/
+def closure (env : Kernel.Environment) (roots : Array Name) : IO Graph := do
+  let mut todo := roots
+  let mut seen : Std.HashSet Name := {}
+  let mut parents : Std.HashMap Name (Array Name) := {}
+  let mut queue : Array (Name × Name) := #[]
+  while let some n := todo.back? do
+    todo := todo.pop
+    if seen.contains n then continue
+    seen := seen.insert n
+    let some ci := env.find? n | throw (IO.userError s!"unresolved dependency {n}")
+    if ci.isUnsafe || ci.isPartial then throw (IO.userError s!"unsafe or partial dependency {n}")
+    if let .axiomInfo _ := ci then
+      if !foundations.contains n then throw (IO.userError s!"forbidden axiom {n}")
+      queue := queue.push (n, n)
+    for dep in ci.getUsedConstantsAsSet do
+      parents := parents.alter dep fun entries => some ((entries.getD #[]).push n)
+      todo := todo.push dep
+  let mut axioms : Std.HashMap Name NameSet := {}
+  while let some (n, ax) := queue.back? do
+    queue := queue.pop
+    let old := axioms.getD n {}
+    if old.contains ax then continue
+    axioms := axioms.insert n (old.insert ax)
+    for p in parents.getD n #[] do queue := queue.push (p, ax)
+  return { axioms, size := seen.size }
+
+/-- Lean emits an unsafe code generator companion for some recursive definitions.
+    It must compare exactly, and is never placed in the mathematical environment. -/
+def compilerOnly (c : ConstantInfo) : Bool :=
+  (c.isPartial || c.isUnsafe) && c.name.toString.endsWith "._unsafe_rec"
+
+def roots (i : Input) :=
+  (i.data.constants.filter (fun c => !compilerOnly c)).map (·.name)
+
+def checkInput (base : Kernel.Environment) (input : Input) : IO Unit := do
+  for ci in input.data.constants do
+    if (ci.isUnsafe || ci.isPartial) && !compilerOnly ci then
+      throw (IO.userError s!"cannot certify unsafe or partial declaration {ci.name}")
+    if let .axiomInfo _ := ci then
+      throw (IO.userError s!"new axiom {ci.name}")
+    if (base.find? ci.name).isSome then
+      throw (IO.userError s!"declaration shadows an import {ci.name}")
+
+def sameDeclaration (a b : ConstantInfo) : Bool :=
+  a.name == b.name && a.levelParams == b.levelParams && a.type.equal b.type &&
+  match a, b with
+  | .thmInfo x, .thmInfo y => x.all == y.all
+  | .defnInfo x, .defnInfo y => x.value.equal y.value && a == b
+  | .opaqueInfo x, .opaqueInfo y => x.value.equal y.value && a == b
+  | _, _ => a == b
+
+private def sameImports (a b : Array Import) : Bool := Id.run do
+  if a.size != b.size then return false
+  for x in a, y in b do
+    if x.module != y.module || x.importAll != y.importAll ||
+        x.isExported != y.isExported || x.isMeta != y.isMeta then return false
+  return true
+
+private def compareLevel (a b : ModuleData) : IO Unit := do
+  if a.isModule != b.isModule || !sameImports a.imports b.imports then
+    throw (IO.userError "changed imports or module visibility")
+  if a.constants.size != b.constants.size then
+    throw (IO.userError "declaration set changed")
+  let byName : Table := b.constants.foldl (fun m c => m.insert c.name c) {}
+  for x in a.constants do
+    let some y := byName[x.name]? | throw (IO.userError s!"removed declaration {x.name}")
+    if !sameDeclaration x y then
+      throw (IO.userError s!"contract mismatch for {x.name} ({kind x})")
+
+/-- Exact kernel expressions, including binder names and binder information. -/
+def compareModules (before after : Input) : IO Json := do
+  compareLevel before.header after.header
+  compareLevel before.data after.data
+  let parent ← parentEnv before
+  checkInput parent before
+  checkInput parent after
+  let original ← parent.replay before.constants
+  let allowed ← closure original (roots before)
+  let candidate ← parent.replay after.constants
+  let actual ← closure candidate (roots after)
+  let mut changed := #[]
+  for c in before.data.constants do
+    let n := c.name
+    let old := allowed.axioms.getD n {}
+    for ax in actual.axioms.getD n {} do
+      if !old.contains ax then throw (IO.userError s!"{n} gains axiom {ax}")
+    if let .thmInfo x := c then
+      let some (.thmInfo y) := after.constants[n]? | throw (IO.userError s!"missing {n}")
+      if !x.value.equal y.value then changed := changed.push n.toString
+  return Json.mkObj [("checked", toJson before.constants.size), ("changed", toJson changed)]
+
+/-- Recheck the same theorem, under a fresh name, with stock unfolding counters.
+    The timed replay uses the original names and has diagnostics disabled. -/
+def diagnose (env : Kernel.Environment) (ci : ConstantInfo) : IO Json := do
+  let .thmInfo v := ci | return .null
+  let name := Name.str ci.name "_proofSpeedProbe"
+  if (env.find? name).isSome then throw (IO.userError s!"diagnostic name collision {name}")
+  let decl := Declaration.thmDecl {v with name, all := [name]}
+  let env := env.resetDiag.enableDiag true
+  let start ← IO.monoNanosNow
+  let hb ← IO.getNumHeartbeats
+  let .ok checked := env.addDeclCore 0 0 decl none |
+    throw (IO.userError s!"diagnostic recheck failed for {ci.name}")
+  let steps := (← IO.getNumHeartbeats) - hb
+  let elapsed := (← IO.monoNanosNow) - start
+  let mut counts : Array (Name × Nat) := #[]
+  for (n, k) in checked.diagnostics.unfoldCounter do
+    counts := counts.push (n,k)
+  let total := counts.foldl (fun t item => t + item.2) 0
+  let top := (counts.qsort fun x y => x.2 > y.2).take 12
+  return Json.mkObj [
+    ("ns", toJson elapsed), ("allocations", toJson steps), ("unfolds", toJson total),
+    ("reductions", toJson (top.map fun (n,k) => Json.mkObj
+      [("constant", toJson n.toString), ("count", toJson k)]))]
+
+def replayModule (file : System.FilePath) (detail : Bool) : IO Json := do
+  let t0 ← IO.monoNanosNow
+  let input ← readInput file
+  let t1 ← IO.monoNanosNow
+  let base ← parentEnv input
+  let t2 ← IO.monoNanosNow
+  checkInput base input
+  let start ← IO.monoNanosNow
+  let alloc ← IO.getNumHeartbeats
+  let checked ← base.replay input.constants
+  let beats := (← IO.getNumHeartbeats) - alloc
+  let stop ← IO.monoNanosNow
+  let times := [("read_ns", toJson (t1-t0)), ("import_ns", toJson (t2-t1)),
+    ("kernel_ns", toJson (stop-start)), ("kernel_allocations", toJson beats),
+    ("count", toJson input.constants.size), ("replayed", toJson (roots input).size)]
+  if !detail then return Json.mkObj times
+  let graph ← closure checked (roots input)
+  let mut rows := #[]
+  for ci in input.data.constants do
+    let value := ci.value? true
+    let mut deps : NameSet := {}
+    for n in ci.getUsedConstantsAsSet do
+      if input.constants.contains n then deps := deps.insert n
+    let nodes ← match value with
+      | some v => v.numObjs
+      | none => pure 0
+    rows := rows.push (Json.mkObj [
+      ("name", toJson ci.name.toString), ("kind", toJson (kind ci)),
+      ("kernel_replayed", toJson (!compilerOnly ci)),
+      ("private", toJson (isPrivateName ci.name)), ("internal", toJson ci.name.isInternal),
+      ("universes", toJson (ci.levelParams.map toString)),
+      ("type_hash", toJson (toString (hash ci.type))),
+      ("value_hash", toJson (value.map (fun e => toString (hash e)))),
+      ("type_nodes", toJson (← ci.type.numObjs)), ("value_nodes", toJson nodes),
+      ("local_dependencies", namesJson deps),
+      ("axioms", namesJson (graph.axioms.getD ci.name {})),
+      ("diagnostic", ← diagnose checked ci)])
+  return Json.mkObj (times ++ [("declarations", .arr rows), ("closure_count", toJson graph.size),
+    ("imports", toJson (input.header.imports.map fun i => i.module.toString)),
+    ("lean", toJson Lean.versionString), ("lean_commit", toJson Lean.githash)])
+
+end ProofSpeed

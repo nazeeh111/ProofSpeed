@@ -1,0 +1,164 @@
+"""Stock Lean export and independent checker adapters."""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import re
+from statistics import median
+
+from .project import Project, Build
+from .run import Rejected, save, sha
+
+FOUNDATIONS = ["Classical.choice", "Quot.sound", "propext"]
+
+
+def validate_log(engine: str, text: str) -> int:
+    # Require an explicit success receipt in addition to a zero process status.
+    if re.search(r"found a problem|incompatible header|panicked|uncaught exception|"
+                 r"failed to|^error:", text, re.I | re.M):
+        raise Rejected(engine, text[-1000:])
+    patterns = {
+        "lean4lean": r"^checked ([1-9]\d*) declarations\s*$",
+        "nanoda": r"^Checked ([1-9]\d*) declarations with no typechecker errors\b",
+        "leanchecker": r"^Lean default kernel accepts the solution\s*$",
+    }
+    hit = re.search(patterns[engine], text, re.M | re.I)
+    if not hit:
+        raise Rejected(engine, f"no positive checker receipt in {text[-600:]!r}")
+    return int(hit[1]) if hit.groups() else 1
+
+
+def public_roots(profile: dict) -> list[str]:
+    return sorted(d["name"] for d in profile["declarations"]
+                  if d["kind"] == "theorem" and not d["private"] and not d["internal"])
+
+
+def verify_export(path: Path, roots: list[str], version: str):
+    """Check that publication roots are present, without retaining expression records."""
+    names = {0: ""}
+    found = set()
+    count = 0
+    with path.open("rb") as stream:
+        meta = json.loads(next(stream, b"{}")).get("meta", {})
+        if meta.get("lean", {}).get("version") != version:
+            raise Rejected("export", "unexpected export metadata")
+        for line in stream:
+            # Expression, universe and projection records dominate large exports.
+            if b'"in":' not in line and b'"thm":' not in line:
+                continue
+            item = json.loads(line)
+            if "in" in item:
+                key = "str" if "str" in item else "num"
+                part = item[key]
+                prefix = names[part["pre"]]
+                name = str(part["i" if key == "num" else "str"])
+                names[item["in"]] = prefix + "." + name if prefix else name
+            if "thm" in item:
+                name = names[item["thm"]["name"]]
+                if name in roots:
+                    found.add(name)
+                count += 1
+    missing = set(roots) - found
+    if missing:
+        raise Rejected("export", f"missing theorem roots {sorted(missing)[:5]}")
+    return {"format": meta["format"]["version"], "bytes": path.stat().st_size,
+            "sha256": sha(path), "theorem_count": count, "roots": roots}
+
+
+def tools(project: Project, requested: list[str]):
+    paths = {}
+    for name in requested:
+        binary = {"lean4lean": "lean4lean", "nanoda": "nanoda_bin",
+                  "leanchecker": "leanchecker"}[name]
+        custom = os.environ.get("PROOFSPEED_" + name.upper())
+        path = Path(custom).resolve() if custom else project.bin / binary
+        if not path.is_file() or not os.access(path, os.X_OK):
+            raise Rejected("setup", f"missing checker {name}")
+        paths[name] = path
+    return paths
+
+
+def independent(project: Project, build: Build, roots: list[str],
+                paths: dict, *, validate=True) -> dict:
+    if not roots:
+        raise Rejected("export", "no public theorem roots")
+    receipt = {}
+    export = build.home / "closure.ndjson"
+    _, cost = project.run("export", [project.bin / "leanexport", project.module, "--", *roots],
+                          env=build.env, output=export)
+    receipt["export"] = cost
+    if validate:
+        receipt["export"].update(verify_export(export, roots, project.version))
+    config = build.home / "nanoda.json"
+    save(config, {"export_file_path": str(export), "permitted_axioms": FOUNDATIONS,
+                  "unpermitted_axiom_hard_error": True, "nat_extension": True,
+                  "string_extension": True, "print_success_message": True, "num_threads": 1})
+    for name, path in paths.items():
+        args = {"lean4lean": [path, project.module], "leanchecker": [path, "--from-export", export],
+                "nanoda": [path, config]}[name]
+        text, cost = project.run(name, args, env=build.env)
+        result = validate_log(name, text)
+        if name != "leanchecker":
+            cost["declarations"] = result
+        cost["accepted"] = True
+        if name == "nanoda":
+            # Reporting anomalies must remain visible even when type checking succeeds.
+            pretty = re.search(r"(\d+) pretty printer errors", text)
+            cost["pretty_printer_errors"] = int(pretty[1]) if pretty else None
+        receipt[name] = cost
+    return receipt
+
+
+def sample(project, build, roots, paths, *, validate):
+    kernel, cost = project.json("replay", [project.probe, "replay", build.olean], env=build.env)
+    return {"lean": {**cost, **kernel}, **independent(project, build, roots, paths, validate=validate)}
+
+
+def paired(project, builds, roots, paths, repeats, save_sample=None):
+    """Alternate the order. Each kernel measurement is in a fresh process."""
+    data = {name: [] for name in builds}
+    for i in range(repeats):
+        order = list(builds)
+        if i % 2:
+            order.reverse()
+        for name in order:
+            result = sample(project, builds[name], roots, paths, validate=(i == 0))
+            result["round"] = i + 1
+            result["position"] = order.index(name) + 1
+            data[name].append(result)
+            if save_sample:
+                save_sample(data)
+    return data
+
+
+def regression(before, after):
+    """Reject insufficient kernel gains and material time or RSS regressions.
+
+    Each guard uses a declared relative and absolute floor for scheduler noise.
+    Never use a source-length reduction as a proxy for a checking improvement.
+    """
+    if not before or len(before) != len(after):
+        return ["unpaired samples"]
+    reasons = []
+    for name in before[0]:
+        if name in {"round", "position"}:
+            continue
+        if any(name not in r for r in before + after):
+            return ["missing measurement"]
+        def pair(key):
+            return tuple(median(row[name][key] for row in rows) for rows in [before, after])
+        if name == "lean":
+            orig, cand = pair("kernel_ns")
+            if orig <= 0 or cand >= orig * 0.95:
+                reasons.append("kernel replay failed the 5% gain threshold")
+            a, b = pair("kernel_allocations")
+            if b >= a:
+                reasons.append("kernel allocations did not decrease")
+        a, b = pair("wall_ns")
+        if b > a + max(5_000_000, 0.10 * a):
+            reasons.append(f"{name} wall time regressed")
+        a, b = pair("peak_rss_bytes")
+        if b > a + max(1 << 20, 0.05 * a):
+            reasons.append(f"{name} peak RSS regressed")
+    return reasons

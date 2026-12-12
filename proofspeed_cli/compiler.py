@@ -1,0 +1,141 @@
+"""Compilation orchestration. All transformations are speculative."""
+from __future__ import annotations
+
+from dataclasses import asdict
+import os
+from pathlib import Path
+import platform
+import tempfile
+import time
+
+from . import __version__
+from .check import paired, public_roots, regression, tools
+from .optimize import affected, annotate, apply, proposals
+from .package import emit
+from .project import Project
+from .run import Rejected, read, save, sha
+
+
+def describe(project):
+    return dict(schema=1, proofspeed=__version__, module=project.module,
+                lean=project.version, pins=project.pin_hashes,
+                host=dict(system=platform.system(), machine=platform.machine(),
+                          cpu_count=os.cpu_count(), python=platform.python_version()),
+                cache=dict(imports="prebuilt", process="fresh", page_cache="uncontrolled",
+                           threads=1, checkpoint="not used for acceptance"))
+
+
+def inspect_source(project, build):
+    frontend, frontend_cost = project.source_profile(build.source)
+    data = annotate(project.profile(build), frontend)
+    frontend.pop("spans")
+    return dict(profile=data, source=build.stats(), compile=build.compile,
+                frontend={**frontend, "process": frontend_cost})
+
+
+def profile(project: Project, work: Path, *, fresh=False):
+    key, inputs = project.fingerprint()
+    checkpoint = work / "profiles" / (key + ".json")
+    if not fresh and inputs["trace"] and inputs["objects"] and checkpoint.exists():
+        data = read(checkpoint)
+        if data.get("inputs") == inputs:
+            return data, True
+    work.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=work, ignore_cleanup_errors=True) as tmp:
+        build = project.compile(project.file.read_bytes(), Path(tmp) / "original")
+        data = {**describe(project), **inspect_source(project, build), "inputs": inputs}
+        save(checkpoint, data)
+    return data, False
+
+
+def explain(data, limit=8):
+    rows = [r for r in data["profile"]["declarations"] if r["diagnostic"]]
+    for r in sorted(rows, key=lambda d: -d["diagnostic"]["allocations"])[:limit]:
+        diag = r["diagnostic"]
+        top = ", ".join(f"{i['constant']} × {i['count']}" for i in diag["reductions"][:4])
+        where = r.get("span") or {}
+        print(f"  {r['name']}  L{where.get('line', '?')}  {diag['allocations']:,} allocations"
+              f"  {r['value_nodes']} nodes  {diag['unfolds']:,} unfolds  {top}")
+
+
+def declaration_map(report):
+    original = report["original"]["profile"]["declarations"]
+    new = (report["candidate"] if report["accepted"] else report["original"])["profile"]
+    dest = {d["name"]: d for d in new["declarations"]}
+    rules = {e["name"]: e["rule"] for e in report["edits"]}
+    out = []
+    for d in original:
+        name = d["name"]
+        changed = report["accepted"] and name in report["contract"]["changed"]
+        out.append(dict(name=name, output=name, module=report["module"], kind=d["kind"],
+                        universes=d["universes"], type_hash=d["type_hash"],
+                        axioms_before=d["axioms"], axioms_after=dest[name]["axioms"],
+                        dependencies_before=d["local_dependencies"],
+                        dependencies_after=dest[name]["local_dependencies"],
+                        source=d.get("span"), emitted_source=dest[name].get("span"),
+                        changed=changed, rule=rules.get(name) if changed else None,
+                        original_nodes=d["value_nodes"], emitted_nodes=dest[name]["value_nodes"],
+                        kernel_replayed=d["kernel_replayed"]))
+    return out
+
+
+def build_package(project: Project, destination: Path, work: Path, *, engines,
+                  repeats, consumer=None, only=None, passes=None):
+    if destination.exists() or destination.is_symlink():
+        raise Rejected("output", f"choose a new output path, {destination} exists")
+    data = project.file.read_bytes()
+    work.mkdir(parents=True, exist_ok=True)
+    report = describe(project)
+    report.update(accepted=False, reasons=[], edits=[], rounds=repeats)
+    with tempfile.TemporaryDirectory(dir=work, ignore_cleanup_errors=True) as temp:
+        run = Path(temp)
+        journal = work / ("run-" + str(time.time_ns()) + ".json")
+        print(f"Checking original {project.module}", flush=True)
+        original = project.compile(data, run / "original")
+        report["original"] = inspect_source(project, original)
+        report["original"]["downstream"] = project.downstream(original, consumer)
+        profile = report["original"]["profile"]
+        roots = public_roots(profile)
+        save(journal, report)
+        edits = proposals(data, profile, only=only, passes=passes)
+        report["edits"] = [asdict(edit) for edit in edits]
+        report["affected"] = affected(profile, {x.name for x in edits})
+        candidate = apply(data, edits)
+        if not edits:
+            report["reasons"].append("no applicable proof-body rewrite")
+        else:
+            try:
+                print(f"Testing {len(edits)} rewrites in {len(report['affected'])} declarations", flush=True)
+                if not {"lean4lean", "nanoda"}.intersection(engines):
+                    raise Rejected("checker", "an independent implementation is required")
+                paths = tools(project, engines)
+                report["checkers"] = {n: sha(p) for n, p in paths.items()}
+                built = project.compile(candidate, run / "candidate")
+                report["contract"] = project.compare(original, built)
+                if not report["contract"]["changed"]:
+                    raise Rejected("contract", "identical elaborated proofs")
+                if not set(report["contract"]["changed"]).issubset(set(report["affected"])):
+                    raise Rejected("contract", "unrelated proof changed")
+                report["candidate"] = inspect_source(project, built)
+                if public_roots(report["candidate"]["profile"]) != roots:
+                    raise Rejected("contract", "changed public theorem roots")
+                report["candidate"]["downstream"] = project.downstream(built, consumer)
+                save(journal, report)
+                print(f"Replaying {len(roots)} roots in {repeats} fresh-process pairs", flush=True)
+
+                def checkpoint(samples):
+                    report["samples"] = samples
+                    save(journal, report)
+                samples = paired(project, {"original": original, "candidate": built}, roots,
+                                 paths, repeats, checkpoint)
+                report["reasons"] += regression(samples["original"], samples["candidate"])
+                report["accepted"] = not report["reasons"]
+            except Rejected as exc:
+                report["reasons"].append(f"{exc.stage} rejected the candidate")
+                report["failure"] = {"stage": exc.stage, "metrics": exc.metrics}
+                print(str(exc), flush=True)
+        report["declarations"] = declaration_map(report)
+        save(journal, report)
+        output = candidate if report["accepted"] else data
+        emit(project, report, data, output, destination, consumer)
+    return report

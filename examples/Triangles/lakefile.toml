@@ -1,0 +1,5 @@
+name = "triangles"
+version = "1.0.0"
+defaultTargets = ["Bench"]
+[[lean_lib]]
+name = "Bench"

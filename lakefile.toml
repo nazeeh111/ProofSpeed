@@ -1,0 +1,11 @@
+name = "proofspeed"
+version = "0.1.0"
+defaultTargets = ["ProofSpeed", "proofspeedProbe"]
+
+[[lean_lib]]
+name = "ProofSpeed"
+
+[[lean_exe]]
+name = "proofspeedProbe"
+root = "Main"
+supportInterpreter = true
