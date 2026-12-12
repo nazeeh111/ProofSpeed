@@ -1,0 +1,10 @@
+name = "FVSquad"
+defaultTargets = ["FVSquad"]
+
+[[lean_lib]]
+name = "FVSquad"
+roots = ["FVSquad.IsContinuousEnts"]
+moreLeanArgs = []
+[lean_lib.leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false

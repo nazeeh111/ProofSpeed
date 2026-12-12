@@ -1,0 +1,3 @@
+# A blank context line in a machine-applicable unified diff consists of one space.
+*.diff whitespace=-blank-at-eol
+*.ndjson.gz binary

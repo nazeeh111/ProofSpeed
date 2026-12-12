@@ -61,6 +61,7 @@ def parser():
     v.add_argument("--check", type=Path, help="additional consumer statements under the target import")
     v.add_argument("--engine", action="append", choices=["nanoda", "lean4lean", "leanchecker"])
     v.add_argument("--json", type=Path)
+    v.add_argument("--export", type=Path, help="write the checked theorem closure to a new .ndjson or .gz file")
     r = sub.add_parser("rollback", help="restore the original proof file in an emitted package")
     r.add_argument("package", type=Path)
     return cli
@@ -85,7 +86,10 @@ def main(argv=None):
             print(f"Index written to {target}")
             return 0 if report["complete"] else 1
         if args.command == "verify":
-            data = verify(project, args.package, work, args.engine or ["nanoda", "leanchecker"], args.check)
+            if args.export and args.json and args.export.resolve() == args.json.resolve():
+                raise Rejected("output", "use separate paths for the export and the JSON report")
+            data = verify(project, args.package, work, args.engine or ["nanoda", "leanchecker"],
+                          args.check, args.export)
             if args.json:
                 save(args.json, data)
             print(f"Verified {args.module} with {len(data['axioms'])} public theorem roots")

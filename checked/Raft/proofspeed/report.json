@@ -1,0 +1,3592 @@
+{
+  "accepted": true,
+  "baseline": {
+    "changed": [],
+    "checked": 18
+  },
+  "cache": {
+    "checkpoint": "not used for acceptance",
+    "imports": "prebuilt",
+    "page_cache": "uncontrolled",
+    "process": "fresh",
+    "threads": 1
+  },
+  "candidate": {
+    "compile": {
+      "exit_code": 0,
+      "peak_rss_bytes": 407339008,
+      "system_ns": 274927000,
+      "user_ns": 351155000,
+      "wall_ns": 7905189750
+    },
+    "downstream": {
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 401326080,
+        "system_ns": 280169000,
+        "user_ns": 240695000,
+        "wall_ns": 4712728833
+      },
+      "sha256": "021e4d0c811df9194ec7587e436765a488d9cca0a7abb19763e9b2db9bcc1005"
+    },
+    "frontend": {
+      "elaboration_ns": 2218809667,
+      "header_ns": 1170333,
+      "load_ns": 3175287167,
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 413663232,
+        "system_ns": 315233000,
+        "user_ns": 418381000,
+        "wall_ns": 7416980583
+      }
+    },
+    "profile": {
+      "closure_count": 986,
+      "count": 18,
+      "declarations": [
+        {
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "closure_allocations": 4495,
+          "diagnostic": {
+            "allocations": 3409,
+            "ns": 1074917,
+            "reductions": [
+              {
+                "constant": "List.rec",
+                "count": 5
+              },
+              {
+                "constant": "List.casesOn",
+                "count": 4
+              },
+              {
+                "constant": "Nat.decEq",
+                "count": 2
+              },
+              {
+                "constant": "HAdd.hAdd",
+                "count": 2
+              },
+              {
+                "constant": "instDecidableEqNat",
+                "count": 2
+              },
+              {
+                "constant": "List.getLast?.match_1",
+                "count": 2
+              },
+              {
+                "constant": "Add.add",
+                "count": 2
+              },
+              {
+                "constant": "Decidable.decide",
+                "count": 2
+              },
+              {
+                "constant": "BEq.beq",
+                "count": 2
+              },
+              {
+                "constant": "Option.rec",
+                "count": 2
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 2
+              },
+              {
+                "constant": "List.brecOn.go",
+                "count": 1
+              }
+            ],
+            "unfolds": 42
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts",
+            "FVSquad.IsContinuousEnts.ICE5_overlap_false._proof_1_2"
+          ],
+          "name": "FVSquad.IsContinuousEnts.ICE5_overlap_false",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 4057,
+            "body_start": 3917,
+            "column": 8,
+            "end": 4057,
+            "line": 88,
+            "name": "FVSquad.IsContinuousEnts.ICE5_overlap_false",
+            "start": 3665,
+            "tactics": [
+              {
+                "end": 3945,
+                "start": 3922,
+                "tactic": "simp"
+              }
+            ]
+          },
+          "type_hash": "1103066833",
+          "type_nodes": 30,
+          "universes": [],
+          "value_hash": "2056129403",
+          "value_nodes": 99
+        },
+        {
+          "axioms": [],
+          "closure_allocations": 456,
+          "diagnostic": {
+            "allocations": 456,
+            "ns": 121708,
+            "reductions": [
+              {
+                "constant": "Not",
+                "count": 1
+              },
+              {
+                "constant": "Ne",
+                "count": 1
+              },
+              {
+                "constant": "outParam",
+                "count": 1
+              }
+            ],
+            "unfolds": 3
+          },
+          "internal": true,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [],
+          "name": "FVSquad.IsContinuousEnts.ICE4_gap_false._proof_1_2",
+          "owner_lines": [
+            78
+          ],
+          "owners": [
+            "FVSquad.IsContinuousEnts.ICE4_gap_false"
+          ],
+          "private": false,
+          "span": null,
+          "type_hash": "2825361261",
+          "type_nodes": 39,
+          "universes": [],
+          "value_hash": "20090825",
+          "value_nodes": 46
+        },
+        {
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "closure_allocations": 12113,
+          "diagnostic": {
+            "allocations": 3273,
+            "ns": 763209,
+            "reductions": [
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 4
+              },
+              {
+                "constant": "Option.rec",
+                "count": 4
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+                "count": 2
+              },
+              {
+                "constant": "Option.casesOn",
+                "count": 2
+              },
+              {
+                "constant": "List.casesOn",
+                "count": 2
+              },
+              {
+                "constant": "List.getLast?.match_1",
+                "count": 2
+              },
+              {
+                "constant": "Option.ctorIdx",
+                "count": 2
+              },
+              {
+                "constant": "Bool.rec",
+                "count": 1
+              },
+              {
+                "constant": "outParam",
+                "count": 1
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts",
+                "count": 1
+              },
+              {
+                "constant": "List.rec",
+                "count": 1
+              },
+              {
+                "constant": "List.head?",
+                "count": 1
+              }
+            ],
+            "unfolds": 24
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts",
+            "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.eq_2"
+          ],
+          "name": "FVSquad.IsContinuousEnts.ICE2_empty_ents_true",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 2991,
+            "body_start": 2963,
+            "column": 8,
+            "end": 2991,
+            "line": 64,
+            "name": "FVSquad.IsContinuousEnts.ICE2_empty_ents_true",
+            "start": 2783,
+            "tactics": [
+              {
+                "end": 2991,
+                "start": 2968,
+                "tactic": "simp"
+              }
+            ]
+          },
+          "type_hash": "1998393599",
+          "type_nodes": 16,
+          "universes": [],
+          "value_hash": "2717505514",
+          "value_nodes": 190
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "closure_allocations": 1109,
+          "diagnostic": {
+            "allocations": 1109,
+            "ns": 402916,
+            "reductions": [
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 2
+              },
+              {
+                "constant": "Option.rec",
+                "count": 2
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+                "count": 1
+              }
+            ],
+            "unfolds": 5
+          },
+          "internal": true,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+          ],
+          "name": "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.eq_1",
+          "owner_lines": [],
+          "owners": [],
+          "private": true,
+          "span": null,
+          "type_hash": "573182048",
+          "type_nodes": 45,
+          "universes": [
+            "u_1"
+          ],
+          "value_hash": "1922641154",
+          "value_nodes": 42
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "closure_allocations": 2648,
+          "diagnostic": {
+            "allocations": 2648,
+            "ns": 716917,
+            "reductions": [
+              {
+                "constant": "Option.rec",
+                "count": 3
+              },
+              {
+                "constant": "Option.casesOn",
+                "count": 2
+              },
+              {
+                "constant": "OfNat.ofNat",
+                "count": 2
+              },
+              {
+                "constant": "Ne",
+                "count": 2
+              },
+              {
+                "constant": "Nat.hasNotBit",
+                "count": 2
+              },
+              {
+                "constant": "Option.ctorIdx",
+                "count": 2
+              },
+              {
+                "constant": "instOfNatNat",
+                "count": 1
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 1
+              }
+            ],
+            "unfolds": 15
+          },
+          "internal": true,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1"
+          ],
+          "name": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1.else_eq",
+          "owner_lines": [
+            64
+          ],
+          "owners": [
+            "FVSquad.IsContinuousEnts.ICE2_empty_ents_true"
+          ],
+          "private": false,
+          "span": null,
+          "type_hash": "449603360",
+          "type_nodes": 47,
+          "universes": [
+            "u_1",
+            "u"
+          ],
+          "value_hash": "689357327",
+          "value_nodes": 220
+        },
+        {
+          "axioms": [],
+          "closure_allocations": 1086,
+          "diagnostic": {
+            "allocations": 1086,
+            "ns": 109170791,
+            "reductions": [
+              {
+                "constant": "Nat.rec",
+                "count": 4
+              },
+              {
+                "constant": "Nat.add.match_1",
+                "count": 2
+              },
+              {
+                "constant": "Nat.add._f",
+                "count": 2
+              },
+              {
+                "constant": "Nat.casesOn",
+                "count": 2
+              },
+              {
+                "constant": "Nat.brecOn.go",
+                "count": 1
+              },
+              {
+                "constant": "OfNat.ofNat",
+                "count": 1
+              },
+              {
+                "constant": "instAddNat",
+                "count": 1
+              },
+              {
+                "constant": "instHAdd",
+                "count": 1
+              },
+              {
+                "constant": "HAdd.hAdd",
+                "count": 1
+              },
+              {
+                "constant": "outParam",
+                "count": 1
+              },
+              {
+                "constant": "Ne",
+                "count": 1
+              },
+              {
+                "constant": "Add.add",
+                "count": 1
+              }
+            ],
+            "unfolds": 22
+          },
+          "internal": true,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [],
+          "name": "FVSquad.IsContinuousEnts.ICE5_overlap_false._proof_1_2",
+          "owner_lines": [
+            88
+          ],
+          "owners": [
+            "FVSquad.IsContinuousEnts.ICE5_overlap_false"
+          ],
+          "private": false,
+          "span": null,
+          "type_hash": "2261803492",
+          "type_nodes": 37,
+          "universes": [],
+          "value_hash": "2689326358",
+          "value_nodes": 48
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "closure_allocations": 1190,
+          "diagnostic": {
+            "allocations": 1190,
+            "ns": 337500,
+            "reductions": [
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 2
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+                "count": 2
+              },
+              {
+                "constant": "List.casesOn",
+                "count": 1
+              },
+              {
+                "constant": "outParam",
+                "count": 1
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts",
+                "count": 1
+              },
+              {
+                "constant": "List.getLast?.match_1",
+                "count": 1
+              },
+              {
+                "constant": "List.getLast?",
+                "count": 1
+              }
+            ],
+            "unfolds": 9
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts",
+            "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+          ],
+          "name": "FVSquad.IsContinuousEnts.isContinuousEnts.eq_1",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": null,
+          "type_hash": "2304678472",
+          "type_nodes": 63,
+          "universes": [],
+          "value_hash": "1539690836",
+          "value_nodes": 14
+        },
+        {
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "closure_allocations": 3889,
+          "diagnostic": {
+            "allocations": 3433,
+            "ns": 750792,
+            "reductions": [
+              {
+                "constant": "List.rec",
+                "count": 5
+              },
+              {
+                "constant": "List.casesOn",
+                "count": 4
+              },
+              {
+                "constant": "Nat.decEq",
+                "count": 2
+              },
+              {
+                "constant": "HAdd.hAdd",
+                "count": 2
+              },
+              {
+                "constant": "instDecidableEqNat",
+                "count": 2
+              },
+              {
+                "constant": "List.getLast?.match_1",
+                "count": 2
+              },
+              {
+                "constant": "Add.add",
+                "count": 2
+              },
+              {
+                "constant": "Decidable.decide",
+                "count": 2
+              },
+              {
+                "constant": "BEq.beq",
+                "count": 2
+              },
+              {
+                "constant": "Option.rec",
+                "count": 2
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 2
+              },
+              {
+                "constant": "List.brecOn.go",
+                "count": 1
+              }
+            ],
+            "unfolds": 42
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts",
+            "FVSquad.IsContinuousEnts.ICE4_gap_false._proof_1_2"
+          ],
+          "name": "FVSquad.IsContinuousEnts.ICE4_gap_false",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 3624,
+            "body_start": 3504,
+            "column": 8,
+            "end": 3624,
+            "line": 78,
+            "name": "FVSquad.IsContinuousEnts.ICE4_gap_false",
+            "start": 3295,
+            "tactics": [
+              {
+                "end": 3532,
+                "start": 3509,
+                "tactic": "simp"
+              }
+            ]
+          },
+          "type_hash": "1038113341",
+          "type_nodes": 48,
+          "universes": [],
+          "value_hash": "1281155466",
+          "value_nodes": 102
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "closure_allocations": 5095,
+          "diagnostic": {
+            "allocations": 5095,
+            "ns": 2853292,
+            "reductions": [
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 6
+              },
+              {
+                "constant": "List.rec",
+                "count": 5
+              },
+              {
+                "constant": "List.casesOn",
+                "count": 5
+              },
+              {
+                "constant": "Option.rec",
+                "count": 5
+              },
+              {
+                "constant": "List.getLast?.match_1",
+                "count": 3
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+                "count": 3
+              },
+              {
+                "constant": "instDecidableEqNat",
+                "count": 2
+              },
+              {
+                "constant": "Nat.decEq",
+                "count": 2
+              },
+              {
+                "constant": "HAdd.hAdd",
+                "count": 2
+              },
+              {
+                "constant": "Decidable.decide",
+                "count": 2
+              },
+              {
+                "constant": "BEq.beq",
+                "count": 2
+              },
+              {
+                "constant": "Add.add",
+                "count": 2
+              }
+            ],
+            "unfolds": 62
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts",
+            "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+          ],
+          "name": "FVSquad.IsContinuousEnts.ICE6_characterisation",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 4416,
+            "body_start": 4388,
+            "column": 8,
+            "end": 4416,
+            "line": 98,
+            "name": "FVSquad.IsContinuousEnts.ICE6_characterisation",
+            "start": 4133,
+            "tactics": [
+              {
+                "end": 4416,
+                "start": 4393,
+                "tactic": "simp"
+              }
+            ]
+          },
+          "type_hash": "2588463253",
+          "type_nodes": 66,
+          "universes": [],
+          "value_hash": "2611772464",
+          "value_nodes": 140
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "closure_allocations": 659,
+          "diagnostic": {
+            "allocations": 659,
+            "ns": 196209,
+            "reductions": [
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+                "count": 1
+              },
+              {
+                "constant": "Option.rec",
+                "count": 1
+              },
+              {
+                "constant": "List.casesOn",
+                "count": 1
+              },
+              {
+                "constant": "List.getLast?.match_1",
+                "count": 1
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts",
+                "count": 1
+              },
+              {
+                "constant": "List.rec",
+                "count": 1
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 1
+              },
+              {
+                "constant": "List.getLast?",
+                "count": 1
+              }
+            ],
+            "unfolds": 8
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts"
+          ],
+          "name": "FVSquad.IsContinuousEnts.ICE1_empty_msg_true",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 2731,
+            "body_start": 2723,
+            "column": 8,
+            "end": 2731,
+            "line": 57,
+            "name": "FVSquad.IsContinuousEnts.ICE1_empty_msg_true",
+            "start": 2550,
+            "tactics": []
+          },
+          "type_hash": "1297052800",
+          "type_nodes": 16,
+          "universes": [],
+          "value_hash": "1935108054",
+          "value_nodes": 14
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "diagnostic": null,
+          "internal": true,
+          "kernel_replayed": true,
+          "kind": "definition",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1"
+          ],
+          "name": "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.splitter",
+          "owner_lines": [],
+          "owners": [],
+          "private": true,
+          "span": null,
+          "type_hash": "847847927",
+          "type_nodes": 41,
+          "universes": [
+            "u_1"
+          ],
+          "value_hash": "1052882000",
+          "value_nodes": 171
+        },
+        {
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "closure_allocations": 3755,
+          "diagnostic": {
+            "allocations": 3755,
+            "ns": 8770667,
+            "reductions": [
+              {
+                "constant": "List.rec",
+                "count": 5
+              },
+              {
+                "constant": "List.casesOn",
+                "count": 4
+              },
+              {
+                "constant": "Nat.decEq",
+                "count": 2
+              },
+              {
+                "constant": "HAdd.hAdd",
+                "count": 2
+              },
+              {
+                "constant": "instDecidableEqNat",
+                "count": 2
+              },
+              {
+                "constant": "List.getLast?.match_1",
+                "count": 2
+              },
+              {
+                "constant": "Add.add",
+                "count": 2
+              },
+              {
+                "constant": "Decidable.decide",
+                "count": 2
+              },
+              {
+                "constant": "BEq.beq",
+                "count": 2
+              },
+              {
+                "constant": "Option.rec",
+                "count": 2
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 2
+              },
+              {
+                "constant": "List.brecOn.go",
+                "count": 1
+              }
+            ],
+            "unfolds": 40
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts"
+          ],
+          "name": "FVSquad.IsContinuousEnts.ICE3_singleton_consecutive",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 3258,
+            "body_start": 3227,
+            "column": 8,
+            "end": 3258,
+            "line": 71,
+            "name": "FVSquad.IsContinuousEnts.ICE3_singleton_consecutive",
+            "start": 3050,
+            "tactics": [
+              {
+                "end": 3258,
+                "start": 3232,
+                "tactic": "simp"
+              }
+            ]
+          },
+          "type_hash": "1478021721",
+          "type_nodes": 45,
+          "universes": [],
+          "value_hash": "319822404",
+          "value_nodes": 136
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "diagnostic": null,
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "definition",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+          ],
+          "name": "FVSquad.IsContinuousEnts.isContinuousEnts",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": null,
+          "type_hash": "734219583",
+          "type_nodes": 6,
+          "universes": [],
+          "value_hash": "734306740",
+          "value_nodes": 56
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "closure_allocations": 6402,
+          "diagnostic": {
+            "allocations": 6402,
+            "ns": 26914209,
+            "reductions": [
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 10
+              },
+              {
+                "constant": "List.casesOn",
+                "count": 9
+              },
+              {
+                "constant": "List.rec",
+                "count": 8
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+                "count": 6
+              },
+              {
+                "constant": "Option.rec",
+                "count": 5
+              },
+              {
+                "constant": "List.getLast?.match_1",
+                "count": 5
+              },
+              {
+                "constant": "BEq.beq",
+                "count": 4
+              },
+              {
+                "constant": "Add.add",
+                "count": 4
+              },
+              {
+                "constant": "Decidable.decide",
+                "count": 4
+              },
+              {
+                "constant": "HAdd.hAdd",
+                "count": 4
+              },
+              {
+                "constant": "List.brecOn.go",
+                "count": 3
+              },
+              {
+                "constant": "List.getLast?",
+                "count": 3
+              }
+            ],
+            "unfolds": 90
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts",
+            "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+          ],
+          "name": "FVSquad.IsContinuousEnts.ICE7_only_last_matters",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 4771,
+            "body_start": 4743,
+            "column": 8,
+            "end": 4771,
+            "line": 105,
+            "name": "FVSquad.IsContinuousEnts.ICE7_only_last_matters",
+            "start": 4478,
+            "tactics": [
+              {
+                "end": 4771,
+                "start": 4748,
+                "tactic": "simp"
+              }
+            ]
+          },
+          "type_hash": "2682899261",
+          "type_nodes": 37,
+          "universes": [],
+          "value_hash": "3815577852",
+          "value_nodes": 140
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "diagnostic": null,
+          "internal": true,
+          "kernel_replayed": true,
+          "kind": "definition",
+          "local_dependencies": [],
+          "name": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": null,
+          "type_hash": "2334663261",
+          "type_nodes": 29,
+          "universes": [
+            "u_1",
+            "u"
+          ],
+          "value_hash": "1385501301",
+          "value_nodes": 88
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "closure_allocations": 6192,
+          "diagnostic": {
+            "allocations": 6192,
+            "ns": 1402167,
+            "reductions": [
+              {
+                "constant": "Option.rec",
+                "count": 7
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 6
+              },
+              {
+                "constant": "OfNat.ofNat",
+                "count": 2
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+                "count": 1
+              },
+              {
+                "constant": "Option.casesOn",
+                "count": 1
+              },
+              {
+                "constant": "Option.ctorIdx",
+                "count": 1
+              },
+              {
+                "constant": "Nat.hasNotBit",
+                "count": 1
+              },
+              {
+                "constant": "instOfNatNat",
+                "count": 1
+              },
+              {
+                "constant": "Ne",
+                "count": 1
+              }
+            ],
+            "unfolds": 21
+          },
+          "internal": true,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+            "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+            "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1.else_eq"
+          ],
+          "name": "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.eq_2",
+          "owner_lines": [
+            64
+          ],
+          "owners": [
+            "FVSquad.IsContinuousEnts.ICE2_empty_ents_true"
+          ],
+          "private": true,
+          "span": null,
+          "type_hash": "4119185371",
+          "type_nodes": 53,
+          "universes": [
+            "u_1"
+          ],
+          "value_hash": "1159450840",
+          "value_nodes": 440
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "diagnostic": null,
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "definition",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1"
+          ],
+          "name": "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": null,
+          "type_hash": "2693345108",
+          "type_nodes": 31,
+          "universes": [
+            "u_1"
+          ],
+          "value_hash": "817349552",
+          "value_nodes": 63
+        },
+        {
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "closure_allocations": 3440,
+          "diagnostic": {
+            "allocations": 3440,
+            "ns": 871625,
+            "reductions": [
+              {
+                "constant": "List.rec",
+                "count": 5
+              },
+              {
+                "constant": "List.casesOn",
+                "count": 4
+              },
+              {
+                "constant": "Nat.decEq",
+                "count": 2
+              },
+              {
+                "constant": "HAdd.hAdd",
+                "count": 2
+              },
+              {
+                "constant": "instDecidableEqNat",
+                "count": 2
+              },
+              {
+                "constant": "List.getLast?.match_1",
+                "count": 2
+              },
+              {
+                "constant": "Add.add",
+                "count": 2
+              },
+              {
+                "constant": "Decidable.decide",
+                "count": 2
+              },
+              {
+                "constant": "BEq.beq",
+                "count": 2
+              },
+              {
+                "constant": "Option.rec",
+                "count": 2
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 2
+              },
+              {
+                "constant": "List.brecOn.go",
+                "count": 1
+              }
+            ],
+            "unfolds": 40
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts"
+          ],
+          "name": "FVSquad.IsContinuousEnts.ICE8_canonical",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 5033,
+            "body_start": 5005,
+            "column": 8,
+            "end": 5033,
+            "line": 113,
+            "name": "FVSquad.IsContinuousEnts.ICE8_canonical",
+            "start": 4859,
+            "tactics": [
+              {
+                "end": 5033,
+                "start": 5010,
+                "tactic": "simp"
+              }
+            ]
+          },
+          "type_hash": "1133575636",
+          "type_nodes": 38,
+          "universes": [],
+          "value_hash": "3741629886",
+          "value_nodes": 101
+        }
+      ],
+      "import_ns": 2463359791,
+      "imports": [
+        "Init",
+        "Init"
+      ],
+      "kernel_allocations": 54359,
+      "kernel_ns": 348702708,
+      "lean": "4.36.0",
+      "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 365592576,
+        "system_ns": 267130000,
+        "user_ns": 248244000,
+        "wall_ns": 5026407667
+      },
+      "read_ns": 1047250,
+      "replayed": 18
+    },
+    "source": {
+      "bytes": 5218,
+      "lines": 120,
+      "olean_bytes": 93824,
+      "sha256": "272cdcaf9b58e7d706b8dedf759584769d85510c6a6454265da90ae5ce312378"
+    }
+  },
+  "checkers": {
+    "lean4lean": "454b4052c097e63d0bc2ff493532e80d7fabd22f45769320db3cf48f2cb7991d",
+    "leanchecker": "30ef5b70a29002c8835d6a44979876daad8c75380b7a95c05720750f403a0092",
+    "nanoda": "85daddc584afe0d8fa28e18d4c566219bc3c8ddd8b0d43b90285a8f5b35faf2c"
+  },
+  "contract": {
+    "changed": [
+      "FVSquad.IsContinuousEnts.ICE4_gap_false._proof_1_2",
+      "FVSquad.IsContinuousEnts.ICE5_overlap_false._proof_1_2",
+      "FVSquad.IsContinuousEnts.ICE1_empty_msg_true"
+    ],
+    "checked": 18
+  },
+  "declarations": [
+    {
+      "axioms_after": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_before": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "changed": false,
+      "dependencies_after": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts",
+        "FVSquad.IsContinuousEnts.ICE5_overlap_false._proof_1_2"
+      ],
+      "dependencies_before": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts",
+        "FVSquad.IsContinuousEnts.ICE5_overlap_false._proof_1_2"
+      ],
+      "emitted_nodes": 99,
+      "emitted_source": {
+        "body_end": 4057,
+        "body_start": 3917,
+        "column": 8,
+        "end": 4057,
+        "line": 88,
+        "name": "FVSquad.IsContinuousEnts.ICE5_overlap_false",
+        "start": 3665,
+        "tactics": [
+          {
+            "end": 3945,
+            "start": 3922,
+            "tactic": "simp"
+          }
+        ]
+      },
+      "kernel_replayed": true,
+      "kind": "theorem",
+      "module": "FVSquad.IsContinuousEnts",
+      "name": "FVSquad.IsContinuousEnts.ICE5_overlap_false",
+      "original_nodes": 99,
+      "output": "FVSquad.IsContinuousEnts.ICE5_overlap_false",
+      "owners": [],
+      "rule": null,
+      "source": {
+        "body_end": 3889,
+        "body_start": 3853,
+        "column": 8,
+        "end": 3889,
+        "line": 87,
+        "name": "FVSquad.IsContinuousEnts.ICE5_overlap_false",
+        "start": 3601,
+        "tactics": [
+          {
+            "end": 3881,
+            "start": 3858,
+            "tactic": "simp"
+          },
+          {
+            "end": 3889,
+            "start": 3884,
+            "tactic": "omega"
+          }
+        ]
+      },
+      "type_hash": "1103066833",
+      "universes": []
+    },
+    {
+      "axioms_after": [],
+      "axioms_before": [
+        "propext",
+        "Quot.sound"
+      ],
+      "changed": true,
+      "dependencies_after": [],
+      "dependencies_before": [],
+      "emitted_nodes": 46,
+      "emitted_source": null,
+      "kernel_replayed": true,
+      "kind": "theorem",
+      "module": "FVSquad.IsContinuousEnts",
+      "name": "FVSquad.IsContinuousEnts.ICE4_gap_false._proof_1_2",
+      "original_nodes": 402,
+      "output": "FVSquad.IsContinuousEnts.ICE4_gap_false._proof_1_2",
+      "owners": [
+        "FVSquad.IsContinuousEnts.ICE4_gap_false"
+      ],
+      "rule": "certificate",
+      "source": null,
+      "type_hash": "2825361261",
+      "universes": []
+    },
+    {
+      "axioms_after": [
+        "propext",
+        "Quot.sound"
+      ],
+      "axioms_before": [
+        "propext",
+        "Quot.sound"
+      ],
+      "changed": false,
+      "dependencies_after": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts",
+        "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.eq_2"
+      ],
+      "dependencies_before": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts",
+        "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.eq_2"
+      ],
+      "emitted_nodes": 190,
+      "emitted_source": {
+        "body_end": 2991,
+        "body_start": 2963,
+        "column": 8,
+        "end": 2991,
+        "line": 64,
+        "name": "FVSquad.IsContinuousEnts.ICE2_empty_ents_true",
+        "start": 2783,
+        "tactics": [
+          {
+            "end": 2991,
+            "start": 2968,
+            "tactic": "simp"
+          }
+        ]
+      },
+      "kernel_replayed": true,
+      "kind": "theorem",
+      "module": "FVSquad.IsContinuousEnts",
+      "name": "FVSquad.IsContinuousEnts.ICE2_empty_ents_true",
+      "original_nodes": 190,
+      "output": "FVSquad.IsContinuousEnts.ICE2_empty_ents_true",
+      "owners": [],
+      "rule": null,
+      "source": {
+        "body_end": 3011,
+        "body_start": 2983,
+        "column": 8,
+        "end": 3011,
+        "line": 64,
+        "name": "FVSquad.IsContinuousEnts.ICE2_empty_ents_true",
+        "start": 2803,
+        "tactics": [
+          {
+            "end": 3011,
+            "start": 2988,
+            "tactic": "simp"
+          }
+        ]
+      },
+      "type_hash": "1998393599",
+      "universes": []
+    },
+    {
+      "axioms_after": [
+        "propext"
+      ],
+      "axioms_before": [
+        "propext"
+      ],
+      "changed": false,
+      "dependencies_after": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+      ],
+      "dependencies_before": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+      ],
+      "emitted_nodes": 42,
+      "emitted_source": null,
+      "kernel_replayed": true,
+      "kind": "theorem",
+      "module": "FVSquad.IsContinuousEnts",
+      "name": "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.eq_1",
+      "original_nodes": 42,
+      "output": "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.eq_1",
+      "owners": [],
+      "rule": null,
+      "source": null,
+      "type_hash": "573182048",
+      "universes": [
+        "u_1"
+      ]
+    },
+    {
+      "axioms_after": [
+        "propext"
+      ],
+      "axioms_before": [
+        "propext"
+      ],
+      "changed": false,
+      "dependencies_after": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1"
+      ],
+      "dependencies_before": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1"
+      ],
+      "emitted_nodes": 220,
+      "emitted_source": null,
+      "kernel_replayed": true,
+      "kind": "theorem",
+      "module": "FVSquad.IsContinuousEnts",
+      "name": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1.else_eq",
+      "original_nodes": 220,
+      "output": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1.else_eq",
+      "owners": [
+        "FVSquad.IsContinuousEnts.ICE2_empty_ents_true"
+      ],
+      "rule": null,
+      "source": null,
+      "type_hash": "449603360",
+      "universes": [
+        "u_1",
+        "u"
+      ]
+    },
+    {
+      "axioms_after": [],
+      "axioms_before": [
+        "propext",
+        "Quot.sound"
+      ],
+      "changed": true,
+      "dependencies_after": [],
+      "dependencies_before": [],
+      "emitted_nodes": 48,
+      "emitted_source": null,
+      "kernel_replayed": true,
+      "kind": "theorem",
+      "module": "FVSquad.IsContinuousEnts",
+      "name": "FVSquad.IsContinuousEnts.ICE5_overlap_false._proof_1_2",
+      "original_nodes": 346,
+      "output": "FVSquad.IsContinuousEnts.ICE5_overlap_false._proof_1_2",
+      "owners": [
+        "FVSquad.IsContinuousEnts.ICE5_overlap_false"
+      ],
+      "rule": "certificate",
+      "source": null,
+      "type_hash": "2261803492",
+      "universes": []
+    },
+    {
+      "axioms_after": [
+        "propext"
+      ],
+      "axioms_before": [
+        "propext"
+      ],
+      "changed": false,
+      "dependencies_after": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts",
+        "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+      ],
+      "dependencies_before": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts",
+        "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+      ],
+      "emitted_nodes": 14,
+      "emitted_source": null,
+      "kernel_replayed": true,
+      "kind": "theorem",
+      "module": "FVSquad.IsContinuousEnts",
+      "name": "FVSquad.IsContinuousEnts.isContinuousEnts.eq_1",
+      "original_nodes": 14,
+      "output": "FVSquad.IsContinuousEnts.isContinuousEnts.eq_1",
+      "owners": [],
+      "rule": null,
+      "source": null,
+      "type_hash": "2304678472",
+      "universes": []
+    },
+    {
+      "axioms_after": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_before": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "changed": false,
+      "dependencies_after": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts",
+        "FVSquad.IsContinuousEnts.ICE4_gap_false._proof_1_2"
+      ],
+      "dependencies_before": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts",
+        "FVSquad.IsContinuousEnts.ICE4_gap_false._proof_1_2"
+      ],
+      "emitted_nodes": 102,
+      "emitted_source": {
+        "body_end": 3624,
+        "body_start": 3504,
+        "column": 8,
+        "end": 3624,
+        "line": 78,
+        "name": "FVSquad.IsContinuousEnts.ICE4_gap_false",
+        "start": 3295,
+        "tactics": [
+          {
+            "end": 3532,
+            "start": 3509,
+            "tactic": "simp"
+          }
+        ]
+      },
+      "kernel_replayed": true,
+      "kind": "theorem",
+      "module": "FVSquad.IsContinuousEnts",
+      "name": "FVSquad.IsContinuousEnts.ICE4_gap_false",
+      "original_nodes": 102,
+      "output": "FVSquad.IsContinuousEnts.ICE4_gap_false",
+      "owners": [],
+      "rule": null,
+      "source": {
+        "body_end": 3560,
+        "body_start": 3524,
+        "column": 8,
+        "end": 3560,
+        "line": 78,
+        "name": "FVSquad.IsContinuousEnts.ICE4_gap_false",
+        "start": 3315,
+        "tactics": [
+          {
+            "end": 3552,
+            "start": 3529,
+            "tactic": "simp"
+          },
+          {
+            "end": 3560,
+            "start": 3555,
+            "tactic": "omega"
+          }
+        ]
+      },
+      "type_hash": "1038113341",
+      "universes": []
+    },
+    {
+      "axioms_after": [
+        "propext"
+      ],
+      "axioms_before": [
+        "propext"
+      ],
+      "changed": false,
+      "dependencies_after": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts",
+        "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+      ],
+      "dependencies_before": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts",
+        "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+      ],
+      "emitted_nodes": 140,
+      "emitted_source": {
+        "body_end": 4416,
+        "body_start": 4388,
+        "column": 8,
+        "end": 4416,
+        "line": 98,
+        "name": "FVSquad.IsContinuousEnts.ICE6_characterisation",
+        "start": 4133,
+        "tactics": [
+          {
+            "end": 4416,
+            "start": 4393,
+            "tactic": "simp"
+          }
+        ]
+      },
+      "kernel_replayed": true,
+      "kind": "theorem",
+      "module": "FVSquad.IsContinuousEnts",
+      "name": "FVSquad.IsContinuousEnts.ICE6_characterisation",
+      "original_nodes": 140,
+      "output": "FVSquad.IsContinuousEnts.ICE6_characterisation",
+      "owners": [],
+      "rule": null,
+      "source": {
+        "body_end": 4248,
+        "body_start": 4220,
+        "column": 8,
+        "end": 4248,
+        "line": 96,
+        "name": "FVSquad.IsContinuousEnts.ICE6_characterisation",
+        "start": 3965,
+        "tactics": [
+          {
+            "end": 4248,
+            "start": 4225,
+            "tactic": "simp"
+          }
+        ]
+      },
+      "type_hash": "2588463253",
+      "universes": []
+    },
+    {
+      "axioms_after": [
+        "propext"
+      ],
+      "axioms_before": [
+        "propext"
+      ],
+      "changed": true,
+      "dependencies_after": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts"
+      ],
+      "dependencies_before": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts"
+      ],
+      "emitted_nodes": 14,
+      "emitted_source": {
+        "body_end": 2731,
+        "body_start": 2723,
+        "column": 8,
+        "end": 2731,
+        "line": 57,
+        "name": "FVSquad.IsContinuousEnts.ICE1_empty_msg_true",
+        "start": 2550,
+        "tactics": []
+      },
+      "kernel_replayed": true,
+      "kind": "theorem",
+      "module": "FVSquad.IsContinuousEnts",
+      "name": "FVSquad.IsContinuousEnts.ICE1_empty_msg_true",
+      "original_nodes": 16,
+      "output": "FVSquad.IsContinuousEnts.ICE1_empty_msg_true",
+      "owners": [],
+      "rule": "certificate",
+      "source": {
+        "body_end": 2751,
+        "body_start": 2723,
+        "column": 8,
+        "end": 2751,
+        "line": 57,
+        "name": "FVSquad.IsContinuousEnts.ICE1_empty_msg_true",
+        "start": 2550,
+        "tactics": [
+          {
+            "end": 2751,
+            "start": 2728,
+            "tactic": "simp"
+          }
+        ]
+      },
+      "type_hash": "1297052800",
+      "universes": []
+    },
+    {
+      "axioms_after": [
+        "propext"
+      ],
+      "axioms_before": [
+        "propext"
+      ],
+      "changed": false,
+      "dependencies_after": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1"
+      ],
+      "dependencies_before": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1"
+      ],
+      "emitted_nodes": 171,
+      "emitted_source": null,
+      "kernel_replayed": true,
+      "kind": "definition",
+      "module": "FVSquad.IsContinuousEnts",
+      "name": "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.splitter",
+      "original_nodes": 171,
+      "output": "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.splitter",
+      "owners": [],
+      "rule": null,
+      "source": null,
+      "type_hash": "847847927",
+      "universes": [
+        "u_1"
+      ]
+    },
+    {
+      "axioms_after": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_before": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "changed": false,
+      "dependencies_after": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts"
+      ],
+      "dependencies_before": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts"
+      ],
+      "emitted_nodes": 136,
+      "emitted_source": {
+        "body_end": 3258,
+        "body_start": 3227,
+        "column": 8,
+        "end": 3258,
+        "line": 71,
+        "name": "FVSquad.IsContinuousEnts.ICE3_singleton_consecutive",
+        "start": 3050,
+        "tactics": [
+          {
+            "end": 3258,
+            "start": 3232,
+            "tactic": "simp"
+          }
+        ]
+      },
+      "kernel_replayed": true,
+      "kind": "theorem",
+      "module": "FVSquad.IsContinuousEnts",
+      "name": "FVSquad.IsContinuousEnts.ICE3_singleton_consecutive",
+      "original_nodes": 136,
+      "output": "FVSquad.IsContinuousEnts.ICE3_singleton_consecutive",
+      "owners": [],
+      "rule": null,
+      "source": {
+        "body_end": 3278,
+        "body_start": 3247,
+        "column": 8,
+        "end": 3278,
+        "line": 71,
+        "name": "FVSquad.IsContinuousEnts.ICE3_singleton_consecutive",
+        "start": 3070,
+        "tactics": [
+          {
+            "end": 3278,
+            "start": 3252,
+            "tactic": "simp"
+          }
+        ]
+      },
+      "type_hash": "1478021721",
+      "universes": []
+    },
+    {
+      "axioms_after": [
+        "propext"
+      ],
+      "axioms_before": [
+        "propext"
+      ],
+      "changed": false,
+      "dependencies_after": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+      ],
+      "dependencies_before": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+      ],
+      "emitted_nodes": 56,
+      "emitted_source": null,
+      "kernel_replayed": true,
+      "kind": "definition",
+      "module": "FVSquad.IsContinuousEnts",
+      "name": "FVSquad.IsContinuousEnts.isContinuousEnts",
+      "original_nodes": 56,
+      "output": "FVSquad.IsContinuousEnts.isContinuousEnts",
+      "owners": [],
+      "rule": null,
+      "source": null,
+      "type_hash": "734219583",
+      "universes": []
+    },
+    {
+      "axioms_after": [
+        "propext"
+      ],
+      "axioms_before": [
+        "propext"
+      ],
+      "changed": false,
+      "dependencies_after": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts",
+        "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+      ],
+      "dependencies_before": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts",
+        "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+      ],
+      "emitted_nodes": 140,
+      "emitted_source": {
+        "body_end": 4771,
+        "body_start": 4743,
+        "column": 8,
+        "end": 4771,
+        "line": 105,
+        "name": "FVSquad.IsContinuousEnts.ICE7_only_last_matters",
+        "start": 4478,
+        "tactics": [
+          {
+            "end": 4771,
+            "start": 4748,
+            "tactic": "simp"
+          }
+        ]
+      },
+      "kernel_replayed": true,
+      "kind": "theorem",
+      "module": "FVSquad.IsContinuousEnts",
+      "name": "FVSquad.IsContinuousEnts.ICE7_only_last_matters",
+      "original_nodes": 140,
+      "output": "FVSquad.IsContinuousEnts.ICE7_only_last_matters",
+      "owners": [],
+      "rule": null,
+      "source": {
+        "body_end": 4603,
+        "body_start": 4575,
+        "column": 8,
+        "end": 4603,
+        "line": 103,
+        "name": "FVSquad.IsContinuousEnts.ICE7_only_last_matters",
+        "start": 4310,
+        "tactics": [
+          {
+            "end": 4603,
+            "start": 4580,
+            "tactic": "simp"
+          }
+        ]
+      },
+      "type_hash": "2682899261",
+      "universes": []
+    },
+    {
+      "axioms_after": [
+        "propext"
+      ],
+      "axioms_before": [
+        "propext"
+      ],
+      "changed": false,
+      "dependencies_after": [],
+      "dependencies_before": [],
+      "emitted_nodes": 88,
+      "emitted_source": null,
+      "kernel_replayed": true,
+      "kind": "definition",
+      "module": "FVSquad.IsContinuousEnts",
+      "name": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+      "original_nodes": 88,
+      "output": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+      "owners": [],
+      "rule": null,
+      "source": null,
+      "type_hash": "2334663261",
+      "universes": [
+        "u_1",
+        "u"
+      ]
+    },
+    {
+      "axioms_after": [
+        "propext"
+      ],
+      "axioms_before": [
+        "propext"
+      ],
+      "changed": false,
+      "dependencies_after": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+        "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+        "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1.else_eq"
+      ],
+      "dependencies_before": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+        "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+        "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1.else_eq"
+      ],
+      "emitted_nodes": 440,
+      "emitted_source": null,
+      "kernel_replayed": true,
+      "kind": "theorem",
+      "module": "FVSquad.IsContinuousEnts",
+      "name": "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.eq_2",
+      "original_nodes": 440,
+      "output": "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.eq_2",
+      "owners": [
+        "FVSquad.IsContinuousEnts.ICE2_empty_ents_true"
+      ],
+      "rule": null,
+      "source": null,
+      "type_hash": "4119185371",
+      "universes": [
+        "u_1"
+      ]
+    },
+    {
+      "axioms_after": [
+        "propext"
+      ],
+      "axioms_before": [
+        "propext"
+      ],
+      "changed": false,
+      "dependencies_after": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1"
+      ],
+      "dependencies_before": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1"
+      ],
+      "emitted_nodes": 63,
+      "emitted_source": null,
+      "kernel_replayed": true,
+      "kind": "definition",
+      "module": "FVSquad.IsContinuousEnts",
+      "name": "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+      "original_nodes": 63,
+      "output": "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+      "owners": [],
+      "rule": null,
+      "source": null,
+      "type_hash": "2693345108",
+      "universes": [
+        "u_1"
+      ]
+    },
+    {
+      "axioms_after": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_before": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "changed": false,
+      "dependencies_after": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts"
+      ],
+      "dependencies_before": [
+        "FVSquad.IsContinuousEnts.isContinuousEnts"
+      ],
+      "emitted_nodes": 101,
+      "emitted_source": {
+        "body_end": 5033,
+        "body_start": 5005,
+        "column": 8,
+        "end": 5033,
+        "line": 113,
+        "name": "FVSquad.IsContinuousEnts.ICE8_canonical",
+        "start": 4859,
+        "tactics": [
+          {
+            "end": 5033,
+            "start": 5010,
+            "tactic": "simp"
+          }
+        ]
+      },
+      "kernel_replayed": true,
+      "kind": "theorem",
+      "module": "FVSquad.IsContinuousEnts",
+      "name": "FVSquad.IsContinuousEnts.ICE8_canonical",
+      "original_nodes": 101,
+      "output": "FVSquad.IsContinuousEnts.ICE8_canonical",
+      "owners": [],
+      "rule": null,
+      "source": {
+        "body_end": 4865,
+        "body_start": 4837,
+        "column": 8,
+        "end": 4865,
+        "line": 111,
+        "name": "FVSquad.IsContinuousEnts.ICE8_canonical",
+        "start": 4691,
+        "tactics": [
+          {
+            "end": 4865,
+            "start": 4842,
+            "tactic": "simp"
+          }
+        ]
+      },
+      "type_hash": "1133575636",
+      "universes": []
+    }
+  ],
+  "edits": [
+    {
+      "end": 3560,
+      "name": "FVSquad.IsContinuousEnts.ICE4_gap_false",
+      "reason": "replace omega with a direct proof (29719 diagnostic allocations in FVSquad.IsContinuousEnts.ICE4_gap_false)",
+      "replacement": "false_or_by_contra\n  as_aux_lemma => exact (Nat.ne_of_lt (by assumption)) (by assumption)",
+      "rule": "certificate",
+      "start": 3555
+    },
+    {
+      "end": 3889,
+      "name": "FVSquad.IsContinuousEnts.ICE5_overlap_false",
+      "reason": "replace omega with a direct proof (19502 diagnostic allocations in FVSquad.IsContinuousEnts.ICE5_overlap_false)",
+      "replacement": "false_or_by_contra\n  as_aux_lemma => exact (Nat.ne_of_gt (Nat.lt_succ_of_le (by assumption))) (by assumption)",
+      "rule": "certificate",
+      "start": 3884
+    },
+    {
+      "end": 2751,
+      "name": "FVSquad.IsContinuousEnts.ICE1_empty_msg_true",
+      "reason": "replace simp with a direct proof (665 diagnostic allocations in FVSquad.IsContinuousEnts.ICE1_empty_msg_true)",
+      "replacement": "rfl",
+      "rule": "certificate",
+      "start": 2728
+    }
+  ],
+  "host": {
+    "cpu_count": 10,
+    "machine": "arm64",
+    "python": "3.14.7",
+    "system": "Darwin"
+  },
+  "lean": "4.36.0",
+  "module": "FVSquad.IsContinuousEnts",
+  "original": {
+    "compile": {
+      "exit_code": 0,
+      "peak_rss_bytes": 420495360,
+      "system_ns": 311496000,
+      "user_ns": 389118000,
+      "wall_ns": 9939424833
+    },
+    "downstream": {
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 401653760,
+        "system_ns": 269650000,
+        "user_ns": 228685000,
+        "wall_ns": 4810794250
+      },
+      "sha256": "021e4d0c811df9194ec7587e436765a488d9cca0a7abb19763e9b2db9bcc1005"
+    },
+    "frontend": {
+      "elaboration_ns": 3194593583,
+      "header_ns": 1641875,
+      "load_ns": 2512082542,
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 408666112,
+        "system_ns": 357433000,
+        "user_ns": 417100000,
+        "wall_ns": 7969091125
+      }
+    },
+    "profile": {
+      "closure_count": 1686,
+      "count": 18,
+      "declarations": [
+        {
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "closure_allocations": 19502,
+          "diagnostic": {
+            "allocations": 3409,
+            "ns": 882708,
+            "reductions": [
+              {
+                "constant": "List.rec",
+                "count": 5
+              },
+              {
+                "constant": "List.casesOn",
+                "count": 4
+              },
+              {
+                "constant": "Nat.decEq",
+                "count": 2
+              },
+              {
+                "constant": "HAdd.hAdd",
+                "count": 2
+              },
+              {
+                "constant": "instDecidableEqNat",
+                "count": 2
+              },
+              {
+                "constant": "List.getLast?.match_1",
+                "count": 2
+              },
+              {
+                "constant": "Add.add",
+                "count": 2
+              },
+              {
+                "constant": "Decidable.decide",
+                "count": 2
+              },
+              {
+                "constant": "BEq.beq",
+                "count": 2
+              },
+              {
+                "constant": "Option.rec",
+                "count": 2
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 2
+              },
+              {
+                "constant": "List.brecOn.go",
+                "count": 1
+              }
+            ],
+            "unfolds": 42
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts",
+            "FVSquad.IsContinuousEnts.ICE5_overlap_false._proof_1_2"
+          ],
+          "name": "FVSquad.IsContinuousEnts.ICE5_overlap_false",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 3889,
+            "body_start": 3853,
+            "column": 8,
+            "end": 3889,
+            "line": 87,
+            "name": "FVSquad.IsContinuousEnts.ICE5_overlap_false",
+            "start": 3601,
+            "tactics": [
+              {
+                "end": 3881,
+                "start": 3858,
+                "tactic": "simp"
+              },
+              {
+                "end": 3889,
+                "start": 3884,
+                "tactic": "omega"
+              }
+            ]
+          },
+          "type_hash": "1103066833",
+          "type_nodes": 30,
+          "universes": [],
+          "value_hash": "2056129403",
+          "value_nodes": 99
+        },
+        {
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "closure_allocations": 26286,
+          "diagnostic": {
+            "allocations": 26286,
+            "ns": 7347750,
+            "reductions": [
+              {
+                "constant": "Int.casesOn",
+                "count": 63
+              },
+              {
+                "constant": "Int.rec",
+                "count": 56
+              },
+              {
+                "constant": "List.rec",
+                "count": 53
+              },
+              {
+                "constant": "Add.add",
+                "count": 34
+              },
+              {
+                "constant": "HAdd.hAdd",
+                "count": 34
+              },
+              {
+                "constant": "List.casesOn",
+                "count": 34
+              },
+              {
+                "constant": "OfNat.ofNat",
+                "count": 33
+              },
+              {
+                "constant": "HSub.hSub",
+                "count": 23
+              },
+              {
+                "constant": "Sub.sub",
+                "count": 23
+              },
+              {
+                "constant": "Nat.casesOn",
+                "count": 23
+              },
+              {
+                "constant": "Int.neg.match_1",
+                "count": 21
+              },
+              {
+                "constant": "Int.add.match_1",
+                "count": 21
+              }
+            ],
+            "unfolds": 903
+          },
+          "internal": true,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [],
+          "name": "FVSquad.IsContinuousEnts.ICE4_gap_false._proof_1_2",
+          "owner_lines": [
+            78
+          ],
+          "owners": [
+            "FVSquad.IsContinuousEnts.ICE4_gap_false"
+          ],
+          "private": false,
+          "span": null,
+          "type_hash": "2825361261",
+          "type_nodes": 39,
+          "universes": [],
+          "value_hash": "4271067950",
+          "value_nodes": 402
+        },
+        {
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "closure_allocations": 12113,
+          "diagnostic": {
+            "allocations": 3273,
+            "ns": 1033458,
+            "reductions": [
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 4
+              },
+              {
+                "constant": "Option.rec",
+                "count": 4
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+                "count": 2
+              },
+              {
+                "constant": "Option.casesOn",
+                "count": 2
+              },
+              {
+                "constant": "List.casesOn",
+                "count": 2
+              },
+              {
+                "constant": "List.getLast?.match_1",
+                "count": 2
+              },
+              {
+                "constant": "Option.ctorIdx",
+                "count": 2
+              },
+              {
+                "constant": "Bool.rec",
+                "count": 1
+              },
+              {
+                "constant": "outParam",
+                "count": 1
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts",
+                "count": 1
+              },
+              {
+                "constant": "List.rec",
+                "count": 1
+              },
+              {
+                "constant": "List.head?",
+                "count": 1
+              }
+            ],
+            "unfolds": 24
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts",
+            "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.eq_2"
+          ],
+          "name": "FVSquad.IsContinuousEnts.ICE2_empty_ents_true",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 3011,
+            "body_start": 2983,
+            "column": 8,
+            "end": 3011,
+            "line": 64,
+            "name": "FVSquad.IsContinuousEnts.ICE2_empty_ents_true",
+            "start": 2803,
+            "tactics": [
+              {
+                "end": 3011,
+                "start": 2988,
+                "tactic": "simp"
+              }
+            ]
+          },
+          "type_hash": "1998393599",
+          "type_nodes": 16,
+          "universes": [],
+          "value_hash": "2717505514",
+          "value_nodes": 190
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "closure_allocations": 1109,
+          "diagnostic": {
+            "allocations": 1109,
+            "ns": 241541,
+            "reductions": [
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 2
+              },
+              {
+                "constant": "Option.rec",
+                "count": 2
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+                "count": 1
+              }
+            ],
+            "unfolds": 5
+          },
+          "internal": true,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+          ],
+          "name": "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.eq_1",
+          "owner_lines": [],
+          "owners": [],
+          "private": true,
+          "span": null,
+          "type_hash": "573182048",
+          "type_nodes": 45,
+          "universes": [
+            "u_1"
+          ],
+          "value_hash": "1922641154",
+          "value_nodes": 42
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "closure_allocations": 2648,
+          "diagnostic": {
+            "allocations": 2648,
+            "ns": 610959,
+            "reductions": [
+              {
+                "constant": "Option.rec",
+                "count": 3
+              },
+              {
+                "constant": "Option.casesOn",
+                "count": 2
+              },
+              {
+                "constant": "OfNat.ofNat",
+                "count": 2
+              },
+              {
+                "constant": "Ne",
+                "count": 2
+              },
+              {
+                "constant": "Nat.hasNotBit",
+                "count": 2
+              },
+              {
+                "constant": "Option.ctorIdx",
+                "count": 2
+              },
+              {
+                "constant": "instOfNatNat",
+                "count": 1
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 1
+              }
+            ],
+            "unfolds": 15
+          },
+          "internal": true,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1"
+          ],
+          "name": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1.else_eq",
+          "owner_lines": [
+            64
+          ],
+          "owners": [
+            "FVSquad.IsContinuousEnts.ICE2_empty_ents_true"
+          ],
+          "private": false,
+          "span": null,
+          "type_hash": "449603360",
+          "type_nodes": 47,
+          "universes": [
+            "u_1",
+            "u"
+          ],
+          "value_hash": "689357327",
+          "value_nodes": 220
+        },
+        {
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "closure_allocations": 16093,
+          "diagnostic": {
+            "allocations": 16093,
+            "ns": 366748708,
+            "reductions": [
+              {
+                "constant": "Int.casesOn",
+                "count": 30
+              },
+              {
+                "constant": "Int.rec",
+                "count": 29
+              },
+              {
+                "constant": "List.rec",
+                "count": 26
+              },
+              {
+                "constant": "OfNat.ofNat",
+                "count": 25
+              },
+              {
+                "constant": "Add.add",
+                "count": 22
+              },
+              {
+                "constant": "HAdd.hAdd",
+                "count": 22
+              },
+              {
+                "constant": "HSub.hSub",
+                "count": 19
+              },
+              {
+                "constant": "Sub.sub",
+                "count": 19
+              },
+              {
+                "constant": "List.casesOn",
+                "count": 16
+              },
+              {
+                "constant": "Nat.casesOn",
+                "count": 12
+              },
+              {
+                "constant": "Nat.rec",
+                "count": 11
+              },
+              {
+                "constant": "Int.neg.match_1",
+                "count": 10
+              }
+            ],
+            "unfolds": 493
+          },
+          "internal": true,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [],
+          "name": "FVSquad.IsContinuousEnts.ICE5_overlap_false._proof_1_2",
+          "owner_lines": [
+            87
+          ],
+          "owners": [
+            "FVSquad.IsContinuousEnts.ICE5_overlap_false"
+          ],
+          "private": false,
+          "span": null,
+          "type_hash": "2261803492",
+          "type_nodes": 37,
+          "universes": [],
+          "value_hash": "3839076331",
+          "value_nodes": 346
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "closure_allocations": 1190,
+          "diagnostic": {
+            "allocations": 1190,
+            "ns": 63001209,
+            "reductions": [
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 2
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+                "count": 2
+              },
+              {
+                "constant": "List.casesOn",
+                "count": 1
+              },
+              {
+                "constant": "outParam",
+                "count": 1
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts",
+                "count": 1
+              },
+              {
+                "constant": "List.getLast?.match_1",
+                "count": 1
+              },
+              {
+                "constant": "List.getLast?",
+                "count": 1
+              }
+            ],
+            "unfolds": 9
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts",
+            "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+          ],
+          "name": "FVSquad.IsContinuousEnts.isContinuousEnts.eq_1",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": null,
+          "type_hash": "2304678472",
+          "type_nodes": 63,
+          "universes": [],
+          "value_hash": "1539690836",
+          "value_nodes": 14
+        },
+        {
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "closure_allocations": 29719,
+          "diagnostic": {
+            "allocations": 3433,
+            "ns": 1605209,
+            "reductions": [
+              {
+                "constant": "List.rec",
+                "count": 5
+              },
+              {
+                "constant": "List.casesOn",
+                "count": 4
+              },
+              {
+                "constant": "Nat.decEq",
+                "count": 2
+              },
+              {
+                "constant": "HAdd.hAdd",
+                "count": 2
+              },
+              {
+                "constant": "instDecidableEqNat",
+                "count": 2
+              },
+              {
+                "constant": "List.getLast?.match_1",
+                "count": 2
+              },
+              {
+                "constant": "Add.add",
+                "count": 2
+              },
+              {
+                "constant": "Decidable.decide",
+                "count": 2
+              },
+              {
+                "constant": "BEq.beq",
+                "count": 2
+              },
+              {
+                "constant": "Option.rec",
+                "count": 2
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 2
+              },
+              {
+                "constant": "List.brecOn.go",
+                "count": 1
+              }
+            ],
+            "unfolds": 42
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts",
+            "FVSquad.IsContinuousEnts.ICE4_gap_false._proof_1_2"
+          ],
+          "name": "FVSquad.IsContinuousEnts.ICE4_gap_false",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 3560,
+            "body_start": 3524,
+            "column": 8,
+            "end": 3560,
+            "line": 78,
+            "name": "FVSquad.IsContinuousEnts.ICE4_gap_false",
+            "start": 3315,
+            "tactics": [
+              {
+                "end": 3552,
+                "start": 3529,
+                "tactic": "simp"
+              },
+              {
+                "end": 3560,
+                "start": 3555,
+                "tactic": "omega"
+              }
+            ]
+          },
+          "type_hash": "1038113341",
+          "type_nodes": 48,
+          "universes": [],
+          "value_hash": "1281155466",
+          "value_nodes": 102
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "closure_allocations": 5095,
+          "diagnostic": {
+            "allocations": 5095,
+            "ns": 1965458,
+            "reductions": [
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 6
+              },
+              {
+                "constant": "List.rec",
+                "count": 5
+              },
+              {
+                "constant": "List.casesOn",
+                "count": 5
+              },
+              {
+                "constant": "Option.rec",
+                "count": 5
+              },
+              {
+                "constant": "List.getLast?.match_1",
+                "count": 3
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+                "count": 3
+              },
+              {
+                "constant": "instDecidableEqNat",
+                "count": 2
+              },
+              {
+                "constant": "Nat.decEq",
+                "count": 2
+              },
+              {
+                "constant": "HAdd.hAdd",
+                "count": 2
+              },
+              {
+                "constant": "Decidable.decide",
+                "count": 2
+              },
+              {
+                "constant": "BEq.beq",
+                "count": 2
+              },
+              {
+                "constant": "Add.add",
+                "count": 2
+              }
+            ],
+            "unfolds": 62
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts",
+            "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+          ],
+          "name": "FVSquad.IsContinuousEnts.ICE6_characterisation",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 4248,
+            "body_start": 4220,
+            "column": 8,
+            "end": 4248,
+            "line": 96,
+            "name": "FVSquad.IsContinuousEnts.ICE6_characterisation",
+            "start": 3965,
+            "tactics": [
+              {
+                "end": 4248,
+                "start": 4225,
+                "tactic": "simp"
+              }
+            ]
+          },
+          "type_hash": "2588463253",
+          "type_nodes": 66,
+          "universes": [],
+          "value_hash": "2611772464",
+          "value_nodes": 140
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "closure_allocations": 665,
+          "diagnostic": {
+            "allocations": 665,
+            "ns": 222125,
+            "reductions": [
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+                "count": 1
+              },
+              {
+                "constant": "Option.rec",
+                "count": 1
+              },
+              {
+                "constant": "List.casesOn",
+                "count": 1
+              },
+              {
+                "constant": "List.getLast?.match_1",
+                "count": 1
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts",
+                "count": 1
+              },
+              {
+                "constant": "List.rec",
+                "count": 1
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 1
+              },
+              {
+                "constant": "List.getLast?",
+                "count": 1
+              }
+            ],
+            "unfolds": 8
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts"
+          ],
+          "name": "FVSquad.IsContinuousEnts.ICE1_empty_msg_true",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 2751,
+            "body_start": 2723,
+            "column": 8,
+            "end": 2751,
+            "line": 57,
+            "name": "FVSquad.IsContinuousEnts.ICE1_empty_msg_true",
+            "start": 2550,
+            "tactics": [
+              {
+                "end": 2751,
+                "start": 2728,
+                "tactic": "simp"
+              }
+            ]
+          },
+          "type_hash": "1297052800",
+          "type_nodes": 16,
+          "universes": [],
+          "value_hash": "4210169619",
+          "value_nodes": 16
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "diagnostic": null,
+          "internal": true,
+          "kernel_replayed": true,
+          "kind": "definition",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1"
+          ],
+          "name": "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.splitter",
+          "owner_lines": [],
+          "owners": [],
+          "private": true,
+          "span": null,
+          "type_hash": "847847927",
+          "type_nodes": 41,
+          "universes": [
+            "u_1"
+          ],
+          "value_hash": "1052882000",
+          "value_nodes": 171
+        },
+        {
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "closure_allocations": 3755,
+          "diagnostic": {
+            "allocations": 3755,
+            "ns": 1436250,
+            "reductions": [
+              {
+                "constant": "List.rec",
+                "count": 5
+              },
+              {
+                "constant": "List.casesOn",
+                "count": 4
+              },
+              {
+                "constant": "Nat.decEq",
+                "count": 2
+              },
+              {
+                "constant": "HAdd.hAdd",
+                "count": 2
+              },
+              {
+                "constant": "instDecidableEqNat",
+                "count": 2
+              },
+              {
+                "constant": "List.getLast?.match_1",
+                "count": 2
+              },
+              {
+                "constant": "Add.add",
+                "count": 2
+              },
+              {
+                "constant": "Decidable.decide",
+                "count": 2
+              },
+              {
+                "constant": "BEq.beq",
+                "count": 2
+              },
+              {
+                "constant": "Option.rec",
+                "count": 2
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 2
+              },
+              {
+                "constant": "List.brecOn.go",
+                "count": 1
+              }
+            ],
+            "unfolds": 40
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts"
+          ],
+          "name": "FVSquad.IsContinuousEnts.ICE3_singleton_consecutive",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 3278,
+            "body_start": 3247,
+            "column": 8,
+            "end": 3278,
+            "line": 71,
+            "name": "FVSquad.IsContinuousEnts.ICE3_singleton_consecutive",
+            "start": 3070,
+            "tactics": [
+              {
+                "end": 3278,
+                "start": 3252,
+                "tactic": "simp"
+              }
+            ]
+          },
+          "type_hash": "1478021721",
+          "type_nodes": 45,
+          "universes": [],
+          "value_hash": "319822404",
+          "value_nodes": 136
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "diagnostic": null,
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "definition",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+          ],
+          "name": "FVSquad.IsContinuousEnts.isContinuousEnts",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": null,
+          "type_hash": "734219583",
+          "type_nodes": 6,
+          "universes": [],
+          "value_hash": "734306740",
+          "value_nodes": 56
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "closure_allocations": 6402,
+          "diagnostic": {
+            "allocations": 6402,
+            "ns": 53781959,
+            "reductions": [
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 10
+              },
+              {
+                "constant": "List.casesOn",
+                "count": 9
+              },
+              {
+                "constant": "List.rec",
+                "count": 8
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+                "count": 6
+              },
+              {
+                "constant": "Option.rec",
+                "count": 5
+              },
+              {
+                "constant": "List.getLast?.match_1",
+                "count": 5
+              },
+              {
+                "constant": "BEq.beq",
+                "count": 4
+              },
+              {
+                "constant": "Add.add",
+                "count": 4
+              },
+              {
+                "constant": "Decidable.decide",
+                "count": 4
+              },
+              {
+                "constant": "HAdd.hAdd",
+                "count": 4
+              },
+              {
+                "constant": "List.brecOn.go",
+                "count": 3
+              },
+              {
+                "constant": "List.getLast?",
+                "count": 3
+              }
+            ],
+            "unfolds": 90
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts",
+            "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+          ],
+          "name": "FVSquad.IsContinuousEnts.ICE7_only_last_matters",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 4603,
+            "body_start": 4575,
+            "column": 8,
+            "end": 4603,
+            "line": 103,
+            "name": "FVSquad.IsContinuousEnts.ICE7_only_last_matters",
+            "start": 4310,
+            "tactics": [
+              {
+                "end": 4603,
+                "start": 4580,
+                "tactic": "simp"
+              }
+            ]
+          },
+          "type_hash": "2682899261",
+          "type_nodes": 37,
+          "universes": [],
+          "value_hash": "3815577852",
+          "value_nodes": 140
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "diagnostic": null,
+          "internal": true,
+          "kernel_replayed": true,
+          "kind": "definition",
+          "local_dependencies": [],
+          "name": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": null,
+          "type_hash": "2334663261",
+          "type_nodes": 29,
+          "universes": [
+            "u_1",
+            "u"
+          ],
+          "value_hash": "1385501301",
+          "value_nodes": 88
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "closure_allocations": 6192,
+          "diagnostic": {
+            "allocations": 6192,
+            "ns": 2025166,
+            "reductions": [
+              {
+                "constant": "Option.rec",
+                "count": 7
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 6
+              },
+              {
+                "constant": "OfNat.ofNat",
+                "count": 2
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+                "count": 1
+              },
+              {
+                "constant": "Option.casesOn",
+                "count": 1
+              },
+              {
+                "constant": "Option.ctorIdx",
+                "count": 1
+              },
+              {
+                "constant": "Nat.hasNotBit",
+                "count": 1
+              },
+              {
+                "constant": "instOfNatNat",
+                "count": 1
+              },
+              {
+                "constant": "Ne",
+                "count": 1
+              }
+            ],
+            "unfolds": 21
+          },
+          "internal": true,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+            "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+            "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1.else_eq"
+          ],
+          "name": "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.eq_2",
+          "owner_lines": [
+            64
+          ],
+          "owners": [
+            "FVSquad.IsContinuousEnts.ICE2_empty_ents_true"
+          ],
+          "private": true,
+          "span": null,
+          "type_hash": "4119185371",
+          "type_nodes": 53,
+          "universes": [
+            "u_1"
+          ],
+          "value_hash": "1159450840",
+          "value_nodes": 440
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "diagnostic": null,
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "definition",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1"
+          ],
+          "name": "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": null,
+          "type_hash": "2693345108",
+          "type_nodes": 31,
+          "universes": [
+            "u_1"
+          ],
+          "value_hash": "817349552",
+          "value_nodes": 63
+        },
+        {
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "closure_allocations": 3440,
+          "diagnostic": {
+            "allocations": 3440,
+            "ns": 8079334,
+            "reductions": [
+              {
+                "constant": "List.rec",
+                "count": 5
+              },
+              {
+                "constant": "List.casesOn",
+                "count": 4
+              },
+              {
+                "constant": "Nat.decEq",
+                "count": 2
+              },
+              {
+                "constant": "HAdd.hAdd",
+                "count": 2
+              },
+              {
+                "constant": "instDecidableEqNat",
+                "count": 2
+              },
+              {
+                "constant": "List.getLast?.match_1",
+                "count": 2
+              },
+              {
+                "constant": "Add.add",
+                "count": 2
+              },
+              {
+                "constant": "Decidable.decide",
+                "count": 2
+              },
+              {
+                "constant": "BEq.beq",
+                "count": 2
+              },
+              {
+                "constant": "Option.rec",
+                "count": 2
+              },
+              {
+                "constant": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+                "count": 2
+              },
+              {
+                "constant": "List.brecOn.go",
+                "count": 1
+              }
+            ],
+            "unfolds": 40
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "FVSquad.IsContinuousEnts.isContinuousEnts"
+          ],
+          "name": "FVSquad.IsContinuousEnts.ICE8_canonical",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 4865,
+            "body_start": 4837,
+            "column": 8,
+            "end": 4865,
+            "line": 111,
+            "name": "FVSquad.IsContinuousEnts.ICE8_canonical",
+            "start": 4691,
+            "tactics": [
+              {
+                "end": 4865,
+                "start": 4842,
+                "tactic": "simp"
+              }
+            ]
+          },
+          "type_hash": "1133575636",
+          "type_nodes": 38,
+          "universes": [],
+          "value_hash": "3741629886",
+          "value_nodes": 101
+        }
+      ],
+      "import_ns": 3085701958,
+      "imports": [
+        "Init",
+        "Init"
+      ],
+      "kernel_allocations": 94811,
+      "kernel_ns": 233608709,
+      "lean": "4.36.0",
+      "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 362577920,
+        "system_ns": 292365000,
+        "user_ns": 292902000,
+        "wall_ns": 6559913042
+      },
+      "read_ns": 606459,
+      "replayed": 18
+    },
+    "source": {
+      "bytes": 4896,
+      "lines": 115,
+      "olean_bytes": 112728,
+      "sha256": "db4930a0781bd62e0519ddf44344f046b016aa8b610358db4f50ca9fb9e38283"
+    }
+  },
+  "performance_evidence": {
+    "case": "raft",
+    "measured_source": "c93e4bafd5a9ef3d3da136f94ef761de64c17341bae503651d9bcd710f9d026f",
+    "ref": "4c90d9002732b0a9bfe8f9277a840abd34e25cef",
+    "release_notice_bytes": 154,
+    "run": 48939542652,
+    "sha256": "4eeb024d3967b978d5f9e2d0661728fdc62103a37ee58cfada26eceb951dd9fc"
+  },
+  "pins": {
+    "lake-manifest.json": "061b02420d09f6559c10335167a9425a6a75c521c0436a3a338721221680aa13",
+    "lakefile.toml": "0b913d50335ce5635122c7515adf06039840e4a1907311ff7ba9df6db1a8355b",
+    "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+  },
+  "proofspeed": "0.1.0",
+  "reasons": [],
+  "schema": 1,
+  "staged": {
+    "build": {
+      "exit_code": 0,
+      "peak_rss_bytes": 425230336,
+      "system_ns": 525862000,
+      "user_ns": 556009000,
+      "wall_ns": 8348253709
+    },
+    "checked": {
+      "FVSquad.IsContinuousEnts": 18
+    },
+    "consumer_sha256": "021e4d0c811df9194ec7587e436765a488d9cca0a7abb19763e9b2db9bcc1005",
+    "import": {
+      "exit_code": 0,
+      "peak_rss_bytes": 400261120,
+      "system_ns": 398736000,
+      "user_ns": 414084000,
+      "wall_ns": 12096743708
+    }
+  },
+  "verification": {
+    "candidate": [
+      {
+        "export": {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "bytes": 2207118,
+          "declaration_count": 1041,
+          "exit_code": 0,
+          "format": "3.1.0",
+          "peak_rss_bytes": 934199296,
+          "roots": [
+            "FVSquad.IsContinuousEnts.ICE1_empty_msg_true",
+            "FVSquad.IsContinuousEnts.ICE2_empty_ents_true",
+            "FVSquad.IsContinuousEnts.ICE3_singleton_consecutive",
+            "FVSquad.IsContinuousEnts.ICE4_gap_false",
+            "FVSquad.IsContinuousEnts.ICE5_overlap_false",
+            "FVSquad.IsContinuousEnts.ICE6_characterisation",
+            "FVSquad.IsContinuousEnts.ICE7_only_last_matters",
+            "FVSquad.IsContinuousEnts.ICE8_canonical",
+            "FVSquad.IsContinuousEnts.isContinuousEnts.eq_1"
+          ],
+          "sha256": "5a20719d6fda7287d870777dbf088646b1269e120c19b62d4db7b66791d6951c",
+          "system_ns": 508397000,
+          "theorem_count": 374,
+          "user_ns": 580024000,
+          "wall_ns": 12404872459
+        },
+        "lean": {
+          "count": 18,
+          "exit_code": 0,
+          "import_ns": 2187947500,
+          "kernel_allocations": 54359,
+          "kernel_ns": 13185417,
+          "peak_rss_bytes": 364871680,
+          "read_ns": 1798500,
+          "replayed": 18,
+          "system_ns": 507394000,
+          "user_ns": 257575000,
+          "wall_ns": 5058762000
+        },
+        "lean4lean": {
+          "accepted": true,
+          "declarations": 18,
+          "exit_code": 0,
+          "peak_rss_bytes": 325910528,
+          "system_ns": 5124076000,
+          "user_ns": 619933000,
+          "wall_ns": 62596204209
+        },
+        "leanchecker": {
+          "accepted": true,
+          "exit_code": 0,
+          "peak_rss_bytes": 61538304,
+          "system_ns": 40358000,
+          "user_ns": 425038000,
+          "wall_ns": 8339048958
+        },
+        "nanoda": {
+          "accepted": true,
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "declarations": 1041,
+          "exit_code": 0,
+          "peak_rss_bytes": 8110080,
+          "pretty_printer_errors": 0,
+          "system_ns": 21685000,
+          "user_ns": 184890000,
+          "wall_ns": 6321233083
+        },
+        "position": 2,
+        "round": 1
+      }
+    ],
+    "original": [
+      {
+        "export": {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "bytes": 4784391,
+          "declaration_count": 1746,
+          "exit_code": 0,
+          "format": "3.1.0",
+          "peak_rss_bytes": 937918464,
+          "roots": [
+            "FVSquad.IsContinuousEnts.ICE1_empty_msg_true",
+            "FVSquad.IsContinuousEnts.ICE2_empty_ents_true",
+            "FVSquad.IsContinuousEnts.ICE3_singleton_consecutive",
+            "FVSquad.IsContinuousEnts.ICE4_gap_false",
+            "FVSquad.IsContinuousEnts.ICE5_overlap_false",
+            "FVSquad.IsContinuousEnts.ICE6_characterisation",
+            "FVSquad.IsContinuousEnts.ICE7_only_last_matters",
+            "FVSquad.IsContinuousEnts.ICE8_canonical",
+            "FVSquad.IsContinuousEnts.isContinuousEnts.eq_1"
+          ],
+          "sha256": "24a80264895db6be740c89881d3a94df36a1f01893bae71d1a323b6e14506f0b",
+          "system_ns": 582847000,
+          "theorem_count": 782,
+          "user_ns": 843537000,
+          "wall_ns": 21131019750
+        },
+        "lean": {
+          "count": 18,
+          "exit_code": 0,
+          "import_ns": 2356883916,
+          "kernel_allocations": 94811,
+          "kernel_ns": 1406768792,
+          "peak_rss_bytes": 359956480,
+          "read_ns": 206584,
+          "replayed": 18,
+          "system_ns": 351424000,
+          "user_ns": 268201000,
+          "wall_ns": 6383892042
+        },
+        "lean4lean": {
+          "accepted": true,
+          "declarations": 18,
+          "exit_code": 0,
+          "peak_rss_bytes": 334102528,
+          "system_ns": 4428562000,
+          "user_ns": 553383000,
+          "wall_ns": 58203039042
+        },
+        "leanchecker": {
+          "accepted": true,
+          "exit_code": 0,
+          "peak_rss_bytes": 65683456,
+          "system_ns": 58438000,
+          "user_ns": 919403000,
+          "wall_ns": 17027871583
+        },
+        "nanoda": {
+          "accepted": true,
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "declarations": 1746,
+          "exit_code": 0,
+          "peak_rss_bytes": 12894208,
+          "pretty_printer_errors": 0,
+          "system_ns": 20068000,
+          "user_ns": 362407000,
+          "wall_ns": 6543102083
+        },
+        "position": 1,
+        "round": 1
+      }
+    ]
+  },
+  "verification_only": true
+}

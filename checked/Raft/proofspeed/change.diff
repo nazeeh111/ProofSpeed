@@ -1,0 +1,38 @@
+--- a/FVSquad/IsContinuousEnts.lean
++++ b/FVSquad/IsContinuousEnts.lean
+@@ -56,7 +56,7 @@
+ /-- If `msgEnts` is empty, `isContinuousEnts` returns `true` regardless of `ents`. -/
+ theorem ICE1_empty_msg_true (ents : List Nat) :
+     isContinuousEnts [] ents = true := by
+-  simp [isContinuousEnts]
++  rfl
+ 
+ /-! ### ICE2 — empty `ents` → always true -/
+ 
+@@ -78,7 +78,8 @@
+ theorem ICE4_gap_false (lastMsg first : Nat) (hgap : lastMsg + 1 < first) :
+     isContinuousEnts [lastMsg] [first] = false := by
+   simp [isContinuousEnts]
+-  omega
++  false_or_by_contra
++  as_aux_lemma => exact (Nat.ne_of_lt (by assumption)) (by assumption)
+ 
+ /-! ### ICE5 — overlap → false -/
+ 
+@@ -87,7 +88,8 @@
+ theorem ICE5_overlap_false (lastMsg first : Nat) (hov : first ≤ lastMsg) :
+     isContinuousEnts [lastMsg] [first] = false := by
+   simp [isContinuousEnts]
+-  omega
++  false_or_by_contra
++  as_aux_lemma => exact (Nat.ne_of_gt (Nat.lt_succ_of_le (by assumption))) (by assumption)
+ 
+ /-! ### ICE6 — characterisation: both non-empty, exact continuation -/
+ 
+@@ -113,3 +115,6 @@
+   simp [isContinuousEnts]
+ 
+ end FVSquad.IsContinuousEnts
++
++-- Modified by ProofSpeed. The proof edits are listed in proofspeed/change.diff.
++-- Original source, revision and licensing details are in UPSTREAM.txt.

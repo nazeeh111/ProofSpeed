@@ -1,0 +1,792 @@
+[
+  {
+    "axioms_after": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "axioms_before": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "changed": false,
+    "dependencies_after": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts",
+      "FVSquad.IsContinuousEnts.ICE5_overlap_false._proof_1_2"
+    ],
+    "dependencies_before": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts",
+      "FVSquad.IsContinuousEnts.ICE5_overlap_false._proof_1_2"
+    ],
+    "emitted_nodes": 99,
+    "emitted_source": {
+      "body_end": 4057,
+      "body_start": 3917,
+      "column": 8,
+      "end": 4057,
+      "line": 88,
+      "name": "FVSquad.IsContinuousEnts.ICE5_overlap_false",
+      "start": 3665,
+      "tactics": [
+        {
+          "end": 3945,
+          "start": 3922,
+          "tactic": "simp"
+        }
+      ]
+    },
+    "kernel_replayed": true,
+    "kind": "theorem",
+    "module": "FVSquad.IsContinuousEnts",
+    "name": "FVSquad.IsContinuousEnts.ICE5_overlap_false",
+    "original_nodes": 99,
+    "output": "FVSquad.IsContinuousEnts.ICE5_overlap_false",
+    "owners": [],
+    "rule": null,
+    "source": {
+      "body_end": 3889,
+      "body_start": 3853,
+      "column": 8,
+      "end": 3889,
+      "line": 87,
+      "name": "FVSquad.IsContinuousEnts.ICE5_overlap_false",
+      "start": 3601,
+      "tactics": [
+        {
+          "end": 3881,
+          "start": 3858,
+          "tactic": "simp"
+        },
+        {
+          "end": 3889,
+          "start": 3884,
+          "tactic": "omega"
+        }
+      ]
+    },
+    "type_hash": "1103066833",
+    "universes": []
+  },
+  {
+    "axioms_after": [],
+    "axioms_before": [
+      "propext",
+      "Quot.sound"
+    ],
+    "changed": true,
+    "dependencies_after": [],
+    "dependencies_before": [],
+    "emitted_nodes": 46,
+    "emitted_source": null,
+    "kernel_replayed": true,
+    "kind": "theorem",
+    "module": "FVSquad.IsContinuousEnts",
+    "name": "FVSquad.IsContinuousEnts.ICE4_gap_false._proof_1_2",
+    "original_nodes": 402,
+    "output": "FVSquad.IsContinuousEnts.ICE4_gap_false._proof_1_2",
+    "owners": [
+      "FVSquad.IsContinuousEnts.ICE4_gap_false"
+    ],
+    "rule": "certificate",
+    "source": null,
+    "type_hash": "2825361261",
+    "universes": []
+  },
+  {
+    "axioms_after": [
+      "propext",
+      "Quot.sound"
+    ],
+    "axioms_before": [
+      "propext",
+      "Quot.sound"
+    ],
+    "changed": false,
+    "dependencies_after": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts",
+      "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.eq_2"
+    ],
+    "dependencies_before": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts",
+      "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.eq_2"
+    ],
+    "emitted_nodes": 190,
+    "emitted_source": {
+      "body_end": 2991,
+      "body_start": 2963,
+      "column": 8,
+      "end": 2991,
+      "line": 64,
+      "name": "FVSquad.IsContinuousEnts.ICE2_empty_ents_true",
+      "start": 2783,
+      "tactics": [
+        {
+          "end": 2991,
+          "start": 2968,
+          "tactic": "simp"
+        }
+      ]
+    },
+    "kernel_replayed": true,
+    "kind": "theorem",
+    "module": "FVSquad.IsContinuousEnts",
+    "name": "FVSquad.IsContinuousEnts.ICE2_empty_ents_true",
+    "original_nodes": 190,
+    "output": "FVSquad.IsContinuousEnts.ICE2_empty_ents_true",
+    "owners": [],
+    "rule": null,
+    "source": {
+      "body_end": 3011,
+      "body_start": 2983,
+      "column": 8,
+      "end": 3011,
+      "line": 64,
+      "name": "FVSquad.IsContinuousEnts.ICE2_empty_ents_true",
+      "start": 2803,
+      "tactics": [
+        {
+          "end": 3011,
+          "start": 2988,
+          "tactic": "simp"
+        }
+      ]
+    },
+    "type_hash": "1998393599",
+    "universes": []
+  },
+  {
+    "axioms_after": [
+      "propext"
+    ],
+    "axioms_before": [
+      "propext"
+    ],
+    "changed": false,
+    "dependencies_after": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+    ],
+    "dependencies_before": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+    ],
+    "emitted_nodes": 42,
+    "emitted_source": null,
+    "kernel_replayed": true,
+    "kind": "theorem",
+    "module": "FVSquad.IsContinuousEnts",
+    "name": "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.eq_1",
+    "original_nodes": 42,
+    "output": "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.eq_1",
+    "owners": [],
+    "rule": null,
+    "source": null,
+    "type_hash": "573182048",
+    "universes": [
+      "u_1"
+    ]
+  },
+  {
+    "axioms_after": [
+      "propext"
+    ],
+    "axioms_before": [
+      "propext"
+    ],
+    "changed": false,
+    "dependencies_after": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1"
+    ],
+    "dependencies_before": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1"
+    ],
+    "emitted_nodes": 220,
+    "emitted_source": null,
+    "kernel_replayed": true,
+    "kind": "theorem",
+    "module": "FVSquad.IsContinuousEnts",
+    "name": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1.else_eq",
+    "original_nodes": 220,
+    "output": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1.else_eq",
+    "owners": [
+      "FVSquad.IsContinuousEnts.ICE2_empty_ents_true"
+    ],
+    "rule": null,
+    "source": null,
+    "type_hash": "449603360",
+    "universes": [
+      "u_1",
+      "u"
+    ]
+  },
+  {
+    "axioms_after": [],
+    "axioms_before": [
+      "propext",
+      "Quot.sound"
+    ],
+    "changed": true,
+    "dependencies_after": [],
+    "dependencies_before": [],
+    "emitted_nodes": 48,
+    "emitted_source": null,
+    "kernel_replayed": true,
+    "kind": "theorem",
+    "module": "FVSquad.IsContinuousEnts",
+    "name": "FVSquad.IsContinuousEnts.ICE5_overlap_false._proof_1_2",
+    "original_nodes": 346,
+    "output": "FVSquad.IsContinuousEnts.ICE5_overlap_false._proof_1_2",
+    "owners": [
+      "FVSquad.IsContinuousEnts.ICE5_overlap_false"
+    ],
+    "rule": "certificate",
+    "source": null,
+    "type_hash": "2261803492",
+    "universes": []
+  },
+  {
+    "axioms_after": [
+      "propext"
+    ],
+    "axioms_before": [
+      "propext"
+    ],
+    "changed": false,
+    "dependencies_after": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts",
+      "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+    ],
+    "dependencies_before": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts",
+      "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+    ],
+    "emitted_nodes": 14,
+    "emitted_source": null,
+    "kernel_replayed": true,
+    "kind": "theorem",
+    "module": "FVSquad.IsContinuousEnts",
+    "name": "FVSquad.IsContinuousEnts.isContinuousEnts.eq_1",
+    "original_nodes": 14,
+    "output": "FVSquad.IsContinuousEnts.isContinuousEnts.eq_1",
+    "owners": [],
+    "rule": null,
+    "source": null,
+    "type_hash": "2304678472",
+    "universes": []
+  },
+  {
+    "axioms_after": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "axioms_before": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "changed": false,
+    "dependencies_after": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts",
+      "FVSquad.IsContinuousEnts.ICE4_gap_false._proof_1_2"
+    ],
+    "dependencies_before": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts",
+      "FVSquad.IsContinuousEnts.ICE4_gap_false._proof_1_2"
+    ],
+    "emitted_nodes": 102,
+    "emitted_source": {
+      "body_end": 3624,
+      "body_start": 3504,
+      "column": 8,
+      "end": 3624,
+      "line": 78,
+      "name": "FVSquad.IsContinuousEnts.ICE4_gap_false",
+      "start": 3295,
+      "tactics": [
+        {
+          "end": 3532,
+          "start": 3509,
+          "tactic": "simp"
+        }
+      ]
+    },
+    "kernel_replayed": true,
+    "kind": "theorem",
+    "module": "FVSquad.IsContinuousEnts",
+    "name": "FVSquad.IsContinuousEnts.ICE4_gap_false",
+    "original_nodes": 102,
+    "output": "FVSquad.IsContinuousEnts.ICE4_gap_false",
+    "owners": [],
+    "rule": null,
+    "source": {
+      "body_end": 3560,
+      "body_start": 3524,
+      "column": 8,
+      "end": 3560,
+      "line": 78,
+      "name": "FVSquad.IsContinuousEnts.ICE4_gap_false",
+      "start": 3315,
+      "tactics": [
+        {
+          "end": 3552,
+          "start": 3529,
+          "tactic": "simp"
+        },
+        {
+          "end": 3560,
+          "start": 3555,
+          "tactic": "omega"
+        }
+      ]
+    },
+    "type_hash": "1038113341",
+    "universes": []
+  },
+  {
+    "axioms_after": [
+      "propext"
+    ],
+    "axioms_before": [
+      "propext"
+    ],
+    "changed": false,
+    "dependencies_after": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts",
+      "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+    ],
+    "dependencies_before": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts",
+      "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+    ],
+    "emitted_nodes": 140,
+    "emitted_source": {
+      "body_end": 4416,
+      "body_start": 4388,
+      "column": 8,
+      "end": 4416,
+      "line": 98,
+      "name": "FVSquad.IsContinuousEnts.ICE6_characterisation",
+      "start": 4133,
+      "tactics": [
+        {
+          "end": 4416,
+          "start": 4393,
+          "tactic": "simp"
+        }
+      ]
+    },
+    "kernel_replayed": true,
+    "kind": "theorem",
+    "module": "FVSquad.IsContinuousEnts",
+    "name": "FVSquad.IsContinuousEnts.ICE6_characterisation",
+    "original_nodes": 140,
+    "output": "FVSquad.IsContinuousEnts.ICE6_characterisation",
+    "owners": [],
+    "rule": null,
+    "source": {
+      "body_end": 4248,
+      "body_start": 4220,
+      "column": 8,
+      "end": 4248,
+      "line": 96,
+      "name": "FVSquad.IsContinuousEnts.ICE6_characterisation",
+      "start": 3965,
+      "tactics": [
+        {
+          "end": 4248,
+          "start": 4225,
+          "tactic": "simp"
+        }
+      ]
+    },
+    "type_hash": "2588463253",
+    "universes": []
+  },
+  {
+    "axioms_after": [
+      "propext"
+    ],
+    "axioms_before": [
+      "propext"
+    ],
+    "changed": true,
+    "dependencies_after": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts"
+    ],
+    "dependencies_before": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts"
+    ],
+    "emitted_nodes": 14,
+    "emitted_source": {
+      "body_end": 2731,
+      "body_start": 2723,
+      "column": 8,
+      "end": 2731,
+      "line": 57,
+      "name": "FVSquad.IsContinuousEnts.ICE1_empty_msg_true",
+      "start": 2550,
+      "tactics": []
+    },
+    "kernel_replayed": true,
+    "kind": "theorem",
+    "module": "FVSquad.IsContinuousEnts",
+    "name": "FVSquad.IsContinuousEnts.ICE1_empty_msg_true",
+    "original_nodes": 16,
+    "output": "FVSquad.IsContinuousEnts.ICE1_empty_msg_true",
+    "owners": [],
+    "rule": "certificate",
+    "source": {
+      "body_end": 2751,
+      "body_start": 2723,
+      "column": 8,
+      "end": 2751,
+      "line": 57,
+      "name": "FVSquad.IsContinuousEnts.ICE1_empty_msg_true",
+      "start": 2550,
+      "tactics": [
+        {
+          "end": 2751,
+          "start": 2728,
+          "tactic": "simp"
+        }
+      ]
+    },
+    "type_hash": "1297052800",
+    "universes": []
+  },
+  {
+    "axioms_after": [
+      "propext"
+    ],
+    "axioms_before": [
+      "propext"
+    ],
+    "changed": false,
+    "dependencies_after": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1"
+    ],
+    "dependencies_before": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1"
+    ],
+    "emitted_nodes": 171,
+    "emitted_source": null,
+    "kernel_replayed": true,
+    "kind": "definition",
+    "module": "FVSquad.IsContinuousEnts",
+    "name": "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.splitter",
+    "original_nodes": 171,
+    "output": "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.splitter",
+    "owners": [],
+    "rule": null,
+    "source": null,
+    "type_hash": "847847927",
+    "universes": [
+      "u_1"
+    ]
+  },
+  {
+    "axioms_after": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "axioms_before": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "changed": false,
+    "dependencies_after": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts"
+    ],
+    "dependencies_before": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts"
+    ],
+    "emitted_nodes": 136,
+    "emitted_source": {
+      "body_end": 3258,
+      "body_start": 3227,
+      "column": 8,
+      "end": 3258,
+      "line": 71,
+      "name": "FVSquad.IsContinuousEnts.ICE3_singleton_consecutive",
+      "start": 3050,
+      "tactics": [
+        {
+          "end": 3258,
+          "start": 3232,
+          "tactic": "simp"
+        }
+      ]
+    },
+    "kernel_replayed": true,
+    "kind": "theorem",
+    "module": "FVSquad.IsContinuousEnts",
+    "name": "FVSquad.IsContinuousEnts.ICE3_singleton_consecutive",
+    "original_nodes": 136,
+    "output": "FVSquad.IsContinuousEnts.ICE3_singleton_consecutive",
+    "owners": [],
+    "rule": null,
+    "source": {
+      "body_end": 3278,
+      "body_start": 3247,
+      "column": 8,
+      "end": 3278,
+      "line": 71,
+      "name": "FVSquad.IsContinuousEnts.ICE3_singleton_consecutive",
+      "start": 3070,
+      "tactics": [
+        {
+          "end": 3278,
+          "start": 3252,
+          "tactic": "simp"
+        }
+      ]
+    },
+    "type_hash": "1478021721",
+    "universes": []
+  },
+  {
+    "axioms_after": [
+      "propext"
+    ],
+    "axioms_before": [
+      "propext"
+    ],
+    "changed": false,
+    "dependencies_after": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+    ],
+    "dependencies_before": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+    ],
+    "emitted_nodes": 56,
+    "emitted_source": null,
+    "kernel_replayed": true,
+    "kind": "definition",
+    "module": "FVSquad.IsContinuousEnts",
+    "name": "FVSquad.IsContinuousEnts.isContinuousEnts",
+    "original_nodes": 56,
+    "output": "FVSquad.IsContinuousEnts.isContinuousEnts",
+    "owners": [],
+    "rule": null,
+    "source": null,
+    "type_hash": "734219583",
+    "universes": []
+  },
+  {
+    "axioms_after": [
+      "propext"
+    ],
+    "axioms_before": [
+      "propext"
+    ],
+    "changed": false,
+    "dependencies_after": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts",
+      "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+    ],
+    "dependencies_before": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts",
+      "FVSquad.IsContinuousEnts.isContinuousEnts.match_1"
+    ],
+    "emitted_nodes": 140,
+    "emitted_source": {
+      "body_end": 4771,
+      "body_start": 4743,
+      "column": 8,
+      "end": 4771,
+      "line": 105,
+      "name": "FVSquad.IsContinuousEnts.ICE7_only_last_matters",
+      "start": 4478,
+      "tactics": [
+        {
+          "end": 4771,
+          "start": 4748,
+          "tactic": "simp"
+        }
+      ]
+    },
+    "kernel_replayed": true,
+    "kind": "theorem",
+    "module": "FVSquad.IsContinuousEnts",
+    "name": "FVSquad.IsContinuousEnts.ICE7_only_last_matters",
+    "original_nodes": 140,
+    "output": "FVSquad.IsContinuousEnts.ICE7_only_last_matters",
+    "owners": [],
+    "rule": null,
+    "source": {
+      "body_end": 4603,
+      "body_start": 4575,
+      "column": 8,
+      "end": 4603,
+      "line": 103,
+      "name": "FVSquad.IsContinuousEnts.ICE7_only_last_matters",
+      "start": 4310,
+      "tactics": [
+        {
+          "end": 4603,
+          "start": 4580,
+          "tactic": "simp"
+        }
+      ]
+    },
+    "type_hash": "2682899261",
+    "universes": []
+  },
+  {
+    "axioms_after": [
+      "propext"
+    ],
+    "axioms_before": [
+      "propext"
+    ],
+    "changed": false,
+    "dependencies_after": [],
+    "dependencies_before": [],
+    "emitted_nodes": 88,
+    "emitted_source": null,
+    "kernel_replayed": true,
+    "kind": "definition",
+    "module": "FVSquad.IsContinuousEnts",
+    "name": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+    "original_nodes": 88,
+    "output": "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+    "owners": [],
+    "rule": null,
+    "source": null,
+    "type_hash": "2334663261",
+    "universes": [
+      "u_1",
+      "u"
+    ]
+  },
+  {
+    "axioms_after": [
+      "propext"
+    ],
+    "axioms_before": [
+      "propext"
+    ],
+    "changed": false,
+    "dependencies_after": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+      "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+      "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1.else_eq"
+    ],
+    "dependencies_before": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1",
+      "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+      "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1.else_eq"
+    ],
+    "emitted_nodes": 440,
+    "emitted_source": null,
+    "kernel_replayed": true,
+    "kind": "theorem",
+    "module": "FVSquad.IsContinuousEnts",
+    "name": "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.eq_2",
+    "original_nodes": 440,
+    "output": "_private.FVSquad.IsContinuousEnts.0.FVSquad.IsContinuousEnts.isContinuousEnts.match_1.eq_2",
+    "owners": [
+      "FVSquad.IsContinuousEnts.ICE2_empty_ents_true"
+    ],
+    "rule": null,
+    "source": null,
+    "type_hash": "4119185371",
+    "universes": [
+      "u_1"
+    ]
+  },
+  {
+    "axioms_after": [
+      "propext"
+    ],
+    "axioms_before": [
+      "propext"
+    ],
+    "changed": false,
+    "dependencies_after": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1"
+    ],
+    "dependencies_before": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts._sparseCasesOn_1"
+    ],
+    "emitted_nodes": 63,
+    "emitted_source": null,
+    "kernel_replayed": true,
+    "kind": "definition",
+    "module": "FVSquad.IsContinuousEnts",
+    "name": "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+    "original_nodes": 63,
+    "output": "FVSquad.IsContinuousEnts.isContinuousEnts.match_1",
+    "owners": [],
+    "rule": null,
+    "source": null,
+    "type_hash": "2693345108",
+    "universes": [
+      "u_1"
+    ]
+  },
+  {
+    "axioms_after": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "axioms_before": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "changed": false,
+    "dependencies_after": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts"
+    ],
+    "dependencies_before": [
+      "FVSquad.IsContinuousEnts.isContinuousEnts"
+    ],
+    "emitted_nodes": 101,
+    "emitted_source": {
+      "body_end": 5033,
+      "body_start": 5005,
+      "column": 8,
+      "end": 5033,
+      "line": 113,
+      "name": "FVSquad.IsContinuousEnts.ICE8_canonical",
+      "start": 4859,
+      "tactics": [
+        {
+          "end": 5033,
+          "start": 5010,
+          "tactic": "simp"
+        }
+      ]
+    },
+    "kernel_replayed": true,
+    "kind": "theorem",
+    "module": "FVSquad.IsContinuousEnts",
+    "name": "FVSquad.IsContinuousEnts.ICE8_canonical",
+    "original_nodes": 101,
+    "output": "FVSquad.IsContinuousEnts.ICE8_canonical",
+    "owners": [],
+    "rule": null,
+    "source": {
+      "body_end": 4865,
+      "body_start": 4837,
+      "column": 8,
+      "end": 4865,
+      "line": 111,
+      "name": "FVSquad.IsContinuousEnts.ICE8_canonical",
+      "start": 4691,
+      "tactics": [
+        {
+          "end": 4865,
+          "start": 4842,
+          "tactic": "simp"
+        }
+      ]
+    },
+    "type_hash": "1133575636",
+    "universes": []
+  }
+]

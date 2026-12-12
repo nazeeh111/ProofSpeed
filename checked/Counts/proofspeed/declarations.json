@@ -1,0 +1,314 @@
+[
+  {
+    "axioms_after": [],
+    "axioms_before": [],
+    "changed": false,
+    "dependencies_after": [],
+    "dependencies_before": [],
+    "emitted_nodes": 37,
+    "emitted_source": null,
+    "kernel_replayed": true,
+    "kind": "definition",
+    "module": "Bench.Counts",
+    "name": "Counts.pairs.match_1",
+    "original_nodes": 37,
+    "output": "Counts.pairs.match_1",
+    "owners": [],
+    "rule": null,
+    "source": null,
+    "type_hash": "413685589",
+    "universes": [
+      "u_1"
+    ]
+  },
+  {
+    "axioms_after": [],
+    "axioms_before": [],
+    "changed": true,
+    "dependencies_after": [
+      "Counts.edges",
+      "Counts.pairs"
+    ],
+    "dependencies_before": [
+      "Counts.pairs"
+    ],
+    "emitted_nodes": 20,
+    "emitted_source": {
+      "body_end": 466,
+      "body_start": 439,
+      "column": 8,
+      "end": 466,
+      "line": 14,
+      "name": "Counts.reversed",
+      "start": 398,
+      "tactics": []
+    },
+    "kernel_replayed": true,
+    "kind": "theorem",
+    "module": "Bench.Counts",
+    "name": "Counts.reversed",
+    "original_nodes": 39,
+    "output": "Counts.reversed",
+    "owners": [],
+    "rule": "symmetry",
+    "source": {
+      "body_end": 440,
+      "body_start": 431,
+      "column": 8,
+      "end": 440,
+      "line": 14,
+      "name": "Counts.reversed",
+      "start": 390,
+      "tactics": [
+        {
+          "end": 440,
+          "start": 434,
+          "tactic": "decide"
+        }
+      ]
+    },
+    "type_hash": "2674090884",
+    "universes": []
+  },
+  {
+    "axioms_after": [],
+    "axioms_before": [],
+    "changed": true,
+    "dependencies_after": [
+      "Counts.edges",
+      "Counts.pairs"
+    ],
+    "dependencies_before": [
+      "Counts.pairs"
+    ],
+    "emitted_nodes": 1,
+    "emitted_source": {
+      "body_end": 397,
+      "body_start": 377,
+      "column": 8,
+      "end": 397,
+      "line": 13,
+      "name": "Counts.handshakes",
+      "start": 334,
+      "tactics": []
+    },
+    "kernel_replayed": true,
+    "kind": "theorem",
+    "module": "Bench.Counts",
+    "name": "Counts.handshakes",
+    "original_nodes": 39,
+    "output": "Counts.handshakes",
+    "owners": [],
+    "rule": "share",
+    "source": {
+      "body_end": 389,
+      "body_start": 380,
+      "column": 8,
+      "end": 389,
+      "line": 13,
+      "name": "Counts.handshakes",
+      "start": 337,
+      "tactics": [
+        {
+          "end": 389,
+          "start": 383,
+          "tactic": "decide"
+        }
+      ]
+    },
+    "type_hash": "3501696488",
+    "universes": []
+  },
+  {
+    "axioms_after": [],
+    "axioms_before": [],
+    "changed": false,
+    "dependencies_after": [
+      "Counts.handshakes",
+      "Counts.pairs"
+    ],
+    "dependencies_before": [
+      "Counts.handshakes",
+      "Counts.pairs"
+    ],
+    "emitted_nodes": 23,
+    "emitted_source": {
+      "body_end": 545,
+      "body_start": 517,
+      "column": 8,
+      "end": 545,
+      "line": 16,
+      "name": "Counts.downstream",
+      "start": 468,
+      "tactics": []
+    },
+    "kernel_replayed": true,
+    "kind": "theorem",
+    "module": "Bench.Counts",
+    "name": "Counts.downstream",
+    "original_nodes": 23,
+    "output": "Counts.downstream",
+    "owners": [],
+    "rule": null,
+    "source": {
+      "body_end": 519,
+      "body_start": 491,
+      "column": 8,
+      "end": 519,
+      "line": 16,
+      "name": "Counts.downstream",
+      "start": 442,
+      "tactics": []
+    },
+    "type_hash": "368679103",
+    "universes": []
+  },
+  {
+    "axioms_after": [],
+    "axioms_before": [],
+    "changed": false,
+    "dependencies_after": [
+      "Counts.pairs",
+      "Counts.pairs.match_1"
+    ],
+    "dependencies_before": [
+      "Counts.pairs",
+      "Counts.pairs.match_1"
+    ],
+    "emitted_nodes": 35,
+    "emitted_source": null,
+    "kernel_replayed": true,
+    "kind": "definition",
+    "module": "Bench.Counts",
+    "name": "Counts.pairs._sunfold",
+    "original_nodes": 35,
+    "output": "Counts.pairs._sunfold",
+    "owners": [],
+    "rule": null,
+    "source": null,
+    "type_hash": "2546708756",
+    "universes": []
+  },
+  {
+    "axioms_after": [],
+    "axioms_before": [],
+    "changed": false,
+    "dependencies_after": [
+      "Counts.pairs.match_1"
+    ],
+    "dependencies_before": [
+      "Counts.pairs.match_1"
+    ],
+    "emitted_nodes": 45,
+    "emitted_source": null,
+    "kernel_replayed": true,
+    "kind": "definition",
+    "module": "Bench.Counts",
+    "name": "Counts.pairs._f",
+    "original_nodes": 45,
+    "output": "Counts.pairs._f",
+    "owners": [],
+    "rule": null,
+    "source": null,
+    "type_hash": "1085111458",
+    "universes": []
+  },
+  {
+    "axioms_after": [],
+    "axioms_before": [],
+    "changed": true,
+    "dependencies_after": [
+      "Counts.pairs"
+    ],
+    "dependencies_before": [
+      "Counts.pairs"
+    ],
+    "emitted_nodes": 13,
+    "emitted_source": {
+      "body_end": 333,
+      "body_start": 327,
+      "column": 8,
+      "end": 333,
+      "line": 12,
+      "name": "Counts.edges",
+      "start": 289,
+      "tactics": []
+    },
+    "kernel_replayed": true,
+    "kind": "theorem",
+    "module": "Bench.Counts",
+    "name": "Counts.edges",
+    "original_nodes": 39,
+    "output": "Counts.edges",
+    "owners": [],
+    "rule": "certificate",
+    "source": {
+      "body_end": 336,
+      "body_start": 327,
+      "column": 8,
+      "end": 336,
+      "line": 12,
+      "name": "Counts.edges",
+      "start": 289,
+      "tactics": [
+        {
+          "end": 336,
+          "start": 330,
+          "tactic": "decide"
+        }
+      ]
+    },
+    "type_hash": "3501696488",
+    "universes": []
+  },
+  {
+    "axioms_after": [],
+    "axioms_before": [],
+    "changed": false,
+    "dependencies_after": [
+      "Counts.pairs._unsafe_rec",
+      "Counts.pairs.match_1"
+    ],
+    "dependencies_before": [
+      "Counts.pairs._unsafe_rec",
+      "Counts.pairs.match_1"
+    ],
+    "emitted_nodes": 32,
+    "emitted_source": null,
+    "kernel_replayed": false,
+    "kind": "definition",
+    "module": "Bench.Counts",
+    "name": "Counts.pairs._unsafe_rec",
+    "original_nodes": 32,
+    "output": "Counts.pairs._unsafe_rec",
+    "owners": [],
+    "rule": null,
+    "source": null,
+    "type_hash": "2546708756",
+    "universes": []
+  },
+  {
+    "axioms_after": [],
+    "axioms_before": [],
+    "changed": false,
+    "dependencies_after": [
+      "Counts.pairs._f"
+    ],
+    "dependencies_before": [
+      "Counts.pairs._f"
+    ],
+    "emitted_nodes": 9,
+    "emitted_source": null,
+    "kernel_replayed": true,
+    "kind": "definition",
+    "module": "Bench.Counts",
+    "name": "Counts.pairs",
+    "original_nodes": 9,
+    "output": "Counts.pairs",
+    "owners": [],
+    "rule": null,
+    "source": null,
+    "type_hash": "2546708756",
+    "universes": []
+  }
+]

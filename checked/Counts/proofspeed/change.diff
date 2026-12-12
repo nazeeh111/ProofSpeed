@@ -1,0 +1,15 @@
+--- a/Bench/Counts.lean
++++ b/Bench/Counts.lean
+@@ -9,9 +9,9 @@
+ set_option maxRecDepth 8192
+ set_option maxHeartbeats 4000000
+ 
+-theorem edges : pairs 768 = 294528 := by decide
+-theorem handshakes : pairs 768 = 294528 := by decide
+-theorem reversed : 294528 = pairs 768 := by decide
++theorem edges : pairs 768 = 294528 := by rfl
++theorem handshakes : pairs 768 = 294528 := @_root_.Counts.edges
++theorem reversed : 294528 = pairs 768 := Eq.symm _root_.Counts.edges
+ 
+ theorem downstream : pairs 768 + 1 = 294529 :=
+   congrArg Nat.succ handshakes

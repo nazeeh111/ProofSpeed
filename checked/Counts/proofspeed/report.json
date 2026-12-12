@@ -1,0 +1,1468 @@
+{
+  "accepted": true,
+  "baseline": {
+    "changed": [],
+    "checked": 9
+  },
+  "cache": {
+    "checkpoint": "not used for acceptance",
+    "imports": "prebuilt",
+    "page_cache": "uncontrolled",
+    "process": "fresh",
+    "threads": 1
+  },
+  "candidate": {
+    "compile": {
+      "exit_code": 0,
+      "peak_rss_bytes": 413892608,
+      "system_ns": 338941000,
+      "user_ns": 501516000,
+      "wall_ns": 11146196167
+    },
+    "downstream": {
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 399048704,
+        "system_ns": 327516000,
+        "user_ns": 280948000,
+        "wall_ns": 4417497625
+      },
+      "sha256": "7d5ef5efd3d7dd165facbb6fdd4531157345e113797c20d6d59bf851383ea706"
+    },
+    "frontend": {
+      "elaboration_ns": 6774514042,
+      "header_ns": 1528958,
+      "load_ns": 1538015083,
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 412057600,
+        "system_ns": 363194000,
+        "user_ns": 581027000,
+        "wall_ns": 10916336667
+      }
+    },
+    "profile": {
+      "closure_count": 44,
+      "count": 9,
+      "declarations": [
+        {
+          "axioms": [],
+          "diagnostic": null,
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "definition",
+          "local_dependencies": [],
+          "name": "Counts.pairs.match_1",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": null,
+          "type_hash": "413685589",
+          "type_nodes": 25,
+          "universes": [
+            "u_1"
+          ],
+          "value_hash": "1344119661",
+          "value_nodes": 37
+        },
+        {
+          "axioms": [],
+          "closure_allocations": 159,
+          "diagnostic": {
+            "allocations": 159,
+            "ns": 38333,
+            "reductions": [],
+            "unfolds": 0
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "Counts.edges",
+            "Counts.pairs"
+          ],
+          "name": "Counts.reversed",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 466,
+            "body_start": 439,
+            "column": 8,
+            "end": 466,
+            "line": 14,
+            "name": "Counts.reversed",
+            "start": 398,
+            "tactics": []
+          },
+          "type_hash": "2674090884",
+          "type_nodes": 18,
+          "universes": [],
+          "value_hash": "3005785582",
+          "value_nodes": 20
+        },
+        {
+          "axioms": [],
+          "closure_allocations": 98,
+          "diagnostic": {
+            "allocations": 98,
+            "ns": 22125,
+            "reductions": [],
+            "unfolds": 0
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "Counts.edges",
+            "Counts.pairs"
+          ],
+          "name": "Counts.handshakes",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 397,
+            "body_start": 377,
+            "column": 8,
+            "end": 397,
+            "line": 13,
+            "name": "Counts.handshakes",
+            "start": 334,
+            "tactics": []
+          },
+          "type_hash": "3501696488",
+          "type_nodes": 18,
+          "universes": [],
+          "value_hash": "1551870639",
+          "value_nodes": 1
+        },
+        {
+          "axioms": [],
+          "closure_allocations": 129054,
+          "diagnostic": {
+            "allocations": 129054,
+            "ns": 705932500,
+            "reductions": [
+              {
+                "constant": "Nat.rec",
+                "count": 1538
+              },
+              {
+                "constant": "HAdd.hAdd",
+                "count": 769
+              },
+              {
+                "constant": "Counts.pairs.match_1",
+                "count": 769
+              },
+              {
+                "constant": "Add.add",
+                "count": 769
+              },
+              {
+                "constant": "Nat.casesOn",
+                "count": 769
+              },
+              {
+                "constant": "Counts.pairs._f",
+                "count": 769
+              },
+              {
+                "constant": "instOfNatNat",
+                "count": 5
+              },
+              {
+                "constant": "OfNat.ofNat",
+                "count": 5
+              },
+              {
+                "constant": "Counts.pairs",
+                "count": 1
+              },
+              {
+                "constant": "Nat.brecOn",
+                "count": 1
+              },
+              {
+                "constant": "instAddNat",
+                "count": 1
+              },
+              {
+                "constant": "instHAdd",
+                "count": 1
+              }
+            ],
+            "unfolds": 5399
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "Counts.handshakes",
+            "Counts.pairs"
+          ],
+          "name": "Counts.downstream",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 545,
+            "body_start": 517,
+            "column": 8,
+            "end": 545,
+            "line": 16,
+            "name": "Counts.downstream",
+            "start": 468,
+            "tactics": []
+          },
+          "type_hash": "368679103",
+          "type_nodes": 33,
+          "universes": [],
+          "value_hash": "4174808424",
+          "value_nodes": 23
+        },
+        {
+          "axioms": [],
+          "diagnostic": null,
+          "internal": true,
+          "kernel_replayed": true,
+          "kind": "definition",
+          "local_dependencies": [
+            "Counts.pairs",
+            "Counts.pairs.match_1"
+          ],
+          "name": "Counts.pairs._sunfold",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": null,
+          "type_hash": "2546708756",
+          "type_nodes": 2,
+          "universes": [],
+          "value_hash": "907892901",
+          "value_nodes": 35
+        },
+        {
+          "axioms": [],
+          "diagnostic": null,
+          "internal": true,
+          "kernel_replayed": true,
+          "kind": "definition",
+          "local_dependencies": [
+            "Counts.pairs.match_1"
+          ],
+          "name": "Counts.pairs._f",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": null,
+          "type_hash": "1085111458",
+          "type_nodes": 8,
+          "universes": [],
+          "value_hash": "3404271411",
+          "value_nodes": 45
+        },
+        {
+          "axioms": [],
+          "closure_allocations": 128806,
+          "diagnostic": {
+            "allocations": 128806,
+            "ns": 638283291,
+            "reductions": [
+              {
+                "constant": "Nat.rec",
+                "count": 1538
+              },
+              {
+                "constant": "Counts.pairs._f",
+                "count": 769
+              },
+              {
+                "constant": "Counts.pairs.match_1",
+                "count": 769
+              },
+              {
+                "constant": "Nat.casesOn",
+                "count": 769
+              },
+              {
+                "constant": "HAdd.hAdd",
+                "count": 768
+              },
+              {
+                "constant": "Add.add",
+                "count": 768
+              },
+              {
+                "constant": "instOfNatNat",
+                "count": 3
+              },
+              {
+                "constant": "OfNat.ofNat",
+                "count": 3
+              },
+              {
+                "constant": "Counts.pairs",
+                "count": 1
+              },
+              {
+                "constant": "instAddNat",
+                "count": 1
+              },
+              {
+                "constant": "instHAdd",
+                "count": 1
+              },
+              {
+                "constant": "Nat.brecOn.go",
+                "count": 1
+              }
+            ],
+            "unfolds": 5392
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "Counts.pairs"
+          ],
+          "name": "Counts.edges",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 333,
+            "body_start": 327,
+            "column": 8,
+            "end": 333,
+            "line": 12,
+            "name": "Counts.edges",
+            "start": 289,
+            "tactics": []
+          },
+          "type_hash": "3501696488",
+          "type_nodes": 18,
+          "universes": [],
+          "value_hash": "3931889349",
+          "value_nodes": 13
+        },
+        {
+          "axioms": [],
+          "diagnostic": null,
+          "internal": true,
+          "kernel_replayed": false,
+          "kind": "definition",
+          "local_dependencies": [
+            "Counts.pairs._unsafe_rec",
+            "Counts.pairs.match_1"
+          ],
+          "name": "Counts.pairs._unsafe_rec",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": null,
+          "type_hash": "2546708756",
+          "type_nodes": 2,
+          "universes": [],
+          "value_hash": "1263379985",
+          "value_nodes": 32
+        },
+        {
+          "axioms": [],
+          "diagnostic": null,
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "definition",
+          "local_dependencies": [
+            "Counts.pairs._f"
+          ],
+          "name": "Counts.pairs",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": null,
+          "type_hash": "2546708756",
+          "type_nodes": 2,
+          "universes": [],
+          "value_hash": "2421245143",
+          "value_nodes": 9
+        }
+      ],
+      "import_ns": 2693910917,
+      "imports": [
+        "Init",
+        "Init"
+      ],
+      "kernel_allocations": 238789,
+      "kernel_ns": 1199031083,
+      "lean": "4.36.0",
+      "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 363855872,
+        "system_ns": 370346000,
+        "user_ns": 340797000,
+        "wall_ns": 8307526334
+      },
+      "read_ns": 462333,
+      "replayed": 8
+    },
+    "source": {
+      "bytes": 558,
+      "lines": 19,
+      "olean_bytes": 22600,
+      "sha256": "55f58ed53decbacafe5e24acf15f12529c4a91f6028c8f1674cf8fe98fa503b6"
+    }
+  },
+  "checkers": {
+    "lean4lean": "454b4052c097e63d0bc2ff493532e80d7fabd22f45769320db3cf48f2cb7991d",
+    "leanchecker": "30ef5b70a29002c8835d6a44979876daad8c75380b7a95c05720750f403a0092",
+    "nanoda": "85daddc584afe0d8fa28e18d4c566219bc3c8ddd8b0d43b90285a8f5b35faf2c"
+  },
+  "contract": {
+    "changed": [
+      "Counts.reversed",
+      "Counts.handshakes",
+      "Counts.edges"
+    ],
+    "checked": 9
+  },
+  "declarations": [
+    {
+      "axioms_after": [],
+      "axioms_before": [],
+      "changed": false,
+      "dependencies_after": [],
+      "dependencies_before": [],
+      "emitted_nodes": 37,
+      "emitted_source": null,
+      "kernel_replayed": true,
+      "kind": "definition",
+      "module": "Bench.Counts",
+      "name": "Counts.pairs.match_1",
+      "original_nodes": 37,
+      "output": "Counts.pairs.match_1",
+      "owners": [],
+      "rule": null,
+      "source": null,
+      "type_hash": "413685589",
+      "universes": [
+        "u_1"
+      ]
+    },
+    {
+      "axioms_after": [],
+      "axioms_before": [],
+      "changed": true,
+      "dependencies_after": [
+        "Counts.edges",
+        "Counts.pairs"
+      ],
+      "dependencies_before": [
+        "Counts.pairs"
+      ],
+      "emitted_nodes": 20,
+      "emitted_source": {
+        "body_end": 466,
+        "body_start": 439,
+        "column": 8,
+        "end": 466,
+        "line": 14,
+        "name": "Counts.reversed",
+        "start": 398,
+        "tactics": []
+      },
+      "kernel_replayed": true,
+      "kind": "theorem",
+      "module": "Bench.Counts",
+      "name": "Counts.reversed",
+      "original_nodes": 39,
+      "output": "Counts.reversed",
+      "owners": [],
+      "rule": "symmetry",
+      "source": {
+        "body_end": 440,
+        "body_start": 431,
+        "column": 8,
+        "end": 440,
+        "line": 14,
+        "name": "Counts.reversed",
+        "start": 390,
+        "tactics": [
+          {
+            "end": 440,
+            "start": 434,
+            "tactic": "decide"
+          }
+        ]
+      },
+      "type_hash": "2674090884",
+      "universes": []
+    },
+    {
+      "axioms_after": [],
+      "axioms_before": [],
+      "changed": true,
+      "dependencies_after": [
+        "Counts.edges",
+        "Counts.pairs"
+      ],
+      "dependencies_before": [
+        "Counts.pairs"
+      ],
+      "emitted_nodes": 1,
+      "emitted_source": {
+        "body_end": 397,
+        "body_start": 377,
+        "column": 8,
+        "end": 397,
+        "line": 13,
+        "name": "Counts.handshakes",
+        "start": 334,
+        "tactics": []
+      },
+      "kernel_replayed": true,
+      "kind": "theorem",
+      "module": "Bench.Counts",
+      "name": "Counts.handshakes",
+      "original_nodes": 39,
+      "output": "Counts.handshakes",
+      "owners": [],
+      "rule": "share",
+      "source": {
+        "body_end": 389,
+        "body_start": 380,
+        "column": 8,
+        "end": 389,
+        "line": 13,
+        "name": "Counts.handshakes",
+        "start": 337,
+        "tactics": [
+          {
+            "end": 389,
+            "start": 383,
+            "tactic": "decide"
+          }
+        ]
+      },
+      "type_hash": "3501696488",
+      "universes": []
+    },
+    {
+      "axioms_after": [],
+      "axioms_before": [],
+      "changed": false,
+      "dependencies_after": [
+        "Counts.handshakes",
+        "Counts.pairs"
+      ],
+      "dependencies_before": [
+        "Counts.handshakes",
+        "Counts.pairs"
+      ],
+      "emitted_nodes": 23,
+      "emitted_source": {
+        "body_end": 545,
+        "body_start": 517,
+        "column": 8,
+        "end": 545,
+        "line": 16,
+        "name": "Counts.downstream",
+        "start": 468,
+        "tactics": []
+      },
+      "kernel_replayed": true,
+      "kind": "theorem",
+      "module": "Bench.Counts",
+      "name": "Counts.downstream",
+      "original_nodes": 23,
+      "output": "Counts.downstream",
+      "owners": [],
+      "rule": null,
+      "source": {
+        "body_end": 519,
+        "body_start": 491,
+        "column": 8,
+        "end": 519,
+        "line": 16,
+        "name": "Counts.downstream",
+        "start": 442,
+        "tactics": []
+      },
+      "type_hash": "368679103",
+      "universes": []
+    },
+    {
+      "axioms_after": [],
+      "axioms_before": [],
+      "changed": false,
+      "dependencies_after": [
+        "Counts.pairs",
+        "Counts.pairs.match_1"
+      ],
+      "dependencies_before": [
+        "Counts.pairs",
+        "Counts.pairs.match_1"
+      ],
+      "emitted_nodes": 35,
+      "emitted_source": null,
+      "kernel_replayed": true,
+      "kind": "definition",
+      "module": "Bench.Counts",
+      "name": "Counts.pairs._sunfold",
+      "original_nodes": 35,
+      "output": "Counts.pairs._sunfold",
+      "owners": [],
+      "rule": null,
+      "source": null,
+      "type_hash": "2546708756",
+      "universes": []
+    },
+    {
+      "axioms_after": [],
+      "axioms_before": [],
+      "changed": false,
+      "dependencies_after": [
+        "Counts.pairs.match_1"
+      ],
+      "dependencies_before": [
+        "Counts.pairs.match_1"
+      ],
+      "emitted_nodes": 45,
+      "emitted_source": null,
+      "kernel_replayed": true,
+      "kind": "definition",
+      "module": "Bench.Counts",
+      "name": "Counts.pairs._f",
+      "original_nodes": 45,
+      "output": "Counts.pairs._f",
+      "owners": [],
+      "rule": null,
+      "source": null,
+      "type_hash": "1085111458",
+      "universes": []
+    },
+    {
+      "axioms_after": [],
+      "axioms_before": [],
+      "changed": true,
+      "dependencies_after": [
+        "Counts.pairs"
+      ],
+      "dependencies_before": [
+        "Counts.pairs"
+      ],
+      "emitted_nodes": 13,
+      "emitted_source": {
+        "body_end": 333,
+        "body_start": 327,
+        "column": 8,
+        "end": 333,
+        "line": 12,
+        "name": "Counts.edges",
+        "start": 289,
+        "tactics": []
+      },
+      "kernel_replayed": true,
+      "kind": "theorem",
+      "module": "Bench.Counts",
+      "name": "Counts.edges",
+      "original_nodes": 39,
+      "output": "Counts.edges",
+      "owners": [],
+      "rule": "certificate",
+      "source": {
+        "body_end": 336,
+        "body_start": 327,
+        "column": 8,
+        "end": 336,
+        "line": 12,
+        "name": "Counts.edges",
+        "start": 289,
+        "tactics": [
+          {
+            "end": 336,
+            "start": 330,
+            "tactic": "decide"
+          }
+        ]
+      },
+      "type_hash": "3501696488",
+      "universes": []
+    },
+    {
+      "axioms_after": [],
+      "axioms_before": [],
+      "changed": false,
+      "dependencies_after": [
+        "Counts.pairs._unsafe_rec",
+        "Counts.pairs.match_1"
+      ],
+      "dependencies_before": [
+        "Counts.pairs._unsafe_rec",
+        "Counts.pairs.match_1"
+      ],
+      "emitted_nodes": 32,
+      "emitted_source": null,
+      "kernel_replayed": false,
+      "kind": "definition",
+      "module": "Bench.Counts",
+      "name": "Counts.pairs._unsafe_rec",
+      "original_nodes": 32,
+      "output": "Counts.pairs._unsafe_rec",
+      "owners": [],
+      "rule": null,
+      "source": null,
+      "type_hash": "2546708756",
+      "universes": []
+    },
+    {
+      "axioms_after": [],
+      "axioms_before": [],
+      "changed": false,
+      "dependencies_after": [
+        "Counts.pairs._f"
+      ],
+      "dependencies_before": [
+        "Counts.pairs._f"
+      ],
+      "emitted_nodes": 9,
+      "emitted_source": null,
+      "kernel_replayed": true,
+      "kind": "definition",
+      "module": "Bench.Counts",
+      "name": "Counts.pairs",
+      "original_nodes": 9,
+      "output": "Counts.pairs",
+      "owners": [],
+      "rule": null,
+      "source": null,
+      "type_hash": "2546708756",
+      "universes": []
+    }
+  ],
+  "edits": [
+    {
+      "end": 389,
+      "name": "Counts.handshakes",
+      "reason": "reuse a preceding proof of the same kernel type",
+      "replacement": "@_root_.Counts.edges",
+      "rule": "share",
+      "start": 380
+    },
+    {
+      "end": 440,
+      "name": "Counts.reversed",
+      "reason": "reuse a preceding equality in the other direction",
+      "replacement": "Eq.symm _root_.Counts.edges",
+      "rule": "symmetry",
+      "start": 431
+    },
+    {
+      "end": 336,
+      "name": "Counts.edges",
+      "reason": "replace decide with a direct proof (128916 diagnostic allocations in Counts.edges)",
+      "replacement": "rfl",
+      "rule": "certificate",
+      "start": 330
+    }
+  ],
+  "host": {
+    "cpu_count": 10,
+    "machine": "arm64",
+    "python": "3.14.7",
+    "system": "Darwin"
+  },
+  "lean": "4.36.0",
+  "module": "Bench.Counts",
+  "original": {
+    "compile": {
+      "exit_code": 0,
+      "peak_rss_bytes": 410845184,
+      "system_ns": 399102000,
+      "user_ns": 628278000,
+      "wall_ns": 13318625583
+    },
+    "downstream": {
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 400736256,
+        "system_ns": 337865000,
+        "user_ns": 257902000,
+        "wall_ns": 3101399250
+      },
+      "sha256": "7d5ef5efd3d7dd165facbb6fdd4531157345e113797c20d6d59bf851383ea706"
+    },
+    "frontend": {
+      "elaboration_ns": 6325907667,
+      "header_ns": 3781458,
+      "load_ns": 1779790042,
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 418463744,
+        "system_ns": 342668000,
+        "user_ns": 650420000,
+        "wall_ns": 10789920834
+      }
+    },
+    "profile": {
+      "closure_count": 87,
+      "count": 9,
+      "declarations": [
+        {
+          "axioms": [],
+          "diagnostic": null,
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "definition",
+          "local_dependencies": [],
+          "name": "Counts.pairs.match_1",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": null,
+          "type_hash": "413685589",
+          "type_nodes": 25,
+          "universes": [
+            "u_1"
+          ],
+          "value_hash": "1344119661",
+          "value_nodes": 37
+        },
+        {
+          "axioms": [],
+          "closure_allocations": 128915,
+          "diagnostic": {
+            "allocations": 128915,
+            "ns": 379372750,
+            "reductions": [
+              {
+                "constant": "Nat.rec",
+                "count": 1538
+              },
+              {
+                "constant": "Counts.pairs.match_1",
+                "count": 769
+              },
+              {
+                "constant": "Nat.casesOn",
+                "count": 769
+              },
+              {
+                "constant": "Counts.pairs._f",
+                "count": 769
+              },
+              {
+                "constant": "Add.add",
+                "count": 768
+              },
+              {
+                "constant": "HAdd.hAdd",
+                "count": 768
+              },
+              {
+                "constant": "instOfNatNat",
+                "count": 3
+              },
+              {
+                "constant": "OfNat.ofNat",
+                "count": 3
+              },
+              {
+                "constant": "Counts.pairs",
+                "count": 1
+              },
+              {
+                "constant": "instDecidableEqNat",
+                "count": 1
+              },
+              {
+                "constant": "Decidable.decide",
+                "count": 1
+              },
+              {
+                "constant": "Nat.brecOn",
+                "count": 1
+              }
+            ],
+            "unfolds": 5396
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "Counts.pairs"
+          ],
+          "name": "Counts.reversed",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 440,
+            "body_start": 431,
+            "column": 8,
+            "end": 440,
+            "line": 14,
+            "name": "Counts.reversed",
+            "start": 390,
+            "tactics": [
+              {
+                "end": 440,
+                "start": 434,
+                "tactic": "decide"
+              }
+            ]
+          },
+          "type_hash": "2674090884",
+          "type_nodes": 18,
+          "universes": [],
+          "value_hash": "1590769940",
+          "value_nodes": 39
+        },
+        {
+          "axioms": [],
+          "closure_allocations": 128915,
+          "diagnostic": {
+            "allocations": 128915,
+            "ns": 253018750,
+            "reductions": [
+              {
+                "constant": "Nat.rec",
+                "count": 1538
+              },
+              {
+                "constant": "Counts.pairs.match_1",
+                "count": 769
+              },
+              {
+                "constant": "Nat.casesOn",
+                "count": 769
+              },
+              {
+                "constant": "Counts.pairs._f",
+                "count": 769
+              },
+              {
+                "constant": "Add.add",
+                "count": 768
+              },
+              {
+                "constant": "HAdd.hAdd",
+                "count": 768
+              },
+              {
+                "constant": "instOfNatNat",
+                "count": 3
+              },
+              {
+                "constant": "OfNat.ofNat",
+                "count": 3
+              },
+              {
+                "constant": "Counts.pairs",
+                "count": 1
+              },
+              {
+                "constant": "instDecidableEqNat",
+                "count": 1
+              },
+              {
+                "constant": "Decidable.decide",
+                "count": 1
+              },
+              {
+                "constant": "Nat.brecOn.go",
+                "count": 1
+              }
+            ],
+            "unfolds": 5396
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "Counts.pairs"
+          ],
+          "name": "Counts.handshakes",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 389,
+            "body_start": 380,
+            "column": 8,
+            "end": 389,
+            "line": 13,
+            "name": "Counts.handshakes",
+            "start": 337,
+            "tactics": [
+              {
+                "end": 389,
+                "start": 383,
+                "tactic": "decide"
+              }
+            ]
+          },
+          "type_hash": "3501696488",
+          "type_nodes": 18,
+          "universes": [],
+          "value_hash": "2697298023",
+          "value_nodes": 39
+        },
+        {
+          "axioms": [],
+          "closure_allocations": 129054,
+          "diagnostic": {
+            "allocations": 129054,
+            "ns": 251653625,
+            "reductions": [
+              {
+                "constant": "Nat.rec",
+                "count": 1538
+              },
+              {
+                "constant": "HAdd.hAdd",
+                "count": 769
+              },
+              {
+                "constant": "Counts.pairs.match_1",
+                "count": 769
+              },
+              {
+                "constant": "Add.add",
+                "count": 769
+              },
+              {
+                "constant": "Nat.casesOn",
+                "count": 769
+              },
+              {
+                "constant": "Counts.pairs._f",
+                "count": 769
+              },
+              {
+                "constant": "instOfNatNat",
+                "count": 5
+              },
+              {
+                "constant": "OfNat.ofNat",
+                "count": 5
+              },
+              {
+                "constant": "Counts.pairs",
+                "count": 1
+              },
+              {
+                "constant": "Nat.brecOn",
+                "count": 1
+              },
+              {
+                "constant": "instAddNat",
+                "count": 1
+              },
+              {
+                "constant": "instHAdd",
+                "count": 1
+              }
+            ],
+            "unfolds": 5399
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "Counts.handshakes",
+            "Counts.pairs"
+          ],
+          "name": "Counts.downstream",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 519,
+            "body_start": 491,
+            "column": 8,
+            "end": 519,
+            "line": 16,
+            "name": "Counts.downstream",
+            "start": 442,
+            "tactics": []
+          },
+          "type_hash": "368679103",
+          "type_nodes": 33,
+          "universes": [],
+          "value_hash": "4174808424",
+          "value_nodes": 23
+        },
+        {
+          "axioms": [],
+          "diagnostic": null,
+          "internal": true,
+          "kernel_replayed": true,
+          "kind": "definition",
+          "local_dependencies": [
+            "Counts.pairs",
+            "Counts.pairs.match_1"
+          ],
+          "name": "Counts.pairs._sunfold",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": null,
+          "type_hash": "2546708756",
+          "type_nodes": 2,
+          "universes": [],
+          "value_hash": "907892901",
+          "value_nodes": 35
+        },
+        {
+          "axioms": [],
+          "diagnostic": null,
+          "internal": true,
+          "kernel_replayed": true,
+          "kind": "definition",
+          "local_dependencies": [
+            "Counts.pairs.match_1"
+          ],
+          "name": "Counts.pairs._f",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": null,
+          "type_hash": "1085111458",
+          "type_nodes": 8,
+          "universes": [],
+          "value_hash": "3404271411",
+          "value_nodes": 45
+        },
+        {
+          "axioms": [],
+          "closure_allocations": 128916,
+          "diagnostic": {
+            "allocations": 128916,
+            "ns": 331308500,
+            "reductions": [
+              {
+                "constant": "Nat.rec",
+                "count": 1538
+              },
+              {
+                "constant": "Counts.pairs.match_1",
+                "count": 769
+              },
+              {
+                "constant": "Nat.casesOn",
+                "count": 769
+              },
+              {
+                "constant": "Counts.pairs._f",
+                "count": 769
+              },
+              {
+                "constant": "Add.add",
+                "count": 768
+              },
+              {
+                "constant": "HAdd.hAdd",
+                "count": 768
+              },
+              {
+                "constant": "instOfNatNat",
+                "count": 3
+              },
+              {
+                "constant": "OfNat.ofNat",
+                "count": 3
+              },
+              {
+                "constant": "Counts.pairs",
+                "count": 1
+              },
+              {
+                "constant": "instDecidableEqNat",
+                "count": 1
+              },
+              {
+                "constant": "Decidable.decide",
+                "count": 1
+              },
+              {
+                "constant": "Nat.brecOn.go",
+                "count": 1
+              }
+            ],
+            "unfolds": 5396
+          },
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "theorem",
+          "local_dependencies": [
+            "Counts.pairs"
+          ],
+          "name": "Counts.edges",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": {
+            "body_end": 336,
+            "body_start": 327,
+            "column": 8,
+            "end": 336,
+            "line": 12,
+            "name": "Counts.edges",
+            "start": 289,
+            "tactics": [
+              {
+                "end": 336,
+                "start": 330,
+                "tactic": "decide"
+              }
+            ]
+          },
+          "type_hash": "3501696488",
+          "type_nodes": 18,
+          "universes": [],
+          "value_hash": "2697298023",
+          "value_nodes": 39
+        },
+        {
+          "axioms": [],
+          "diagnostic": null,
+          "internal": true,
+          "kernel_replayed": false,
+          "kind": "definition",
+          "local_dependencies": [
+            "Counts.pairs._unsafe_rec",
+            "Counts.pairs.match_1"
+          ],
+          "name": "Counts.pairs._unsafe_rec",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": null,
+          "type_hash": "2546708756",
+          "type_nodes": 2,
+          "universes": [],
+          "value_hash": "1263379985",
+          "value_nodes": 32
+        },
+        {
+          "axioms": [],
+          "diagnostic": null,
+          "internal": false,
+          "kernel_replayed": true,
+          "kind": "definition",
+          "local_dependencies": [
+            "Counts.pairs._f"
+          ],
+          "name": "Counts.pairs",
+          "owner_lines": [],
+          "owners": [],
+          "private": false,
+          "span": null,
+          "type_hash": "2546708756",
+          "type_nodes": 2,
+          "universes": [],
+          "value_hash": "2421245143",
+          "value_nodes": 9
+        }
+      ],
+      "import_ns": 1594723375,
+      "imports": [
+        "Init",
+        "Init"
+      ],
+      "kernel_allocations": 475218,
+      "kernel_ns": 1828460792,
+      "lean": "4.36.0",
+      "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+      "process": {
+        "exit_code": 0,
+        "peak_rss_bytes": 368541696,
+        "system_ns": 343556000,
+        "user_ns": 423017000,
+        "wall_ns": 7165938666
+      },
+      "read_ns": 595166,
+      "replayed": 8
+    },
+    "source": {
+      "bytes": 532,
+      "lines": 19,
+      "olean_bytes": 23624,
+      "sha256": "0fcb4b7249d6d63ad099f30139983056eeb2c1a2f4611d7b1b8be0b9961a7f8c"
+    }
+  },
+  "performance_evidence": {
+    "case": "counts",
+    "measured_source": "55f58ed53decbacafe5e24acf15f12529c4a91f6028c8f1674cf8fe98fa503b6",
+    "ref": "4c90d9002732b0a9bfe8f9277a840abd34e25cef",
+    "release_notice_bytes": 0,
+    "run": 48939542652,
+    "sha256": "2a4b3b3666434593b5778c1c6c165607085d22d0d0da2165c2432854d82ccb6b"
+  },
+  "pins": {
+    "lake-manifest.json": "38c372769b046ccd364f0f4d1b72cd2dee95fbdcea256d7a4a269da6aacfb36b",
+    "lakefile.toml": "d5df15fae751b596d9757d7a1d5b8c19ac54315e1769c5734ff34a8e9b3539bc",
+    "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+  },
+  "proofspeed": "0.1.0",
+  "reasons": [],
+  "schema": 1,
+  "staged": {
+    "build": {
+      "exit_code": 0,
+      "peak_rss_bytes": 419119104,
+      "system_ns": 352164000,
+      "user_ns": 503990000,
+      "wall_ns": 8328899875
+    },
+    "checked": {
+      "Bench.Counts": 9
+    },
+    "consumer_sha256": "7d5ef5efd3d7dd165facbb6fdd4531157345e113797c20d6d59bf851383ea706",
+    "import": {
+      "exit_code": 0,
+      "peak_rss_bytes": 399245312,
+      "system_ns": 279392000,
+      "user_ns": 322353000,
+      "wall_ns": 7354340833
+    }
+  },
+  "verification": {
+    "candidate": [
+      {
+        "export": {
+          "axioms": [],
+          "bytes": 46918,
+          "declaration_count": 48,
+          "exit_code": 0,
+          "format": "3.1.0",
+          "peak_rss_bytes": 931348480,
+          "roots": [
+            "Counts.downstream",
+            "Counts.edges",
+            "Counts.handshakes",
+            "Counts.reversed"
+          ],
+          "sha256": "3fc8be0923eb1061bbf23150f33a81d94228e006a0e8630d1ff423eeef6d691f",
+          "system_ns": 481830000,
+          "theorem_count": 6,
+          "user_ns": 438960000,
+          "wall_ns": 9954191125
+        },
+        "lean": {
+          "count": 9,
+          "exit_code": 0,
+          "import_ns": 2137464750,
+          "kernel_allocations": 238789,
+          "kernel_ns": 1431599208,
+          "peak_rss_bytes": 368246784,
+          "read_ns": 1017375,
+          "replayed": 8,
+          "system_ns": 472976000,
+          "user_ns": 289630000,
+          "wall_ns": 6179768917
+        },
+        "lean4lean": {
+          "accepted": true,
+          "declarations": 8,
+          "exit_code": 0,
+          "peak_rss_bytes": 339738624,
+          "system_ns": 4355122000,
+          "user_ns": 635170000,
+          "wall_ns": 47482148250
+        },
+        "leanchecker": {
+          "accepted": true,
+          "exit_code": 0,
+          "peak_rss_bytes": 61046784,
+          "system_ns": 24811000,
+          "user_ns": 145241000,
+          "wall_ns": 2694609833
+        },
+        "nanoda": {
+          "accepted": true,
+          "axioms": [],
+          "declarations": 48,
+          "exit_code": 0,
+          "peak_rss_bytes": 9814016,
+          "pretty_printer_errors": 0,
+          "system_ns": 10097000,
+          "user_ns": 32750000,
+          "wall_ns": 695240917
+        },
+        "position": 2,
+        "round": 1
+      }
+    ],
+    "original": [
+      {
+        "export": {
+          "axioms": [],
+          "bytes": 130408,
+          "declaration_count": 91,
+          "exit_code": 0,
+          "format": "3.1.0",
+          "peak_rss_bytes": 830734336,
+          "roots": [
+            "Counts.downstream",
+            "Counts.edges",
+            "Counts.handshakes",
+            "Counts.reversed"
+          ],
+          "sha256": "3577a0f4e33beef2b3674e7ba022214ccb6e4af9285c1806dd5cb6eba456232f",
+          "system_ns": 516541000,
+          "theorem_count": 11,
+          "user_ns": 456719000,
+          "wall_ns": 13406823375
+        },
+        "lean": {
+          "count": 9,
+          "exit_code": 0,
+          "import_ns": 1246745542,
+          "kernel_allocations": 475218,
+          "kernel_ns": 3204117375,
+          "peak_rss_bytes": 364724224,
+          "read_ns": 292042,
+          "replayed": 8,
+          "system_ns": 308985000,
+          "user_ns": 334009000,
+          "wall_ns": 7042051916
+        },
+        "lean4lean": {
+          "accepted": true,
+          "declarations": 8,
+          "exit_code": 0,
+          "peak_rss_bytes": 340279296,
+          "system_ns": 4043144000,
+          "user_ns": 671706000,
+          "wall_ns": 48775861250
+        },
+        "leanchecker": {
+          "accepted": true,
+          "exit_code": 0,
+          "peak_rss_bytes": 61751296,
+          "system_ns": 42391000,
+          "user_ns": 207892000,
+          "wall_ns": 4564995375
+        },
+        "nanoda": {
+          "accepted": true,
+          "axioms": [],
+          "declarations": 91,
+          "exit_code": 0,
+          "peak_rss_bytes": 10436608,
+          "pretty_printer_errors": 0,
+          "system_ns": 10266000,
+          "user_ns": 70664000,
+          "wall_ns": 1315845250
+        },
+        "position": 1,
+        "round": 1
+      }
+    ]
+  },
+  "verification_only": true
+}

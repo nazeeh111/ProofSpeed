@@ -1,0 +1,155 @@
+{
+  "data": {
+    "blocks": {},
+    "decision": {
+      "accepted": false,
+      "affected_count": 0,
+      "case": "a077866",
+      "changed": [],
+      "changed_count": 0,
+      "edit_count": 0,
+      "failure": null,
+      "measurement_sha256": "6849b7ce552da9c4d21edb312eb7da7dfef1f2f511ef4d00515bc7c3b3150085",
+      "original": {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "closure_count": 2227,
+        "compile": {
+          "exit_code": 0,
+          "peak_rss_bytes": 577011712,
+          "system_ns": 67084000,
+          "user_ns": 2008491000,
+          "wall_ns": 2065022454
+        },
+        "consumer": {
+          "process": {
+            "exit_code": 0,
+            "peak_rss_bytes": 485302272,
+            "system_ns": 43937000,
+            "user_ns": 97861000,
+            "wall_ns": 141986644
+          },
+          "sha256": "735c05e5aef9fd7375a57f195b94d518798d0161f286ee292c785cc506fd6f3c"
+        },
+        "declarations": 197,
+        "frontend": {
+          "elaboration_ns": 1937160253,
+          "header_ns": 718953,
+          "load_ns": 79601632,
+          "process": {
+            "exit_code": 0,
+            "peak_rss_bytes": 588873728,
+            "system_ns": 77146000,
+            "user_ns": 2070039000,
+            "wall_ns": 2136408871
+          }
+        },
+        "source": {
+          "bytes": 23144,
+          "lines": 589,
+          "olean_bytes": 1971640,
+          "sha256": "65eaac5bc36f445b610f9bbb64b089d8af39b46cf479317f7dbd1c6afc1a2b82"
+        },
+        "theorem_nodes": 83101,
+        "theorems": 147,
+        "type_nodes": 9908,
+        "unfolds": 193363,
+        "value_nodes": 87318
+      },
+      "output_sha256": "65eaac5bc36f445b610f9bbb64b089d8af39b46cf479317f7dbd1c6afc1a2b82",
+      "plan": null,
+      "proposals": 0,
+      "reasons": [
+        "no applicable proof-body rewrite"
+      ],
+      "search": {
+        "failure": "search",
+        "process": {
+          "exit_code": 1,
+          "peak_rss_bytes": 595390464,
+          "system_ns": 77030000,
+          "user_ns": 13731284000,
+          "wall_ns": 13807029679
+        },
+        "sites": 24
+      }
+    },
+    "environment": {
+      "cache": {
+        "checkpoint": "not used for acceptance",
+        "imports": "prebuilt",
+        "page_cache": "uncontrolled",
+        "process": "fresh",
+        "threads": 1
+      },
+      "case": "a077866",
+      "commit": "384121f0722944d7144b60c2929832f4b7c3cecf",
+      "engine_sha256": {
+        "lean4lean": "acbcb1573597b5b14adcd1c61ac77f7e58dde750de5a684768b426260f1509fb",
+        "leanchecker": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+        "nanoda": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8"
+      },
+      "host": {
+        "cpu_count": 4,
+        "machine": "x86_64",
+        "python": "3.12.3",
+        "system": "Linux"
+      },
+      "input": {
+        "adapter": "standalone",
+        "license": "MIT",
+        "module": "OEIS_A077866_Proof",
+        "repo": "wuyoumo666/oeis-lean4-proofs",
+        "rev": "cf3de22391b680e9dcde506428461c37fa370d00",
+        "sha256": "65eaac5bc36f445b610f9bbb64b089d8af39b46cf479317f7dbd1c6afc1a2b82",
+        "source": "A077866/OEIS_A077866_Proof.lean",
+        "upstream_lean": "4.36.0"
+      },
+      "kernel": "7.0.0-1018-aws",
+      "lean": "4.36.0",
+      "measurement_sha256": "7abface078ce3ae9943e3717f91e884f7bdf1cf12c6386db1da2a6b9451054cf",
+      "module": "OEIS_A077866_Proof",
+      "pins": {
+        "lake-manifest.json": "05fac561179df72956bafca1bead6c68e68b0187f95f634b28a3ae74447c605b",
+        "lakefile.toml": "319b56da739b0e642dce4b20d4dba3fcfcfe12eec50e2aa0a20fac195ab9f68a",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      },
+      "proofspeed": "0.1.0",
+      "schema": 1,
+      "workflow_run": "48939986677"
+    },
+    "package_check": {
+      "axioms": [
+        "'OEIS_A077866.kimberling_conjecture_A077866' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "build": {
+        "exit_code": 0,
+        "peak_rss_bytes": 585752576,
+        "system_ns": 99251000,
+        "user_ns": 2557353000,
+        "wall_ns": 1442830235
+      },
+      "import": {
+        "exit_code": 0,
+        "peak_rss_bytes": 487337984,
+        "system_ns": 50528000,
+        "user_ns": 133465000,
+        "wall_ns": 182965350
+      },
+      "measurement_sha256": "3d1a32e21676f5143aad14cf8b2231a59631405e2a71bcc490bf72dd514c4188"
+    }
+  },
+  "job": {
+    "conclusion": "success",
+    "id": 150523665918,
+    "name": "proofspeed-a077866",
+    "ref": "384121f0722944d7144b60c2929832f4b7c3cecf"
+  },
+  "reader_run": 48940373424,
+  "repository": "nazeeh111/ProofSpeed",
+  "schema": 1,
+  "source_run": 48939986677
+}

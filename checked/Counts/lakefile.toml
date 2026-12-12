@@ -1,0 +1,7 @@
+name = "triangles"
+defaultTargets = ["Bench"]
+
+[[lean_lib]]
+name = "Bench"
+roots = ["Bench.Counts"]
+moreLeanArgs = []

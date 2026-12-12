@@ -1,0 +1,5 @@
+Source: https://github.com/dsyme/raft-lean-squad/blob/ab7a184fbdfe22ac3b894e92791fb9f324e2ccbc/formal-verification/lean/FVSquad/IsContinuousEnts.lean
+Original file SHA-256: db4930a0781bd62e0519ddf44344f046b016aa8b610358db4f50ca9fb9e38283
+License: Apache-2.0
+Upstream Lean: 4.28.0. Packaged Lean: 4.36.0.
+Repackaged by ProofSpeed. See proofspeed/change.diff for proof-body changes.
