@@ -286,6 +286,22 @@ per-trial outcomes.
 
 ## Reproduce
 
+To regenerate the published HTML, CSV, tables and figures without
+network access or Lean, extract the evidence archive in a new directory.
+Run the following commands from its `ProofSpeed` directory. This uses
+Python 3.11 or newer and only its standard library.
+
+```sh
+python3 -I bench/tables.py
+python3 -I bench/project_tables.py
+python3 -I bench/figure.py
+python3 -I bench/report.py
+```
+
+The last command writes `dist/ProofSpeed.html` and
+`dist/measurements.csv`. The release verifier compares their bytes
+and the regenerated documentation with the published files.
+
 Use the [installation steps](cli.md) to build the matching probe and
 Lean4Lean, including for 4.35.0. The [comparison workflow](../.github/workflows/compare.yml)
 pins the Linux runner and release archive hashes. The [GRH workflow](../.github/workflows/grh.yml)

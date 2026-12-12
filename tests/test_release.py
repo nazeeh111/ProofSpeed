@@ -18,6 +18,21 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class Release(unittest.TestCase):
+    def test_report_code_must_match_trusted_source_before_execution(self):
+        import tarfile
+        from bench.release import arc_name, reproduce_reports
+        with tempfile.TemporaryDirectory() as temp:
+            out = Path(temp)
+            with tarfile.open(out / arc_name("evidence"), "w:gz") as archive:
+                data = b"# unrelated report code"
+                item = tarfile.TarInfo("ProofSpeed/bench/report.py")
+                item.size = len(data)
+                archive.addfile(item, io.BytesIO(data))
+            with patch("bench.release.subprocess.run") as run, self.assertRaisesRegex(
+                    ValueError, "evidence differs from the trusted source"):
+                reproduce_reports(out)
+            run.assert_not_called()
+
     def test_cited_decisions(self):
         for case in ["counts", "raft"]:
             distribution(case, ROOT / "checked" / case.capitalize())

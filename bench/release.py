@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.cases import ROOT
@@ -28,7 +29,7 @@ from proofspeed_cli.run import digest, read, save, sha
 
 VERSION = "v" + __version__
 ARCS = {"source": [], "libraries": ["checked", "LICENSE", "NOTICE"],
-        "evidence": ["results", "bench", "docs", "LICENSE", "NOTICE"]}
+        "evidence": ["results", "bench", "proofspeed_cli", "docs", "LICENSE", "NOTICE"]}
 PROOFS = ["counts", "raft"]
 FIXED = {"ProofSpeed.html", "measurements.csv", "release.json", "SHA256SUMS"}
 FORBIDDEN = {".lake", ".work", ".git", ".proofspeed", ".stackplus-review", ".DS_Store",
@@ -77,6 +78,35 @@ def inspect_arc(path):
     return names
 
 
+def reproduce_reports(out):
+    """Regenerate the two public data files and checked-in tables from the evidence archive alone."""
+    with tempfile.TemporaryDirectory(dir=out.parent, ignore_cleanup_errors=True) as folder:
+        parent = Path(folder)
+        with tarfile.open(out / arc_name("evidence"), "r:gz") as tar:
+            for item in tar:
+                if item.isdir():
+                    continue
+                require(item.isfile() and allowed(item.name) and item.name.startswith("ProofSpeed/"),
+                        "unexpected evidence entry")
+                file = parent / item.name
+                file.parent.mkdir(parents=True, exist_ok=True)
+                with file.open("xb") as dest:
+                    shutil.copyfileobj(tar.extractfile(item), dest)
+                trusted = ROOT / item.name.removeprefix("ProofSpeed/")
+                require(trusted.resolve() == trusted and trusted.is_file() and sha(trusted) == sha(file),
+                        f"evidence differs from the trusted source distribution at {item.name}")
+        root = parent / "ProofSpeed"
+        generated = ["results.md", "projects.md", "automatic.svg", "geometry.svg", "replay.svg"]
+        hashes = {k: sha(root / "docs" / k) for k in generated}
+        for command in ("tables", "project_tables", "figure", "report"):
+            subprocess.run([sys.executable, "-I", "bench/" + command + ".py"], cwd=root, check=True)
+        for k, prior in hashes.items():
+            require(sha(root / "docs" / k) == prior, f"evidence failed to reproduce {k}")
+        for k in ("ProofSpeed.html", "measurements.csv"):
+            require(sha(root / "dist" / k) == sha(out / k), f"evidence failed to reproduce {k}")
+        print("Reproduced both tables, all three figures, HTML and CSV from isolated evidence", flush=True)
+
+
 def verify(out, ref):
     packages = registered()
     runs = project_runs()
@@ -107,7 +137,10 @@ def verify(out, ref):
     require({"ProofSpeed/bin/proofspeed", "ProofSpeed/ProofSpeed.lean", "ProofSpeed/lean-toolchain"}
             <= entries["source"], "incomplete source archive")
     require(entries["libraries"] | entries["evidence"] <= entries["source"], "archive set mismatch")
-    require("ProofSpeed/results/grh/grh-compact-sample.json" in entries["evidence"], "missing GRH data")
+    require({"ProofSpeed/results/grh/grh-compact-sample.json", "ProofSpeed/proofspeed_cli/tree.py",
+             "ProofSpeed/bench/report.py", "ProofSpeed/bench/report.html"} <= entries["evidence"],
+            "incomplete report inputs")
+    reproduce_reports(out)
     for name in PROOFS:
         p = "ProofSpeed/checked/" + name.capitalize() + "/"
         require({p + "proofspeed/" + f for f in
