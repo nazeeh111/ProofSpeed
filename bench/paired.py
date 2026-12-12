@@ -188,7 +188,7 @@ def run(project, out, state, state_sha, reference, *, effects=False, library=Fal
                   "local_rebuild": not published, "recipe": state["recipe"],
                   "objects": {side: target.objects for side, target in targets.items()},
                   "edition": project.name, "probe_sha256": sha(targets["original"].probe)}
-        if not published or library:
+        if not published or library or effects:
             record["actual_interfaces_sha256"] = compare_actual(targets, after)
         if not published:
             record["local_inputs"] = {"original": original["state_sha256"], "rewrite": trial["state_sha256"]}

@@ -140,19 +140,23 @@ def validate(record, before, after):
     need(record["protocol"] == spec and record["recipe"] == spec["recipe"] == spec["edition"] + "-lift"
          and record["edition"] == spec["edition"] and record["build_run"] == spec["rewrite"]["run"],
          "wrong complete library")
-    need(record["actual_interfaces_sha256"] == record_hash(after["interfaces"]["interfaces"]),
-         "archive inventory differs from observed structural changes")
     info = record["library"]
-    graph = after["graph"]["tree"]
-    counts = info["counts"]
-    changes = after["interfaces"]["interfaces"]["changes"]
-    need(info["archive"] == name and info["bytes"] > 0 and info["rolled_back"] and
-         counts["modules"] == len(graph["modules"]) and counts["declarations"] == graph["count"] and
-         counts["replayed"] == graph["replayed"] and
-         counts["changed"] == sum(len(v["changed"]) for v in changes.values()),
-         "incomplete project package")
+    need(info["archive"] == name and info["bytes"] > 0 and info["rolled_back"], "incomplete project package")
     need(info["target_sha256"] == registered()[spec["recipe"] + ".tar.gz"]["source_sha256"] and
          info["client_sha256"] == after["build"]["main"]["source_sha256"], "wrong target or client")
+    validate_inventory(record, info, before, after)
+
+
+def validate_inventory(record, info, before, after):
+    need(record["actual_interfaces_sha256"] == record_hash(after["interfaces"]["interfaces"]),
+         "inventory differs from observed structural changes")
+    graph = after["graph"]["tree"]
+    sizes = info["counts"]
+    changes = after["interfaces"]["interfaces"]["changes"]
+    need(sizes["modules"] == len(graph["modules"]) and sizes["declarations"] == graph["count"] and
+         sizes["replayed"] == graph["replayed"] and
+         sizes["changed"] == sum(len(v["changed"]) for v in changes.values()),
+         "incomplete project inventory")
     for side, base in [("original", before), ("rewrite", after)]:
         check = info["indexed"][side]
         need(check["process"]["exit_code"] == 0 and check["process"]["peak_rss_bytes"] > 0
@@ -160,9 +164,9 @@ def validate(record, before, after):
              "incomplete indexed replay")
 
 
-def run(out, record, targets, before, after):
+def inventory(record, targets, after):
+    """Index both compiled graphs even when no source library will ship."""
     edition, recipe = record["edition"], record["recipe"]
-    need(recipe == edition + "-lift" and recipe + ".tar.gz" in registered(), "unreleased transformation")
     inputs, receipts = {}, {}
     for label, target in targets.items():
         row = replay_tree(target, tracked(edition), declarations=True)
@@ -176,6 +180,13 @@ def run(out, record, targets, before, after):
                            "index_ns": index_ns, "kernel_ns": tree["kernel_ns"]}
         print("Indexed", label, tree["count"], "local declarations", flush=True)
     entries = combine(inputs["original"], inputs["rewrite"], after["interfaces"]["interfaces"]["changes"])
+    return entries, receipts
+
+
+def run(out, record, targets, before, after):
+    edition, recipe = record["edition"], record["recipe"]
+    need(recipe == edition + "-lift" and recipe + ".tar.gz" in registered(), "unreleased transformation")
+    entries, receipts = inventory(record, targets, after)
     home = out / "ProofSpeed"
     write_sources(targets["original"].path, targets["rewrite"].path, home, edition, recipe, entries)
     archive = out / (edition + "-full.tar.gz")

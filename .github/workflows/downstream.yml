@@ -103,10 +103,11 @@ jobs:
             ${{ runner.temp }}/observed/interfaces.json
             ${{ runner.temp }}/observed/paired.json
             ${{ runner.temp }}/observed/effects.json
+            ${{ runner.temp }}/observed/declarations.json
             ${{ runner.temp }}/observed/library.json
             ${{ runner.temp }}/observed/exports.json
             ${{ runner.temp }}/observed/modules-*.json
             ${{ runner.temp }}/observed/*-full.tar.gz
           if-no-files-found: error
           compression-level: 0
-          retention-days: ${{ inputs.phase == 'library' && 14 || 1 }}
+          retention-days: ${{ (inputs.phase == 'library' || inputs.phase == 'effects') && 14 || 1 }}

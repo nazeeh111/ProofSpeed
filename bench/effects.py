@@ -17,7 +17,8 @@ from bench.paired import protocol
 from proofspeed_cli.check import FOUNDATIONS
 from proofspeed_cli.compiler import profile
 from proofspeed_cli.project import Project
-from proofspeed_cli.run import save
+from proofspeed_cli.run import save, sha
+from proofspeed_cli.tree import counts
 
 
 def references(p, names):
@@ -62,6 +63,9 @@ def validate(record, before, after):
          "unrelated diagnostic comparison")
     names = tracked(spec["edition"])
     changes = after["interfaces"]["interfaces"]["changes"]
+    if "inventory" in record:
+        from bench.bundles import validate_inventory
+        validate_inventory(record, record["inventory"], before, after)
     effects = record["effects"]
     need(sorted(effects) == ["original", "rewrite"], "missing diagnostic side")
     for label, part in (("original", before), ("rewrite", after)):
@@ -106,6 +110,12 @@ def restore(messages):
 
 
 def run(out: Path, record, targets, before, after):
+    from bench.bundles import inventory
+    entries, indexed = inventory(record, targets, after)
+    dest = out / "declarations.json"
+    save(dest, entries)
+    record["inventory"] = {"map_sha256": sha(dest), "counts": counts(entries), "indexed": indexed}
+    del entries
     changes = after["interfaces"]["interfaces"]["changes"]
     names = tracked(record["edition"])
     record["effects"] = {"original": {}, "rewrite": {}}
