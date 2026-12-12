@@ -16,10 +16,12 @@ from proofspeed_cli.check import median_regression, regression
 from proofspeed_cli.run import read
 
 BASE = ROOT / "results"
-GROUPS = {"development": "Development", "held_out": "Held out", "exploratory": "Exploratory"}
-TRIALS = {"first-run": "First run", "recheck": "Recheck", "exploratory": "First run",
+GROUPS = {"development": "Development", "held_out": "Held out", "follow_up": "Large-file follow-up",
+          "exploratory": "Exploratory"}
+TRIALS = {"large": "Seven passes", "large-controls": "Controls",
+          "first-run": "First run", "recheck": "Recheck", "exploratory": "First run",
           "validation": "Validation", "search-retry": "Batched search", "golf": "Source compaction", "macos": "macOS", "geometry": "Geometry"}
-PRETTY = {"counts": "Counts", "raft": "Raft", "fin": "Batteries Fin", "landauer": "Landauer",
+PRETTY = {"arrangements": "Haridis arrangements", "counts": "Counts", "raft": "Raft", "fin": "Batteries Fin", "landauer": "Landauer",
           "cantor": "Cantor", "stones": "Stepping Stones"}
 COMPARISONS = {"compiler": "ProofSpeed", "compact": "Layout only",
                "model": "Same-model refactor", "tryAtEachStep": "tryAtEachStep", "golf": "GRH layout tools"}
@@ -132,7 +134,6 @@ def normal(file):
         blocks = data["samples"]
     if decision:
         before, after = blocks.get("original", []), blocks.get("candidate", [])
-        failure = decision.get("failure") or {}
         if decision["accepted"]:
             if len(before) < 3 or regression(before, after) or not (mac or data["package_check"]):
                 raise ValueError(f"incomplete acceptance {file}")

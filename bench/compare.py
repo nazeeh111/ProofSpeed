@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import asdict
 import json
 import os
 from pathlib import Path
@@ -12,7 +11,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from bench.cases import CASES, COHORT, HERE, ROOT, attribute, prepare
+from bench.cases import CASES, COHORT, HERE, attribute, prepare
 from proofspeed_cli.check import paired, public_roots, regression, tools
 from proofspeed_cli.compiler import build_package, describe, inspect_source
 from proofspeed_cli.inspect import measure_original
@@ -143,12 +142,16 @@ def experiment(case, work, out, repeat, checkout_path=None, suite="all"):
     stamp = {**describe(p), "case": case, "input": CASES[case],
              "commit": os.environ.get("GITHUB_SHA"), "workflow_run": os.environ.get("GITHUB_RUN_ID"),
              "kernel": platform.release(), "engine_sha256": {k: sha(v) for k, v in paths.items()}}
+    passes = None
+    if case in COHORT["follow_up"]:
+        passes = ["share", "symmetry", "lemma", "decide", "certificate", "ext", "lift"]
+        stamp["compiler_passes"] = passes
     save(out / "environment.json", stamp)
     announce("environment", stamp)
     package = out / "library"
     if suite not in {"baselines", "golf"}:
         report = build_package(p, package, work / "checkpoints", engines=ENGINES,
-                               repeats=repeat, consumer=consumer)
+                               repeats=repeat, consumer=consumer, passes=passes)
         attribute(case, package, upstream)
         info = {"case": case, "accepted": report["accepted"], "reasons": report["reasons"],
                 "original": small_profile(report["original"]), "edits": report["edits"],
@@ -178,7 +181,7 @@ def experiment(case, work, out, repeat, checkout_path=None, suite="all"):
         checked = {"build": cost, "import": imports, "axioms": [s for s in log.splitlines() if "axioms" in s]}
         save(out / "package-check.json", checked)
         announce("package-check", checked)
-    if suite == "compiler" or case not in COHORT["held_out"]:
+    if suite == "compiler" or case not in (COHORT["held_out"] | COHORT["follow_up"]):
         return
     # The baseline block has its own fresh copy of the original for paired comparisons.
     with tempfile.TemporaryDirectory(dir=work, ignore_cleanup_errors=True) as temp:

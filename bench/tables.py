@@ -25,7 +25,7 @@ def paired(row, key, scale=1):
 
 def records():
     rows = catalog()
-    order = ["GRH", "Held out", "Development", "Exploratory"]
+    order = ["GRH", "Held out", "Large-file follow-up", "Development", "Exploratory"]
     return sorted(rows, key=lambda x: (order.index(x["group"]), x["case"]))
 
 
@@ -62,7 +62,9 @@ measured inside the Lean process. Timing components overlap.
 
 ## Coverage and decisions
 ''']
-    for group in ["GRH", "Held out", "Development", "Exploratory"]:
+    for group in ["GRH", "Held out", "Large-file follow-up", "Development", "Exploratory"]:
+        if not any(r["group"] == group for r in rows):
+            continue
         text.extend([f"### {group}", "",
                      "| Project | Run and method | Readings per side¹ | Changed bodies in trial | Outcome |",
                      "| --- | --- | ---: | ---: | --- |"])

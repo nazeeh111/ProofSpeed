@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import shutil
-import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
@@ -15,7 +14,7 @@ from bench.fetch import checkout
 from proofspeed_cli.run import read, sha
 
 COHORT = read(HERE / "cohort.json")
-CASES = COHORT["development"] | COHORT["held_out"] | COHORT["exploratory"]
+CASES = COHORT["development"] | COHORT["held_out"] | COHORT["exploratory"] | COHORT["follow_up"]
 
 
 def prepare(case: str, directory: Path, checkout_path=None):
