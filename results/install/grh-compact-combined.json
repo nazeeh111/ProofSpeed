@@ -1,0 +1,22 @@
+{
+  "archive_sha256": "354db104b1f06de813454647af431eae9e64a3a049966c3e820b4b876be01322",
+  "axiom_checks": [
+    "LineBundle.pull_comp",
+    "LineBundle.pull_id",
+    "Pic.pull_comp",
+    "Pic.pull_id",
+    "ProjSpace.exists_isHomogCoords"
+  ],
+  "cache": "initially absent",
+  "client": true,
+  "commit": "56bbb77cff2cbee4ccc3f6fdffd0f26cec7107b4",
+  "consumer_sha256": "9b9c87a59f8079721f293da9299426a863b906809428d1446f06ce7801d05882",
+  "name": "grh-compact-combined",
+  "package": "GRH",
+  "pins": {
+    "lake-manifest.json": "1390a02c1729c30db51ee0b19ea7199a129ed899ac571a48956da719573590ae",
+    "lakefile.toml": "8c83202a58febf00b12fffbde7ad8d8a390cc3fbd81f67dd31afa4991d374045",
+    "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c"
+  },
+  "workflow": "48955262582"
+}

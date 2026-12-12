@@ -11,6 +11,7 @@ from copy import deepcopy
 import os
 from pathlib import Path
 import subprocess
+import tempfile
 
 from bench.collect import digest
 from bench.evidence import need
@@ -106,16 +107,17 @@ def run(project, out, state, state_sha, reference):
          "wrong original build")
     cache = reference / "objects.tar.zst"
     need(sha(cache) == before["objects_sha256"], "incorrect original build digest")
-    subprocess.run(["tar", "--zstd", "-xf", cache, ".lake/build/lib/lean"], cwd=reference, check=True)
-    p = Project(project, "Main", 2400, build=False)
-    old, new = (base / ".lake/build/lib/lean" for base in [reference, project])
-    files, base, deps = plan(project.name)
-    for name in files:
-        path = module_path(name).with_suffix(".olean")
-        for directory in [old, new]:
-            need((directory / path).is_file() and (directory / path).resolve() == directory / path,
-                 f"missing or indirect object {name}")
-    proof = compare(p, old, new, base + deps)
+    with tempfile.TemporaryDirectory(dir=out, ignore_cleanup_errors=True) as tmp:
+        subprocess.run(["tar", "--zstd", "-xf", cache, ".lake/build/lib/lean"], cwd=tmp, check=True)
+        p = Project(project, "Main", 2400, build=False)
+        old, new = (base / ".lake/build/lib/lean" for base in [Path(tmp), project])
+        files, base, deps = plan(project.name)
+        for name in files:
+            path = module_path(name).with_suffix(".olean")
+            for directory in [old, new]:
+                need((directory / path).is_file() and (directory / path).resolve() == directory / path,
+                     f"missing or indirect object {name}")
+        proof = compare(p, old, new, base + deps)
     record = {"interfaces": proof, "recipe": state["recipe"], "edition": project.name,
               "source_run": os.environ.get("GITHUB_RUN_ID"), "commit": os.environ.get("GITHUB_SHA"),
               "reference_run": before["source_run"], "reference_state_sha256": before["state_sha256"],

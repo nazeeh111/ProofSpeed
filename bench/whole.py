@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -102,7 +103,7 @@ def import_main(project, out):
             "lean": {**process, **kernel}, "lean4lean": {**charge, "declarations": count, "sha256": sha(other)}}
 
 
-def run(project, out, case, resume=None, budget=275, *, keep=False, replay=False, kernel=None, reference=None):
+def run(project, out, case, resume=None, budget=275, *, keep=False, replay=False, kernel=None, reference=None, graph=None):
     need(project.name in TARGET, "unknown project")
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
     need(head == PIN["rev"], "wrong source revision")
@@ -122,6 +123,7 @@ def run(project, out, case, resume=None, budget=275, *, keep=False, replay=False
     objects = project / ".lake/build/lib/lean"
     start = time.monotonic()
     if resume:
+        resume = resume.resolve()
         state = read(resume / "state.json")
         need(state["edition"] == project.name and state["upstream"] == head and
              state["recipe"] in ("base", case) and state["contract"] == contract,
@@ -145,7 +147,7 @@ def run(project, out, case, resume=None, budget=275, *, keep=False, replay=False
             compare_builds(project, out, state, sha(resume / "state.json"), reference.resolve())
         elif kernel:
             from bench.kernels import check
-            check(project, out, state, sha(resume / "state.json"), kernel)
+            check(project, out, state, sha(resume / "state.json"), kernel, graph=graph)
         else:
             from bench.graph import measure_graph
             measure_graph(project, out, state, sha(resume / "state.json"))
@@ -192,12 +194,41 @@ def run(project, out, case, resume=None, budget=275, *, keep=False, replay=False
     announce("downstream", summary)
 
 
+def local_copy(project, temp):
+    """Isolate source substitutions and local Lake outputs, retaining the external cache."""
+    need(project.name in TARGET and (project / ".lake/packages").is_dir(), "prepare the pinned edition first")
+    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
+    need(head == PIN["rev"], "wrong source revision")
+    root = temp / "source"
+    subprocess.run(["git", "clone", "--quiet", "--no-hardlinks", "--no-checkout", project.parent, root],
+                   check=True)
+    subprocess.run(["git", "checkout", "--quiet", "--detach", head], cwd=root, check=True)
+    target = root / project.name
+    (target / ".lake").mkdir()
+    (target / ".lake/packages").symlink_to(project / ".lake/packages", target_is_directory=True)
+    return target
+
+
+def launch(args):
+    source, out = args.project.resolve(), args.out.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    need(not any(out.iterdir()), "use a new output directory and --resume to read an old checkpoint")
+    need(not args.graph or args.kernel == "lean4lean", "--graph accompanies --kernel lean4lean")
+    with tempfile.TemporaryDirectory(dir=out, ignore_cleanup_errors=True) as tmp:
+        project = source if args.disposable else local_copy(source, Path(tmp))
+        run(project, out, args.case, args.resume, keep=args.keep, replay=args.replay,
+            kernel=args.kernel, reference=args.reference, graph=args.graph)
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser()
     cli.add_argument("project", type=Path)
     cli.add_argument("out", type=Path)
     cli.add_argument("case")
     cli.add_argument("--resume", type=Path)
+    cli.add_argument("--graph", type=Path, help="local replay graph.json for checking Lean4Lean coverage")
+    cli.add_argument("--disposable", action="store_true",
+                     help="runner-only option to build and apply the edit inside a disposable clone")
     cli.add_argument("--keep", action="store_true", help="save a whole build for fresh replay")
     modes = cli.add_mutually_exclusive_group()
     modes.add_argument("--replay", action="store_true", help="time a completed graph from --resume")
@@ -205,8 +236,7 @@ if __name__ == "__main__":
     modes.add_argument("--reference", type=Path, help="compare all interfaces with an original build")
     args = cli.parse_args()
     try:
-        run(args.project.resolve(), args.out.resolve(), args.case, args.resume,
-            keep=args.keep, replay=args.replay, kernel=args.kernel, reference=args.reference)
+        launch(args)
     except Exception as exc:
         diagnostic("downstream", exc)
         raise

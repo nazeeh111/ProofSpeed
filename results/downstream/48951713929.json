@@ -1,0 +1,95 @@
+{
+  "base": 519,
+  "built": 803,
+  "commit": "8130e0c2717a93567ec17624b237f9456a90c89b",
+  "complete": true,
+  "contract": {
+    "main_sha256": "40da180aea415129d3f2c2f374c6ba4606be91a199871efc84a1d19a67a17c6d",
+    "statements_sha256": "79ef7ca776e42abe1f46caee13ea09bd19f1e2d0b1620d8d5d200258f33b47bf",
+    "theorems": {
+      "LFunction_eq_zero_re": "DirichletLZerosOnLine",
+      "LFunction_eq_zero_re_of_isPrimitive": "PrimitiveDirichletLZerosOnLine",
+      "LFunction_ne_zero_of_half_lt_re": "DirichletLNonvanishingRightOfHalf",
+      "riemannHypothesis": "RiemannHypothesis",
+      "riemannZeta_eq_zero_re": "RiemannZetaZerosOnLine"
+    }
+  },
+  "downstream_including_target": 284,
+  "edition": "grh",
+  "main": {
+    "axioms": {
+      "LFunction_eq_zero_re": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "LFunction_eq_zero_re_of_isPrimitive": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "LFunction_ne_zero_of_half_lt_re": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "riemannHypothesis": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "riemannZeta_eq_zero_re": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "consumer": {
+      "exit_code": 0,
+      "peak_rss_bytes": 8599474176,
+      "system_ns": 1744806000,
+      "user_ns": 2165759000,
+      "wall_ns": 3911018603
+    },
+    "lean": {
+      "count": 5,
+      "exit_code": 0,
+      "import_ns": 2250594183,
+      "kernel_allocations": 2833,
+      "kernel_ns": 550350,
+      "peak_rss_bytes": 8086040576,
+      "read_ns": 63676,
+      "replay_commands": 5,
+      "replayed": 5,
+      "system_ns": 1665693000,
+      "user_ns": 1299992000,
+      "wall_ns": 2968504129
+    },
+    "lean4lean": {
+      "declarations": 5,
+      "exit_code": 0,
+      "peak_rss_bytes": 7682813952,
+      "sha256": "5d08e8240720df3833d940d04b76aee14bdbef2f26a8aeedcdd453b9e712ba58",
+      "system_ns": 6215377000,
+      "user_ns": 1587145000,
+      "wall_ns": 7922678666
+    },
+    "source_sha256": "550a103f369c022ad0eb057cb3eb4cc8c59a65f662ea713350fcb3443abf4a25"
+  },
+  "objects_bytes": 1011963278,
+  "objects_sha256": "e2c3181f4f68e24486622c9d56408e77c80d26ca085d58028080c7217461310a",
+  "previous_run": "48946174132",
+  "recipe": "grh-pullbacks",
+  "resumed": 519,
+  "source_run": "48951713929",
+  "state_sha256": "709e4184fe7f342a8a198c3edb56455cf75455e66b78596e598a6bc6f2f158c4",
+  "target": "Lib.General.Geometry.LineBundles",
+  "total": 803,
+  "transformation": {
+    "module": "Lib.General.Geometry.LineBundles",
+    "receipt_sha256": "addc2073a1f1b4e6128e52d0f8dd06e433d4588219f7f687c952cb6956391322",
+    "source_sha256": "8f34fa3a8bf7e2c4034b1dd0176e848a67bfbeff7e9de63c0784fc524af7426e"
+  },
+  "upstream": "72fead102f663d5c7a407964a13dc0cf9d977207",
+  "wall_seconds": 2513.74
+}

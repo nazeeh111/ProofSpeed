@@ -1,0 +1,34 @@
+{
+  "archive": "grh-lift.tar.gz",
+  "archive_sha256": "7dccae2debaa511c916236edf2992cae600bb29f0b275ca7738c131ddb5c0b2c",
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "contract": {
+    "changed": [
+      "New.LineBundle.pull_id",
+      "New.LineBundle.pull_comp",
+      "New.Pic.pull_comp",
+      "New.Pic.pull_id"
+    ],
+    "checked": 191
+  },
+  "export_sha256": "986cc23d1f89b06e39deae3fb34bd79fb71c29b18ad587028c944eacc9515c89",
+  "lean4lean": 189,
+  "leanchecker": true,
+  "local_modules": 3,
+  "measured_sha256": "96d0476d015938b9a60fd09999e47e2b72f5c4ecad40259d8155ab83e6295e3a",
+  "module": "Lib.General.Geometry.LineBundles",
+  "nanoda": 46097,
+  "nanoda_printer_errors": 0,
+  "notice_bytes": 90,
+  "package": "grh-lift",
+  "package_run": "48955623228",
+  "packager": "a12a4e9999e791c73153121386cc3317bb1a357c",
+  "received_source": "d18b1f1804dde9b3557dc674386f9e12b7d57b088f169c7d8c263e7200300e08",
+  "roots": 101,
+  "source_run": 48950748197,
+  "source_sha256": "1c767310258cf47c43c79d7c5cacc83aa9b4f537a394cf90920b388153c38a1c"
+}

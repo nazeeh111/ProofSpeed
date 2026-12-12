@@ -75,7 +75,7 @@ jobs:
             nanoda|lean4lean) extra+=(--kernel "$PHASE") ;;
             build) extra+=(--keep) ;;
           esac
-          python3 bench/whole.py "$GRH_PROJECT" "$RUNNER_TEMP/observed" "$RECIPE" "${extra[@]}"
+          python3 bench/whole.py --disposable "$GRH_PROJECT" "$RUNNER_TEMP/observed" "$RECIPE" "${extra[@]}"
       - name: Publish the first half of the local kernel timings
         if: inputs.phase == 'replay'
         run: python3 bench/graph.py emit "$RUNNER_TEMP/observed/graph.json" 0

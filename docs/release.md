@@ -2,6 +2,12 @@ ProofSpeed v0.1.0 is an experimental open-source compiler for Lean proofs.
 It profiles kernel reductions, rewrites theorem bodies and emits importable
 Lake packages with declaration maps, source diffs and rollback data.
 
+The automatic passes found four pullback proofs in each GRH edition
+without a target list or replacement terms. Median kernel replay fell
+**64.9%** in readable `LineBundles` and **37.4%** in compact
+`ProjectiveSpace`. Entire Lean process times fell by 45.4% and 32.0%.
+Lean4Lean and Nanoda also took less time in both five-pair trials.
+
 Five supplied proof terms reduced median kernel replay in the compact GRH
 `ProjectiveSpace` module from **7.84 to 2.55 seconds** over five Linux pairs.
 The full Lean replay process fell from 10.56 to 5.21 seconds and Nanoda from
@@ -25,6 +31,7 @@ all three held-out projects.
 
 - **ProofSpeed-v0.1.0-source.tar.gz** includes the CLI, Lean integration, checked examples, tests and reproduction scripts.
 - **ProofSpeed-v0.1.0-libraries.tar.gz** contains the Raft log-continuity source port and the Counts calibration package for Lean 4.36.0. **raft.ndjson.gz** and **counts.ndjson.gz** are their independently checked theorem closures.
+- **grh-lift.tar.gz** and **grh-compact-lift.tar.gz** contain the automatically selected field and quotient rewrites in their respective GRH editions.
 - **grh-compact-combined.tar.gz** contains the five supplied edits for Lean 4.35.0 with the pinned Mathlib. **grh-compact-pullbacks.tar.gz** and **grh-pullbacks.tar.gz** contain the four supplied pullback edits in the compact and readable editions respectively. Use one GRH archive at a time. The packages reuse module names and require the external dependencies.
 - Open **ProofSpeed.html** locally to compare time, peak RSS and proof sizes. **measurements.csv** gives the same data in native units. **ProofSpeed-v0.1.0-evidence.tar.gz** contains the records, inputs and analysis scripts.
 - **release.json** binds the source commit, toolchains, check results and asset digests. **SHA256SUMS** covers every other uploaded file.

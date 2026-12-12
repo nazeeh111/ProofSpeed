@@ -34,3 +34,15 @@ revision. Its README identifies Lean 4.36.0. Each standalone package uses
 that release, checks the exact upstream source bytes, and imports a named
 result in a small consumer. There is no independent holdout claim for this
 selection. It cannot increase the number of held-out successes.
+
+## Later trials
+
+The source-compaction comparison and the smaller-batch search retries
+are labeled separately from the first run. The GRH field and quotient
+passes were developed with access to the GRH source and timings. The
+stricter rejection of consistently slower trials was added after seeing
+the early GRH measurements. It can only withhold a previous approval.
+
+For future iterations, use these examined projects as regression cases.
+A new claim on untouched projects needs a separately chosen cohort, with
+its selection and rule freeze recorded before looking at the results.

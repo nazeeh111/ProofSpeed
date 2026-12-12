@@ -23,12 +23,24 @@ class PublicResults(unittest.TestCase):
                 reported.add(name)
 
     def test_measured_recipes(self):
-        for name in ["grh-compact-geometry", "grh-pullbacks", "grh-compact-pullbacks"]:
+        for name in ["grh-compact-geometry", "grh-pullbacks", "grh-compact-pullbacks",
+                     "grh-lift", "grh-compact-lift", "grh-compact-combined"]:
             _, doc, samples, terms = recipe(name)
             self.assertTrue(terms)
             self.assertTrue(doc["data"]["decision"]["accepted"])
-            self.assertEqual(len(samples["candidate"]), 3)
+            self.assertEqual(len(samples["candidate"]), 5 if name.endswith(("-combined", "-lift")) else 3)
         self.assertTrue(registered())
+
+    def test_installed_packages(self):
+        from bench.geometry.standalone import validate
+        index = registered()
+        for path in (Path(__file__).resolve().parents[1] / "results/install").glob("*.json"):
+            record = read(path)
+            info = index[path.stem + ".tar.gz"]
+            validate(record, info)
+            record["axiom_checks"].pop()
+            with self.assertRaises(Rejected):
+                validate(record, info)
 
     def test_final_guard(self):
         self.assertTrue({"grh-ext", "grh-compact-geometry"} <= set(withheld()))
@@ -70,3 +82,4 @@ class PublicResults(unittest.TestCase):
         docs = Path(__file__).resolve().parents[1] / "docs"
         self.assertEqual((docs / "replay.svg").read_text(), figure())
         self.assertEqual((docs / "geometry.svg").read_text(), figure(grh=True))
+        self.assertEqual((docs / "automatic.svg").read_text(), figure(automatic=True))

@@ -1,0 +1,21 @@
+{
+  "archive_sha256": "37a6df9b2d018709c1e0d87af4a7e61f90fc4aff80bb2d923a894aa3a458b9f9",
+  "axiom_checks": [
+    "LineBundle.pull_comp",
+    "LineBundle.pull_id",
+    "Pic.pull_comp",
+    "Pic.pull_id"
+  ],
+  "cache": "initially absent",
+  "client": true,
+  "commit": "a12a4e9999e791c73153121386cc3317bb1a357c",
+  "consumer_sha256": "82af4026e5eb2062cb78362d149f9aff5ea3caeb9828928f6fae1f95850a36c9",
+  "name": "grh-compact-pullbacks",
+  "package": "GRH",
+  "pins": {
+    "lake-manifest.json": "1390a02c1729c30db51ee0b19ea7199a129ed899ac571a48956da719573590ae",
+    "lakefile.toml": "8c83202a58febf00b12fffbde7ad8d8a390cc3fbd81f67dd31afa4991d374045",
+    "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c"
+  },
+  "workflow": "48955637934"
+}

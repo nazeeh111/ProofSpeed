@@ -242,9 +242,10 @@ def geometry():
         yield {**ref(path, obj), "case": "GRH " + data["screen"]["module"].split(".")[-1],
                "module": data["screen"]["module"],
                "version": "4.35.0",
-               "method": {"ext": "Automatic ext", "lift": "Automatic ext + lift"}.get(
-                   rec["selected"], "Manual hint"),
-               "group": "GRH", "revision": rec["selected"],
+               "method": "Automatic" if rec["selected"] in ("ext", "lift") else "Supplied terms",
+               "group": "GRH", "revision": {"ext": "Fields", "lift": "Fields and quotients",
+                   "section": "Coordinates", "pullbacks": "Pullbacks", "combined": "Combined"}.get(
+                       rec["selected"], rec["selected"]),
                "status": status, "reasons": reasons,
                "left": "Readable" if data["screen"]["edition"] == "grh" else "Compact",
                "right": "Candidate", "changes": (rec.get("contract") or {}).get("changed", []),

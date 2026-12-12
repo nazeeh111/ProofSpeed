@@ -38,6 +38,11 @@ without a list of target names or a proof hint. The consumer checks the same
 pullback theorems on both sides. The pass was designed after looking at these
 modules. This is a development experiment outside the frozen holdout.
 
+The later `lift` experiment runs both automatic passes in five pairs.
+[Readable](grh-lift.diff) and [compact](grh-compact-lift.diff) both reuse
+the existing representative laws inside the Picard class proofs. A separate
+caller supplies the downstream check, after proposal generation.
+
 The [coordinate change](grh-compact-geometry.diff) and the
 [readable](grh-pullbacks.diff) and [compact](grh-compact-pullbacks.diff)
 pullback changes apply at the checkout root of the pinned upstream revision.
@@ -49,7 +54,7 @@ from the Lean parser.
 
 The [case study](../../docs/grh.md) gives the source costs, trial decisions
 and reproduction commands. The [five-term compact patch](grh-compact-combined.diff)
-and [automatic readable patch](grh-ext.diff) have separate receipts. For
+and [automatic readable patch](grh-lift.diff) have separate receipts. For
 the latter, `rebuild.py` must find the same replacements again via the
 compiler's own pass. The distributor adds an attribution comment and
 requires matching compiled values and export SHA-256. The measured source

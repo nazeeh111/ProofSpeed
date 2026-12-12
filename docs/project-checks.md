@@ -1,0 +1,100 @@
+# Recheck a complete GRH project
+
+The [module comparison](grh.md) is the right place to start for the cost of
+one rewrite. This longer experiment asks whether the same change survives
+recompilation of the rest of the project, which end results use the proof
+and how much time each kernel spends on the larger workload.
+
+The commands use a POSIX shell with GNU tar and zstd. Use the
+[Lean 4.35.0 probe and Lean4Lean instructions](cli.md#toolchain-and-project-limits).
+Allow hours for the builds, adequate disk for multiple checkpoints and
+enough memory for Mathlib. The first measured full exports used about
+13 GiB of resident memory and wrote between 4 and 6 GB each. The final
+dependency check consumes the export locally before deleting it. Only
+restore checkpoints you trust. A digest detects accidental damage and
+does not establish that compiled objects are trustworthy.
+
+## Build both alternatives
+
+Use new output directories. Local runs create a temporary clone at the
+recorded commit for each operation, sharing only the prepared external
+package store. The `--disposable` option used by the hosted runners edits
+their throwaway clone directly. Leave that flag off locally.
+
+```sh
+ulimit -s unlimited
+python3 bench/fetch.py grh .work/input --lean 4.35.0
+project="$PWD/.work/input/grh"
+(cd "$project" && lake exe cache get)
+python3 bench/whole.py "$project" .work/base base --keep
+python3 bench/whole.py "$project" .work/before original --resume .work/base --keep
+python3 bench/whole.py "$project" .work/after grh-lift --resume .work/base --keep
+```
+
+The starting checkpoint excludes the edited module and every transitive
+importer of that module. Its 519 readable modules can be shared by the two
+runs. Each then builds 284 local modules through `Main`. In the compact
+edition the corresponding counts are 675 and 119. The graph is computed
+from the [inventory](../results/grh/sources.json). Every source digest is
+checked against the pinned checkout before substitution.
+
+The harness builds in batches of up to 32 modules. If the time budget
+expires, `state.json` records `complete: false`. Resume the same case into
+a new directory with `--resume` pointing to the partial result. Use the
+last completed directory for each subsequent command. A base checkpoint
+alone cannot be used for a complete replay. Each non-base build must pass
+a typed client, axiom checks and replay of `Main` in Lean and Lean4Lean.
+
+## Verify the entire interface
+
+```sh
+python3 bench/whole.py "$project" .work/interfaces grh-lift \
+  --resume .work/after --reference .work/before
+```
+
+The [comparator](../bench/interfaces.py) checks both compiled tables for
+each module, including definitions, universes and generated declarations.
+It locates different proof values and replays every affected module against
+the reference parents, with the per-declaration axiom test. The counts in
+`interfaces.json` follow lexicographic order of module names in that
+edition. See [how the check composes](contract.md#comparing-complete-builds).
+
+## Measure fresh processes
+
+```sh
+for side in before after; do
+  recipe=original
+  if [ "$side" = after ]; then recipe=grh-lift; fi
+  dir=".work/$side"
+  python3 bench/whole.py "$project" "$dir-lean" "$recipe" --resume "$dir" --replay
+  python3 bench/whole.py "$project" "$dir-nanoda" "$recipe" --resume "$dir" --kernel nanoda
+  python3 bench/whole.py "$project" "$dir-l4l" "$recipe" --resume "$dir" \
+    --kernel lean4lean --graph "$dir-lean/graph.json"
+done
+```
+
+- **Lean** loads external imports once and replays all local modules in
+  dependency order. `graph.json` includes per-module kernel times, counts,
+  allocations and source digests. The `used_by` map traces actual references
+  from the five public theorems to selected local proofs.
+- **Nanoda** checks a new five-root `leanexport` closure. The driver verifies
+  the printed axioms against the export and the original consumer. It checks
+  the count against the declaration records in the actual byte stream.
+- **Lean4Lean** runs in a separate process with the prefixes `Lib`, `New`,
+  `Statements` and `Main`. Its module list and total declaration additions
+  must match the stock graph. This checker loads dependencies for each module.
+
+For a compact run, use `grh-compact` for the fetcher and project directory,
+a separate set of work paths, and `grh-compact-lift` or
+`grh-compact-combined` as the case in all three stages. The latter contains
+the five supplied terms. The readable manually supplied alternative is
+`grh-pullbacks`. The case name is bound to the source digest in the trial.
+
+The [manual workflow](../.github/workflows/downstream.yml) uses the same
+commands. Each checkpoint is retained for one day. The committed JSON
+receipts keep the numerical data and SHA-256 identifiers after the objects
+expire. The [collector](../bench/graph.py) reassembles the records, checks
+the declared scope and verifies the canonical measurement digest for the
+stock graph. The [public tables](../bench/project_tables.py) join results
+by build identity. Single, unpaired readings on different machines cannot
+support a whole-project performance guarantee.

@@ -138,7 +138,7 @@ const {records,fields}=/*RECEIPTS*/;
 const el=id=>document.getElementById(id);
 const token=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 const uniq=xs=>[...new Set(xs)];
-let index=records.findIndex(x=>x.case==="Raft"&&x.revision==="Recheck");
+let index=records.findIndex(x=>x.record.endsWith("/grh-lift.json"));
 if(index<0)index=0;
 let tab="time";
 const med=xs=>{if(!xs?.length)return null;const a=xs.slice().sort((x,y)=>x-y),m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2};

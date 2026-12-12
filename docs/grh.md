@@ -8,7 +8,31 @@ The compact project puts them in `Lib.General.Geometry.ProjectiveSpace`.
 Each rewrite is measured against its own unmodified edition. Never subtract
 rows from different experiments to estimate a gain.
 
-## What changed
+## What the compiler discovered
+
+The `ext` and `lift` passes run together without a theorem list, proof
+hint or reference edition. The first pass finds a structure equality
+with expensive conversion and tries its extensionality lemma. The second
+looks for a quotient of indexed representatives. It finds an existing law
+on the representatives and a commuting theorem that moves the operation
+through their quotient map. These passes were designed after inspecting
+GRH. Their results measure development workloads.
+
+In the [readable patch](../bench/geometry/grh-lift.diff) and
+[compact patch](../bench/geometry/grh-compact-lift.diff) each pass finds
+two edits. For `Pic.pull_comp`, the compiler obtains a representative,
+rewrites the pullbacks of its class and applies `LineBundle.pull_comp`.
+Diagnostic unfolds fall from 196,355 to 57 in the readable proof and
+from 196,362 to 57 in the compact proof. The same method reduces
+`Pic.pull_id` to 27 unfolds in both editions. The compact module also
+contains one dependent theorem whose proof value changes.
+
+This saves kernel work even though the sum of theorem expression nodes
+grows from 96,784 to 98,169 in readable `LineBundles`. Replay allocations
+fall from 48,536,185 to 16,831,054. In compact `ProjectiveSpace`, the
+corresponding allocation counts are 95,404,175 and 60,412,300.
+
+## Where the costs come from
 
 In the readable file, [two pullback theorems](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/General/Geometry/LineBundles.lean#L618-L622)
 each have a three-character proof. Checking `rfl` requires the kernel to
@@ -50,6 +74,8 @@ See [all metrics](results.md) for export, memory and frontend costs.
 
 | Edition and method | Pairs | Lean kernel | Lean process | Lean4Lean | Nanoda | Outcome |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [Readable, automatic fields and quotients](../results/geometry/grh-lift.json) | 5 | 4.02 → 1.41 | 5.73 → 3.13 | 4.72 → 4.36 | 45.83 → 44.80 | Accepted |
+| [Compact, automatic fields and quotients](../results/geometry/grh-compact-lift.json) | 5 | 9.56 → 5.98 | 11.52 → 7.83 | 6.44 → 6.21 | 66.29 → 65.49 | Accepted |
 | [Readable, automatic fields](../results/geometry/grh-ext.json) | 3 | 4.57 → 3.03 | 6.46 → 4.94 | 4.98 → 4.83 | 57.52 → 60.61 | Withheld |
 | [Compact, automatic fields](../results/geometry/grh-compact-ext.json) | 3 | 8.76 → 8.63 | 10.50 → 10.54 | 6.35 → 6.30 | 63.78 → 65.48 | Original retained |
 | [Readable, supplied pullbacks](../results/geometry/grh-pullbacks.json) | 3 | 5.24 → 2.17 | 8.19 → 5.12 | 10.12 → 9.77 | 62.89 → 61.22 | Accepted |
@@ -57,7 +83,14 @@ See [all metrics](results.md) for export, memory and frontend costs.
 | [Compact, supplied coordinates](../results/geometry/grh-compact-geometry.json) | 3 | 8.85 → 5.94 | 10.70 → 7.84 | 6.51 → 6.44 | 63.41 → 65.71 | Withheld |
 | [Compact, supplied combination](../results/geometry/grh-compact-combined.json) | 5 | 7.84 → 2.55 | 10.56 → 5.21 | 9.61 → 9.54 | 64.01 → 57.32 | Accepted |
 
-The combined trial reduces median kernel time by 67.5% and whole Lean replay
+The automatic combination saved 45.4% of whole Lean process time in
+the readable module and 32.0% in the compact module. Median export times
+increased by 0.07% and 0.98%, respectively. The full table includes
+small RSS increases, such as 0.05 MiB in the compact Lean process.
+
+![Compact GRH ProjectiveSpace with five supplied terms. Lean kernel replay went from 7.84 to 2.55 seconds.](geometry.svg)
+
+The combined trial with supplied proofs reduces median kernel time by 67.5% and whole Lean replay
 time by 50.6%. Median Lean peak RSS falls from 7,061.68 to 6,838.65 MiB.
 Nanoda checks 49,247 declarations in the resulting closure. Lean4Lean reports
 143 kernel additions. Their counts reflect different scopes.
@@ -75,8 +108,8 @@ for the whole mathematical project.
 
 Choose one archive from the [release](https://github.com/nazeeh111/ProofSpeed/releases).
 Use a fresh directory for each alternative. Several packages define the
-same modules and must not share a Lean search path. The archives contain
-ordinary Lean sources, a pinned Lake manifest, local imports, a declaration
+same modules and must not share a Lean search path. The [whole-project check](project-checks.md) uses separate compiled trees.
+The archives contain ordinary Lean sources, a pinned Lake manifest, local imports, a declaration
 map, a diff, a consumer and rollback data. They depend on the pinned
 external packages. They contain no built Mathlib cache.
 
@@ -95,7 +128,10 @@ For readable packages, import `Lib.General.Geometry.LineBundles`. The actual
 unmodified clients are respectively `TensorPowers` and `ProjectiveSpace`.
 The [import receipts](../results/imports/) bind the client source, the
 archive digest and the result of comparing every client declaration and
-proof body with the upstream build.
+proof body with the upstream build. A separate [standalone test](../results/install/)
+starts from the archive alone with no upstream checkout or installed package
+cache. It runs the three Lake commands above, imports the result as a path
+dependency in a new client, and checks the printed axioms against the map.
 
 ## Reproduce a transformation
 
@@ -123,12 +159,21 @@ bin/proofspeed compile .work/grh-readable/grh Lib.General.Geometry.LineBundles \
   --timeout 5400 --repeat 3 --out .work/automatic
 ```
 
-For the exact benchmark consumer use `python3 bench/geometry/pullbacks.py
-.work/grh-readable/grh .work/fields ext`. The selected diff can also be
+To run both passes, use the following command. The benchmark script adds
+the same downstream consumer and runs five pairs.
+
+```sh
+bin/proofspeed compile .work/grh-readable/grh Lib.General.Geometry.LineBundles \
+  --pass ext --pass lift --engine lean4lean --engine leanchecker --engine nanoda \
+  --timeout 5400 --repeat 5 --out .work/auto-lift
+python3 bench/geometry/pullbacks.py .work/grh-readable/grh .work/fields-and-quotients lift
+```
+
+The selected diff can also be
 applied to a disposable upstream checkout with `git apply`. The public
 source packages include notice text. For automatic trials the packager
 adds the notice after timing, compares both resulting modules structurally
-and requires the exact original export digest for the selected proof.
+and requires the exact measured candidate export digest.
 
 To check a freshly extracted release archive against upstream, leave its
 directory unbuilt. The [verifier](../bench/geometry/rebuild.py) uses the

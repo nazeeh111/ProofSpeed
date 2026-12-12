@@ -16,9 +16,11 @@ import tarfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.cases import ROOT
+from bench.projects import project_runs, run_index
 from bench.recheck import require
 from bench.evidence import distribution
 from bench.geometry.archives import downstream_checks, registered, validate, withheld
+from bench.geometry.standalone import installations
 from proofspeed_cli import __version__
 from proofspeed_cli.run import digest, read, save, sha
 
@@ -84,10 +86,12 @@ def verify(out, ref):
     require(record["commit"] == ref and record["version"] == VERSION, "release identity mismatch")
     require(record["assets"] == manifest(out), "asset digest mismatch")
     require(record["grh_libraries"] == packages, "unexpected GRH package index")
+    require(record["grh_installs"] == installations(packages), "unexpected GRH installation index")
     require(record["withheld"] == withheld(), "incorrect fallback record")
+    require(record["grh_projects"] == run_index(project_runs()), "wrong project verification index")
     require(record["grh_imports"] == downstream_checks(packages), "unexpected GRH downstream checks")
     for name, info in packages.items():
-        validate(out / name, info)
+        validate(out / name, info, record["grh_installs"][name])
     sums = "".join(f"{sha(out / name)}  {name}\n" for name in sorted(files - {"SHA256SUMS"}))
     require(sums == (out / "SHA256SUMS").read_text(), "checksum file mismatch")
     entries = {k: inspect_arc(out / arc_name(k)) for k in ARCS}
@@ -137,6 +141,7 @@ def build(out, work, grh=None):
             "toolchains": {"libraries": "4.36.0", "grh": "4.35.0"},
             "pins": read(ROOT / "bench/pins.json"), "assets": manifest(out), "replay": replay,
             "grh_libraries": packages, "grh_imports": downstream_checks(packages),
+            "grh_installs": installations(packages), "grh_projects": run_index(project_runs()),
             "withheld": withheld()})
     (out / "SHA256SUMS").write_text("".join(f"{sha(p)}  {p.name}\n" for p in sorted(out.iterdir())))
     verify(out, ref)

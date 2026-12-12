@@ -10,23 +10,26 @@ kernel replay. Otherwise the original proof stays in the package.
 [CLI and Lean integration](docs/cli.md) · [Verification](docs/contract.md) ·
 [GRH case study](docs/grh.md) · [Results and fallbacks](docs/results.md)
 
-![Compact GRH ProjectiveSpace with five supplied proof terms. Median kernel replay went from 7.84 to 2.55 seconds and full Lean replay from 10.56 to 5.21 seconds.](docs/geometry.svg)
+![Automatic optimization of readable GRH LineBundles. Median Lean kernel replay fell from 4.02 to 1.41 seconds. Whole Lean replay went from 5.73 to 3.13 seconds.](docs/automatic.svg)
 
-In one [compact GRH module](docs/grh.md), five supplied proof terms cut
-median kernel replay by **67.5%** over [five Linux pairs](results/geometry/grh-compact-combined.json).
-The source grew by 38 lines. The kernel checked the same 145 declarations,
-and the unchanged [downstream importer](results/imports/grh-compact-combined.json)
-compiled with all 43 declarations intact, including their proof bodies.
+In [readable GRH](results/geometry/grh-lift.json), ProofSpeed found four
+pullback proofs without being given names or replacement terms. Median
+kernel replay fell **64.9%** in `LineBundles`. The same passes reduced it
+**37.4%** in the [compact edition](results/geometry/grh-compact-lift.json).
+Each trial used five fresh Linux pairs. Lean4Lean and Nanoda were also
+faster on both modules. The [diff](bench/geometry/grh-lift.diff) shows how
+proofs about quotient classes reuse the corresponding line bundle laws.
 
-Without proof hints, ProofSpeed rewrote three proofs in
-[Raft log continuity](checked/Raft/). In the [Raft recheck](results/recheck/proofspeed-raft.json),
-kernel time fell 45.1% and total Lean replay time fell 3.8%.
-A [readable GRH trial](results/geometry/grh-ext.json) made Lean faster
-but was withheld because Nanoda took longer in every pair. These are module
-measurements on development inputs. The frozen compiler
-kept the originals on **all three held-out projects**. See the
-[protocol and limits](docs/measurements.md) for the comparison tools,
-independent checker regressions and coverage.
+A [separate five-term trial](docs/grh.md) with supplied proofs reduced
+compact `ProjectiveSpace` kernel time by 67.5%. The source grew by 38
+lines. An [unrelated Raft module](checked/Raft/) saw a 45.1% kernel
+reduction and a 3.8% reduction in whole Lean process time.
+
+These are module results on development inputs. **The frozen compiler
+kept the originals on all three held-out projects.** Two additional GRH
+trials were withheld because Nanoda was slower in every pair.
+[Measurements and limitations](docs/measurements.md) gives the full
+protocol and the negative results.
 
 ## Check a proof
 

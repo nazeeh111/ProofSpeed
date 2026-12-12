@@ -52,7 +52,7 @@ def check_time(row):
          "missing independent process measurement")
 
 
-def validate(record, state, folder):
+def validate(record, state, folder, *, reference=None):
     verify_build(state)
     need(record["kernel"] in ("nanoda", "lean4lean") and
          state["complete"] and state["recipe"] != "base", "incomplete kernel experiment")
@@ -76,7 +76,7 @@ def validate(record, state, folder):
              "incomplete rooted export")
     else:
         check_time(data)
-        graph = read(folder / (str(record["graph_run"]) + ".json"))
+        graph = reference if reference is not None else read(folder / (str(record["graph_run"]) + ".json"))
         verify_graph(graph)
         modules, _, _ = plan(state["edition"])
         need(graph["build_state_sha256"] == state["state_sha256"] and
@@ -86,7 +86,7 @@ def validate(record, state, folder):
              data["modules_sha256"] == digest(sorted(modules)), "independent coverage mismatch")
 
 
-def check(project: Path, out, state, state_sha, kernel):
+def check(project: Path, out, state, state_sha, kernel, *, graph=None):
     pinned = {**state, "state_sha256": state_sha}
     verify_build(pinned)
     target = Project(project, "Main", 18000)
@@ -96,17 +96,22 @@ def check(project: Path, out, state, state_sha, kernel):
               "source_run": os.environ.get("GITHUB_RUN_ID"), "commit": os.environ.get("GITHUB_SHA"),
               "binary_sha256": sha(binary), "build_state_sha256": state_sha}
     target.require_resolution("Main", target.cached_olean, target.env, out)
+    local = None
     if kernel == "nanoda":
         with tempfile.TemporaryDirectory(dir=out) as tmp:
             obj = Build(Path(tmp), target.file, target.cached_olean, target.env, {})
             record["result"] = independent(target, obj, PIN["roots"], {"nanoda": binary})
     elif kernel == "lean4lean":
-        graph = replay_reference(state, state_sha)
-        record["graph_run"] = graph["source_run"]
+        local = read(graph) if graph else replay_reference(state, state_sha)
+        verify_graph(local)
+        need(local["build_state_sha256"] == state_sha and local["build_run"] == state["source_run"]
+             and local["recipe"] == state["recipe"] and local["edition"] == state["edition"],
+             "different local graph input")
+        record["graph_run"] = local["source_run"]
         modules, _, _ = plan(state["edition"])
         prefixes = sorted({name.split(".")[0] for name in modules})
         output, process = target.run("lean4lean", [binary, "--verbose", *prefixes])
-        record["result"] = {**process, **local_receipt(output, modules, command_count(graph))}
-    validate(record, pinned, BASE)
+        record["result"] = {**process, **local_receipt(output, modules, command_count(local))}
+    validate(record, pinned, BASE, reference=local)
     save(out / "independent.json", record)
     notice("independent", {"digest": digest(record), "record": record})

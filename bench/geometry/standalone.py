@@ -17,6 +17,7 @@ from bench.cases import ROOT
 from bench.collect import api, fetch
 from bench.evidence import need
 from bench.geometry.archives import registered
+from bench.geometry.rebuild import recipe
 from bench.grh import diagnostic
 from bench.receipts import notice
 from proofspeed_cli.project import module_path
@@ -89,6 +90,24 @@ def install(name, package):
                           "pins": pins, "consumer_sha256": sha(check)})
 
 
+def validate(record, info):
+    need(record["name"] == info["package"] and record["client"] is True and
+         record["archive_sha256"] == info["archive_sha256"] and record["cache"] == "initially absent",
+         "incomplete stand-alone check")
+    _, _, _, terms = recipe(info["package"])
+    need(sorted(record["axiom_checks"]) == sorted(terms) and record["package"] == "GRH",
+         "stand-alone verification omitted a transformed theorem")
+    need(set(record["pins"]) == {"lakefile.toml", "lake-manifest.json", "lean-toolchain"}
+         and str(record["workflow"]).isdigit() and re.fullmatch("[0-9a-f]{40}", record["commit"]),
+         "incomplete installation pins")
+    return record
+
+
+def installations(packages):
+    return {key: validate(read(ROOT / "results/install" / (info["package"] + ".json")), info)
+            for key, info in packages.items()}
+
+
 def collect(run):
     meta = api(f"actions/runs/{run}")
     need(meta["path"] == ".github/workflows/grh-package.yml" and meta["head_branch"] == "main"
@@ -98,12 +117,11 @@ def collect(run):
     need(str(run) == rec["workflow"] and meta["head_sha"] == job["ref"] == rec["commit"],
          "unexpected stand-alone job")
     info = registered()[rec["name"] + ".tar.gz"]
-    need(rec["client"] and rec["archive_sha256"] == info["archive_sha256"] and
-         rec["axiom_checks"] and rec["cache"] == "initially absent", "incomplete stand-alone check")
+    validate(rec, info)
     path = ROOT / "results/install" / (rec["name"] + ".json")
     need(not path.exists() or read(path) == rec, "conflicting install receipt")
     save(path, rec)
-    print(rec["name"], rec["package"], len(rec["axiom_checks"]), "typed imports verified")
+    print(rec["name"], rec["package"], len(rec["axiom_checks"]), "axiom checks in a new client")
 
 
 if __name__ == "__main__":

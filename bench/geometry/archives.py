@@ -136,7 +136,7 @@ def downstream_checks(packages):
             for archive, info in packages.items()}
 
 
-def validate(path, info):
+def validate(path, info, installation=None):
     need(path.is_file() and not path.is_symlink() and sha(path) == info["archive_sha256"],
          "wrong GRH archive digest")
     with tarfile.open(path, "r:gz") as tar:
@@ -154,6 +154,10 @@ def validate(path, info):
               "proofspeed/change.diff", "proofspeed/Check.lean", "proofspeed/declarations.json"}
              <= files.keys(), "incomplete GRH package")
         need(get("lean-toolchain").strip() == b"leanprover/lean4:v4.35.0", "wrong GRH toolchain")
+        if installation:
+            need(all(digest(get(f)) == expected for f, expected in installation["pins"].items()) and
+                 digest(get("proofspeed/Check.lean")) == installation["consumer_sha256"],
+                 "installation pins or client bytes differ from the archive")
         release = json.loads(get("proofspeed/report.json"))
         state = json.loads(get("proofspeed/state.json"))
         check_distribution(info["package"], get(state["file"]),

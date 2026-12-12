@@ -7,9 +7,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.report import BASE, ROOT, geometry, measure, normal
 
 
-def figure(*, grh=False):
-    if grh:
-        record = next(r for r in geometry() if r["revision"] == "combined")
+def figure(*, grh=False, automatic=False):
+    if automatic:
+        record = next(r for r in geometry() if r["record"].endswith("/grh-lift.json"))
+        heading, title = "GRH · automatic pullback proofs", "Readable GRH, field and quotient laws"
+        unit, scale = "s", 1e9
+    elif grh:
+        record = next(r for r in geometry() if r["record"].endswith("/grh-compact-combined.json"))
         heading, title = "Compact GRH · ProjectiveSpace", "Compact GRH, five supplied proofs"
         unit, scale = "s", 1e9
     else:
@@ -58,3 +62,4 @@ text{font-family:Arial,Helvetica,sans-serif;fill:#17191c;font-size:20px}
 if __name__ == "__main__":
     (ROOT / "docs/replay.svg").write_text(figure())
     (ROOT / "docs/geometry.svg").write_text(figure(grh=True))
+    (ROOT / "docs/automatic.svg").write_text(figure(automatic=True))
