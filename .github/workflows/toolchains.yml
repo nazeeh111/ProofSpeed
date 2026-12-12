@@ -1,0 +1,51 @@
+name: Supported Lean toolchains
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  portable:
+    name: ${{ matrix.host }} / ${{ matrix.version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ubuntu-24.04, macos-15]
+        version: ["4.35.0", "4.36.0"]
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 45
+    env:
+      LEAN_NUM_THREADS: "2"
+      VERSION: ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install the official archive and select Python 3.11 or newer
+        run: |
+          set -euo pipefail
+          bench/toolchain.sh "$VERSION" "$RUNNER_TEMP/lean"
+          mkdir "$RUNNER_TEMP/python"
+          for py in python3 python3.14 python3.13 python3.12 python3.11; do
+            if command -v "$py" && "$py" -c 'import sys; sys.exit(sys.version_info < (3, 11))'; then
+              ln -s "$(command -v "$py")" "$RUNNER_TEMP/python/python3"
+              break
+            fi
+          done
+          test -x "$RUNNER_TEMP/python/python3"
+          echo "$RUNNER_TEMP/python" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
+      - name: Compile the Lean extension, probe and matching Lean4Lean
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/probe"
+          cp -R lakefile.toml lake-manifest.json ProofSpeed.lean ProofSpeed Main.lean tests "$RUNNER_TEMP/probe/"
+          echo "leanprover/lean4:v$VERSION" > "$RUNNER_TEMP/probe/lean-toolchain"
+          (cd "$RUNNER_TEMP/probe" && lake build proofspeedProbe ProofSpeed.Command && lake env lean tests/Command.lean)
+          python3 bench/fetch.py lean4lean "$RUNNER_TEMP/l4l" --lean "$VERSION"
+          (cd "$RUNNER_TEMP/l4l" && lake build lean4lean)
+          echo "PROOFSPEED_PROBE=$RUNNER_TEMP/probe/.lake/build/bin/proofspeedProbe" >> "$GITHUB_ENV"
+          echo "PROOFSPEED_LEAN4LEAN=$RUNNER_TEMP/l4l/.lake/build/bin/lean4lean" >> "$GITHUB_ENV"
+      - name: Check both source ports, axiom sets, importers, exported bytes and rollback
+        run: |
+          set -euo pipefail
+          python3 bench/portable.py "$VERSION" "$RUNNER_TEMP/ports"
+          test -z "$(git status --porcelain)"
