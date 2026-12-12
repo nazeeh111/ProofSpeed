@@ -156,10 +156,14 @@ const clip=xs=>xs.map(x=>'<li>'+token(x)+'</li>').join("");
 const blob="https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/";
 function explain(d){
  let guard=d.reasons.length?d.reasons.map(t=>t.charAt(0).toUpperCase()+t.slice(1)).join(". ")+".":d.status==="Accepted"?"The candidate passed the contract and the performance checks.":d.status==="Observed"?"These upstream measurements do not establish an interface-preserving rewrite.":"This comparison did not publish a replacement.";
- if(d.whole)guard="Whole builds ran on separate runners. Each column contains one observation per available checker. These measurements alone cannot establish a speedup.";
+ if(d.whole)guard="Whole builds ran on separate runners. Each column contains one observation per available checker. These measurements alone cannot establish a speedup."+(d.reasons.length?" "+guard:"");
  if([d.A,d.B].some(x=>x.printer_errors?.some(v=>v>0)))guard+=" The historical Nanoda adapter reported a printer error after type checking.";
  let result='<article><h2>'+token(d.status)+'</h2><p>'+token(guard)+'</p>';
- if(d.changes?.length)result+='<p>Changed proof bodies in the trial</p><ul>'+clip(d.changes.slice(0,6).map(n=>n.startsWith(d.module+".")?n.slice(d.module.length+1):n))+'</ul>';
+ if(d.changes?.length){
+  const names=d.changes.map(n=>n.startsWith(d.module+".")?n.slice(d.module.length+1):n);
+  result+='<p>'+names.length+' changed proof '+(names.length===1?'body':'bodies')+' in the trial</p><ul>'+clip(names.slice(0,6))+'</ul>';
+  if(names.length>6)result+='<details><summary>Show '+(names.length-6)+' more</summary><ul>'+clip(names.slice(6))+'</ul></details>';
+ }
  if(d.sites!=null)result+='<p class="meta">'+d.sites+' tactic sites inspected · '+d.proposals+' proposed edits</p>';
  if(d.other)result+='<p>Runner load and the imported dependencies can affect both results.</p>';
  if(d.hot?.length){const h=d.hot[0];result+='<p>Most diagnostic allocations in the compact module</p><ul>'+clip([h.name+' · line '+(h.line??"unknown"),h.unfolds.toLocaleString("en-US")+' unfolds',...h.top.slice(0,3).map(x=>x.constant+' × '+x.count.toLocaleString("en-US"))])+'</ul>'}

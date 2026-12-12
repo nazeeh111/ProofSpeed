@@ -1,0 +1,28 @@
+{
+  "archive_sha256": "7dccae2debaa511c916236edf2992cae600bb29f0b275ca7738c131ddb5c0b2c",
+  "commit": "2011b9e2a26abb01f88433c8b711b9c1b1d256a6",
+  "downstream": {
+    "contract": {
+      "changed": [],
+      "checked": 104
+    },
+    "module": "Lib.General.Geometry.ProjectiveSpace",
+    "process": {
+      "exit_code": 0,
+      "peak_rss_bytes": 7736041472,
+      "system_ns": 819872000,
+      "user_ns": 10532025000,
+      "wall_ns": 11350712744
+    },
+    "sha256": "08fa15f80521788b2256d28de6eac2214c86a8ee4e33da7dc0cc6754c393c851"
+  },
+  "export_sha256": "986cc23d1f89b06e39deae3fb34bd79fb71c29b18ad587028c944eacc9515c89",
+  "import_run": 48957276311,
+  "lean4lean": 189,
+  "leanchecker": true,
+  "local_modules": 3,
+  "name": "grh-lift",
+  "nanoda": 46097,
+  "roots": 101,
+  "source_sha256": "1c767310258cf47c43c79d7c5cacc83aa9b4f537a394cf90920b388153c38a1c"
+}

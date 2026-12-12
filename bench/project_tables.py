@@ -88,8 +88,12 @@ checks the local modules separately against their imports in one invocation.
 A matching count of declaration additions and a complete list of module
 names are required.
 
-| Build | Local constants | Lean kernel | Lean graph process | Lean4Lean process |
-| --- | ---: | ---: | ---: | ---: |""")
+Local counts include independently compiled copies of the same theorem.
+The copies column counts additional stock kernel checks in a throwaway
+environment. These are already included in the kernel time.
+
+| Build | Local entries | Copies | Lean kernel | Lean graph process | Lean4Lean process |
+| --- | ---: | ---: | ---: | ---: | ---: |""")
     for item in trials:
         if "graph" not in item:
             continue
@@ -97,7 +101,7 @@ names are required.
         graph = record["tree"]
         l4l = item.get("lean4lean")
         independent = link(l4l, display(l4l["result"])) if l4l else "—"
-        text.append(f"| {link(record, title(item))} | {graph['count']:,} | "
+        text.append(f"| {link(record, title(item))} | {graph['count']:,} | {graph['rechecked_duplicates']:,} | "
                     f"{graph['kernel_ns']/1e9:,.2f} s | {display(record['process'])} | {independent} |")
     text.append("""
 The next two processes work on all declarations required for the five
@@ -130,9 +134,7 @@ declarations.
     for name in STATEMENTS:
         text.append(f"- `{name}`")
     for item in trials:
-        if "graph" not in item:
-            continue
-        if "interfaces" not in item:
+        if "graph" not in item or "interfaces" not in item:
             continue
         graph = item["graph"]["tree"]
         target = TARGET[item["build"]["edition"]]

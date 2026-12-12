@@ -204,7 +204,8 @@ def collect(run, folder):
     path = folder / f"{run}.json"
     need(not path.exists() or read(path) == data, "another receipt is already recorded")
     save(path, data)
-    print(run, data["edition"], data["recipe"], data.get("built", data.get("kernel", "replay")),
+    part = "interfaces" if "interfaces" in data else data.get("kernel", "replay")
+    print(run, data["edition"], data["recipe"], data.get("built", part),
           data.get("complete", True))
 
 

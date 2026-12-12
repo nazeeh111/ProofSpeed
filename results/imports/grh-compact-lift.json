@@ -1,0 +1,28 @@
+{
+  "archive_sha256": "ea5a5d7afda4171e5fd1f591a08fd379c57bd863d269a77e7b801eabf6facab6",
+  "commit": "a66fcfe63d3d98993ddf17838c15075c69501617",
+  "downstream": {
+    "contract": {
+      "changed": [],
+      "checked": 43
+    },
+    "module": "Lib.General.Geometry.TensorPowers",
+    "process": {
+      "exit_code": 0,
+      "peak_rss_bytes": 7686307840,
+      "system_ns": 864080000,
+      "user_ns": 13059192000,
+      "wall_ns": 13916121562
+    },
+    "sha256": "4326891b06b0d98c4fc6e515a657735600d7a3cd52b8ee422a530adecdd66a74"
+  },
+  "export_sha256": "cf1de61e94c3fcf0fa82b4dd273cd77c00a7ecc894ee82947eff134646af7a14",
+  "import_run": 48957917370,
+  "lean4lean": 143,
+  "leanchecker": true,
+  "local_modules": 4,
+  "name": "grh-compact-lift",
+  "nanoda": 49246,
+  "roots": 49,
+  "source_sha256": "052a260d229fcc2e656defebbeb6e6422cdfcaed8fb0398290bc83070e9b23e2"
+}

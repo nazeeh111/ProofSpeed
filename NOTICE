@@ -6,5 +6,11 @@ LeanChecker.lean, Copyright (c) 2023 Kim Morrison. All rights reserved.
 Authors: Kim Morrison, Sebastian Ullrich. Apache-2.0.
 https://github.com/leanprover/lean4/tree/v4.36.0
 
+The GRH proof fragments and patches in bench/geometry are adaptations of
+the readable and compact grh-lean editions. Copyright 2026 Anthropic, PBC.
+See bench/geometry/NOTICE.readable and bench/geometry/NOTICE.compact.
+The Raft module in checked/Raft is adapted from dsyme/raft-lean-squad.
+See checked/Raft/UPSTREAM.txt and the license bundled in that directory.
+
 Lean, Mathlib, the independent checkers and input projects are separate works.
 Their licenses continue to apply to those works and any derived libraries.

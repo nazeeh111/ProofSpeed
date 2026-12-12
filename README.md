@@ -31,6 +31,10 @@ trials were withheld because Nanoda was slower in every pair.
 [Measurements and limitations](docs/measurements.md) gives the full
 protocol and the negative results.
 
+To reproduce the automatic GRH experiment, use
+[`--pass ext --pass lift` with the 4.35.0 toolchain](docs/grh.md#reproduce-a-transformation).
+The quick check below runs without Mathlib.
+
 ## Check a proof
 
 Use Python 3.11 or newer, Git and the pinned Lean 4.36.0 release on Linux
