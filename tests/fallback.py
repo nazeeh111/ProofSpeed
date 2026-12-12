@@ -31,6 +31,13 @@ def main():
         assert (out / "Bench/Counts.lean").read_bytes() == p.file.read_bytes()
         assert not (out / "proofspeed/change.diff").read_bytes()
         print("PASS truncated candidate export produced a rechecked, byte-identical fallback")
+        blocked = root / "blocked"
+        report = build_package(p, blocked, root / "work", engines=["nanoda"], repeats=3,
+                               hints={"Counts.edges": "by native_decide"})
+        assert not report["accepted"] and report["failure"]["stage"] == "hints"
+        assert (blocked / "Bench/Counts.lean").read_bytes() == p.file.read_bytes()
+        assert "native_decide" not in (blocked / "proofspeed/report.json").read_text()
+        print("PASS forbidden hint was rejected before execution and original was emitted")
 
 
 if __name__ == "__main__":

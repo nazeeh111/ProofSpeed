@@ -6,6 +6,7 @@ from pathlib import Path
 
 from . import __version__
 from .compiler import build_package, explain, profile
+from .inspect import explanations, measure_original, measurements_text, survey
 from .package import rollback
 from .project import Project, path_entry
 from .verify import verify
@@ -32,12 +33,25 @@ def parser():
     p.add_argument("--json", type=Path)
     p.add_argument("--fresh", action="store_true")
     p.add_argument("--top", type=positive, default=8)
+    p.add_argument("--engine", action="append", choices=["nanoda", "lean4lean", "leanchecker"],
+                   help="also time fresh replay, export and this checker (repeatable)")
+    p.add_argument("--repeat", type=positive, default=3, help="fresh process rounds with --engine")
+    s = sub.add_parser("survey", parents=[common], help="profile all local imports and write a resumable index")
+    s.add_argument("--json", type=Path, help="index path (default WORK/survey.json)")
+    s.add_argument("--fresh", action="store_true")
+    e = sub.add_parser("explain", help="inspect a profile or compiler report without rebuilding")
+    e.add_argument("report", type=Path)
+    e.add_argument("--name", help="one declaration and its generated theorem helpers")
+    e.add_argument("--top", type=positive, default=5)
+    e.add_argument("--candidate", action="store_true")
+    e.add_argument("--source", type=Path, help="show excerpts from this exact measured source")
     c = sub.add_parser("compile", parents=[common], help="write a separate checked Lake package")
     c.add_argument("-o", "--out", required=True, type=Path)
     c.add_argument("--check", type=Path, help="additional Lean consumer statements to check after importing the module")
     c.add_argument("--engine", action="append", choices=["nanoda", "lean4lean", "leanchecker"],
                    help="repeat to require multiple checkers (default nanoda and leanchecker)")
-    c.add_argument("--repeat", type=positive, default=3)
+    c.add_argument("--repeat", type=positive, default=3,
+                   help="fresh process pairs (default 3, fewer than 3 can only emit the original)")
     c.add_argument("--hints", type=Path, help="trusted JSON map of theorem names to candidate Lean proof terms")
     c.add_argument("--only", action="append", help="target a fully qualified theorem name")
     c.add_argument("--pass", dest="passes", action="append", choices=["share", "symmetry", "lemma", "decide", "certificate"])
@@ -55,12 +69,21 @@ def parser():
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.command == "explain":
+            print(explanations(read(args.report), name=args.name, top=args.top,
+                               part="candidate" if args.candidate else "original", source=args.source))
+            return 0
         if args.command == "rollback":
             print("Restored original" if rollback(args.package) else "Already original")
             return 0
         work = (args.work or args.project / ".proofspeed").resolve()
         path_entry(work)
         project = Project(args.project, args.module, args.timeout)
+        if args.command == "survey":
+            target = args.json or work / "survey.json"
+            report = survey(project, work, target, fresh=args.fresh)
+            print(f"Index written to {target}")
+            return 0 if report["complete"] else 1
         if args.command == "verify":
             data = verify(project, args.package, work, args.engine or ["nanoda", "leanchecker"], args.check)
             if args.json:
@@ -75,6 +98,9 @@ def main(argv=None):
             print(f"{project.module}  {p['count']} declarations  {p['closure_count']:,} in closure"
                   f"  {p['kernel_ns']/1e6:.3f} ms kernel replay" + ("  [checkpoint]" if hit else ""))
             explain(data, args.top)
+            if args.engine:
+                data["measurements"] = measure_original(project, data, work, args.engine, args.repeat)
+                print(measurements_text(data["measurements"]))
             if args.json:
                 save(args.json, data)
             return 0

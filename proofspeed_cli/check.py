@@ -20,7 +20,7 @@ def validate_log(engine: str, text: str) -> int:
         raise Rejected(engine, text[-1000:])
     patterns = {
         "lean4lean": r"^checked ([1-9]\d*) declarations\s*$",
-        "nanoda": r"^Checked ([1-9]\d*) declarations with no typechecker errors\b",
+        "nanoda": r"^Checked ([1-9]\d*) declarations with no errors\s*$",
         "leanchecker": r"^Lean default kernel accepts the solution\s*$",
     }
     hit = re.search(patterns[engine], text, re.M | re.I)
@@ -45,6 +45,7 @@ def verify_export(path: Path, roots: list[str], version: str):
 def _export_metadata(path, roots, version):
     names = {0: ""}
     found = set()
+    axioms = set()
     count = total = 0
     wanted = set(roots)
     with path.open("rb") as stream:
@@ -69,6 +70,11 @@ def _export_metadata(path, roots, version):
                 prefix = names[part["pre"]]
                 name = str(part["i" if key == "num" else "str"])
                 names[item["in"]] = prefix + "." + name if prefix else name
+            if "axiom" in item:
+                name = names[item["axiom"]["name"]]
+                if name not in FOUNDATIONS or item["axiom"].get("isUnsafe"):
+                    raise Rejected("export", f"unsupported exported axiom {name}")
+                axioms.add(name)
             if "thm" in item:
                 name = names[item["thm"]["name"]]
                 if name in wanted:
@@ -78,7 +84,8 @@ def _export_metadata(path, roots, version):
     if missing:
         raise Rejected("export", f"missing theorem roots {sorted(missing)[:5]}")
     return {"format": meta["format"]["version"], "bytes": path.stat().st_size,
-            "sha256": sha(path), "theorem_count": count, "declaration_count": total, "roots": roots}
+            "sha256": sha(path), "theorem_count": count, "declaration_count": total,
+            "axioms": sorted(axioms), "roots": roots}
 
 
 def tools(project: Project, requested: list[str]):
@@ -92,6 +99,23 @@ def tools(project: Project, requested: list[str]):
             raise Rejected("setup", f"missing checker {name}")
         paths[name] = path
     return paths
+
+
+def nanoda_config(export):
+    # Nanoda prints admitted axioms by default. Bind an explicit destination
+    # so this list can be matched to the ones present in the Lean export.
+    return {"export_file_path": str(export), "permitted_axioms": FOUNDATIONS,
+            "unpermitted_axiom_hard_error": True, "nat_extension": True,
+            "string_extension": True, "print_success_message": True, "num_threads": 1,
+            "print_axioms": True, "pp_to_stdout": True}
+
+
+def nanoda_receipt(text, metadata):
+    count = validate_log("nanoda", text)
+    axioms = sorted(re.findall(r"^axiom ([^\s]+?)(?=\.\{|\s|$)", text, re.M))
+    if metadata and (count != metadata["declaration_count"] or axioms != metadata["axioms"]):
+        raise Rejected("nanoda", "checked count or axiom list differs from the export")
+    return {"declarations": count, "axioms": axioms, "pretty_printer_errors": 0}
 
 
 def independent(project: Project, build: Build, roots: list[str],
@@ -108,9 +132,7 @@ def independent(project: Project, build: Build, roots: list[str],
     else:
         receipt["export"].update({"bytes": export.stat().st_size, "sha256": sha(export)})
     config = build.home / "nanoda.json"
-    save(config, {"export_file_path": str(export), "permitted_axioms": FOUNDATIONS,
-                  "unpermitted_axiom_hard_error": True, "nat_extension": True,
-                  "string_extension": True, "print_success_message": True, "num_threads": 1})
+    save(config, nanoda_config(export))
     for name, path in paths.items():
         args = {"lean4lean": [path, project.module], "leanchecker": [path, "--from-export", export],
                 "nanoda": [path, config]}[name]
@@ -120,13 +142,9 @@ def independent(project: Project, build: Build, roots: list[str],
             cost["declarations"] = result
             if result < len(roots):
                 raise Rejected(name, "checker reports fewer declarations than the required roots")
-            if name == "nanoda" and validate and result != receipt["export"]["declaration_count"]:
-                raise Rejected(name, "checked count differs from the exported declaration count")
         cost["accepted"] = True
         if name == "nanoda":
-            # Reporting anomalies must remain visible even when type checking succeeds.
-            pretty = re.search(r"(\d+) pretty printer errors", text)
-            cost["pretty_printer_errors"] = int(pretty[1]) if pretty else None
+            cost.update(nanoda_receipt(text, receipt["export"] if validate else None))
         receipt[name] = cost
     return receipt
 
@@ -150,8 +168,9 @@ def paired(project, builds, roots, paths, repeats, save_sample=None):
                 if result["export"]["sha256"] != first["export"]["sha256"]:
                     raise Rejected("export", "closure changed between runs")
                 for engine in paths:
-                    if first[engine].get("declarations") != result[engine].get("declarations"):
-                        raise Rejected(engine, "inconsistent checker counts across runs")
+                    for field in ["declarations", "axioms"]:
+                        if first[engine].get(field) != result[engine].get(field):
+                            raise Rejected(engine, f"inconsistent checker {field} across runs")
             result["round"] = i + 1
             result["position"] = order.index(name) + 1
             data[name].append(result)

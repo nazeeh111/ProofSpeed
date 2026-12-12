@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.cases import CASES, COHORT, HERE, ROOT, attribute, prepare
 from proofspeed_cli.check import paired, public_roots, regression, tools
 from proofspeed_cli.compiler import build_package, describe, inspect_source
+from proofspeed_cli.inspect import measure_original
 from proofspeed_cli.optimize import Edit, apply
 from proofspeed_cli.package import unified
 from proofspeed_cli.project import Project
@@ -149,7 +150,13 @@ def experiment(case, work, out, repeat, checkout_path=None, suite="all"):
             info["candidate"] = small_profile(report["candidate"])
         save(out / "decision.json", info)
         announce("decision", info)
-        for name, samples in report.get("samples", {}).items():
+        timed = report.get("samples", {})
+        if not timed and public_roots(report["original"]["profile"]):
+            # Keep the real cost of an unchanged input visible. Never duplicate
+            # these rows as candidate timings or call them a paired comparison.
+            fresh = measure_original(p, report["original"], work / "checkpoints", ENGINES, repeat)
+            timed = {"original": fresh["samples"]}
+        for name, samples in timed.items():
             data = compressed_samples(samples)
             save(out / (name + ".json"), data)
             announce(name, data)

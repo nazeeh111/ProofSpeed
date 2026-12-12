@@ -86,6 +86,13 @@ def main():
         umbrella = top.compile(top.file.read_bytes(), root / "umbrella")
         assert top.downstream(umbrella, consumer)
         print("PASS child and root umbrella imports", flush=True)
+        from proofspeed_cli.inspect import survey
+        for hit in [False, True]:
+            index = survey(top, root / "cache", root / "index.json")
+            assert index["complete"]
+            assert set(index["modules"]) == {"App", "App.Main", "App.Main.Base", "Core.Base"}
+            assert all(entry["reused"] == hit for entry in index["modules"].values())
+        print("PASS project survey and checkpoint reuse", flush=True)
 
 
 if __name__ == "__main__":

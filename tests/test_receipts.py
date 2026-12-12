@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from types import SimpleNamespace
 
-from proofspeed_cli.check import check_changed_export, independent, verify_export
+from proofspeed_cli.check import check_changed_export, independent, nanoda_receipt, verify_export
 from proofspeed_cli.project import PINS, path_entry
 from proofspeed_cli.run import Rejected
 
@@ -27,10 +27,22 @@ class Synthetic:
                          {"thm": {"name": i, "type": 1, "value": 2}}]
             opts["output"].write_text("".join(json.dumps(v, separators=(",", ":")) + "\n" for v in data))
             return "", {}
-        return f"Checked {self.count} declarations with no typechecker errors", {}
+        return f"Checked {self.count} declarations with no errors", {}
 
 
 class Receipts(unittest.TestCase):
+    def test_axiom_receipt_must_match_the_export(self):
+        metadata = {"declaration_count": 7, "axioms": ["Quot.sound", "propext"]}
+        declarations = "axiom propext {a b : Prop} : _\naxiom Quot.sound.{u} {_ : Sort u} : _\n"
+        log = declarations + "Checked 7 declarations with no errors\n"
+        self.assertEqual(nanoda_receipt(log, metadata)["axioms"], metadata["axioms"])
+        for bad in [log.replace("propext", "newAxiom"),
+                    log.replace("Checked 7", "Checked 6"),
+                    log.replace("errors", "errors, skipping exported but unpermitted axioms"),
+                    log.replace("errors", "typechecker errors, 1 pretty printer errors")]:
+            with self.assertRaisesRegex(Rejected, "nanoda"):
+                nanoda_receipt(bad, metadata)
+
     def test_malformed_export_is_a_rejection(self):
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             path = Path(tmp) / "closure"

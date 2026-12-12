@@ -45,7 +45,12 @@ def profile(project: Project, work: Path, *, fresh=False):
     work.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=work, ignore_cleanup_errors=True) as tmp:
         build = project.compile(project.file.read_bytes(), Path(tmp) / "original")
-        data = {**describe(project), **inspect_source(project, build), "inputs": inputs}
+        reference, _ = project.json("baseline", [project.probe, "compare",
+                                                   project.cached_olean, build.olean])
+        if reference["changed"]:
+            raise Rejected("baseline", "profile and Lake build differ")
+        data = {**describe(project), **inspect_source(project, build), "inputs": inputs,
+                "baseline": reference}
         save(checkpoint, data)
     return data, False
 
@@ -113,7 +118,17 @@ def build_package(project: Project, destination: Path, work: Path, *, engines,
         profile = report["original"]["profile"]
         roots = public_roots(profile)
         save(journal, report)
-        edits = hinted(data, profile, hints) if hints is not None else proposals(data, profile, only=only, passes=passes)
+        if hints is not None:
+            try:
+                edits = hinted(data, profile, hints)
+            except Rejected as exc:
+                # Do not elaborate a forbidden term, or serialize it into a public report.
+                edits = []
+                report["failure"] = {"stage": exc.stage, "metrics": None}
+                report["reasons"].append("rejected proof hints")
+                print(str(exc), flush=True)
+        else:
+            edits = proposals(data, profile, only=only, passes=passes)
         if hints is None and (not passes or "certificate" in passes):
             extra, report["search"] = search(project, data, profile, run / "discovery",
                                              {e.name for e in edits}, only)
@@ -123,7 +138,10 @@ def build_package(project: Project, destination: Path, work: Path, *, engines,
         report["affected"] = affected(profile, {x.name for x in edits})
         candidate = apply(data, edits)
         if not edits:
-            report["reasons"].append("no applicable proof-body rewrite")
+            if not report["reasons"]:
+                reason = ("discovery failed" if report.get("search", {}).get("failure")
+                          else "no applicable proof-body rewrite")
+                report["reasons"].append(reason)
         else:
             try:
                 print(f"Testing {len(edits)} rewrites in {len(report['affected'])} declarations", flush=True)
@@ -153,6 +171,8 @@ def build_package(project: Project, destination: Path, work: Path, *, engines,
                 samples = paired(project, {"original": original, "candidate": built}, roots,
                                  paths, repeats, checkpoint)
                 check_changed_export(samples)
+                if repeats < 3:
+                    report["reasons"].append("at least three fresh pairs are required to emit a change")
                 report["reasons"] += regression(samples["original"], samples["candidate"])
                 report["accepted"] = not report["reasons"]
             except Rejected as exc:

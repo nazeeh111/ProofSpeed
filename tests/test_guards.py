@@ -27,7 +27,7 @@ class Guards(unittest.TestCase):
         for log in ["", "checked 0 declarations", "checked 1 declarations\nlean4lean found a problem in T"]:
             with self.assertRaises(Rejected):
                 validate_log("lean4lean", log)
-        self.assertEqual(validate_log("nanoda", "Checked 3 declarations with no typechecker errors"), 3)
+        self.assertEqual(validate_log("nanoda", "Checked 3 declarations with no errors"), 3)
 
     def test_no_path_escape(self):
         for bad in ["", "/tmp/X", "..", "T...x", "_ok/Hidden", "a.b;echo"]:

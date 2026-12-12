@@ -1,0 +1,129 @@
+"""Read-only explanations and incremental profiling across Lake modules."""
+from __future__ import annotations
+
+from pathlib import Path
+from statistics import median
+import tempfile
+
+from .check import paired, public_roots, tools
+from .compiler import describe, profile
+from .package import package_files
+from .project import Build, Project
+from .run import Rejected, save, sha
+
+
+def measure_original(project: Project, data, work, engines, repeat):
+    """Measure fresh checker processes against the pinned object's public roots."""
+    paths = tools(project, engines)
+    roots = public_roots(data["profile"])
+    if not roots:
+        raise Rejected("export", "no public theorem roots to replay")
+    costs = {"checkers": {k: sha(v) for k, v in paths.items()}, "roots": roots}
+    with tempfile.TemporaryDirectory(dir=work, ignore_cleanup_errors=True) as tmp:
+        build = Build(Path(tmp), project.file, project.cached_olean, project.env, {})
+        project.require_resolution(project.module, build.olean, build.env, build.home)
+        def checkpoint(rows):
+            costs["samples"] = rows["original"]
+            save(work / "measurements" / (project.module + ".json"), costs)
+        paired(project, {"original": build}, roots, paths, repeat, checkpoint)
+    return costs
+
+
+def measurements_text(data):
+    rows = data["samples"]
+    lines = [f"{len(rows)} fresh processes per phase, {len(data['roots'])} public roots"]
+    for engine in ["lean", "export", *data["checkers"]]:
+        ns = median(r[engine]["wall_ns"] for r in rows)
+        rss = median(r[engine]["peak_rss_bytes"] for r in rows)
+        lines.append(f"  {engine:<12} {ns/1e6:10.3f} ms wall  {rss/(1 << 20):9.2f} MiB peak RSS")
+    return "\n".join(lines)
+
+
+def locations(row):
+    return ", ".join("L" + str(n) for n in (row.get("owner_lines") or
+                    [(row.get("span") or {}).get("line", "?")]))
+
+
+def explanations(data, *, name=None, top=8, part="original", source=None):
+    """Show attribution evidence without eliding expensive generated helpers."""
+    section = data.get(part)
+    if not isinstance(section, dict) or "profile" not in section:
+        if "profile" not in data or part != "original":
+            raise Rejected("explain", f"file does not contain a {part} profile")
+        section = data
+    prof = section["profile"]
+    rows = prof["declarations"]
+    by_name = {d["name"]: d for d in rows}
+    if name and name not in by_name:
+        raise Rejected("explain", f"unknown declaration {name}")
+    if source:
+        if sha(source) != section["source"]["sha256"]:
+            raise Rejected("explain", "source digest differs from the measured source")
+        raw = source.read_bytes()
+    lines = [f"{data['module']}  {part}  {prof['count']} declarations  "
+             f"{prof['closure_count']:,} reachable constants"]
+    frontend = section.get("frontend")
+    if frontend:
+        lines.append(f"  Frontend imports {frontend['load_ns']/1e6:.3f} ms  "
+                     f"commands {frontend['elaboration_ns']/1e6:.3f} ms")
+    lines.append(f"  Object read {prof['read_ns']/1e6:.3f} ms  "
+                 f"replay imports {prof['import_ns']/1e6:.3f} ms  "
+                 f"kernel {prof['kernel_ns']/1e6:.3f} ms")
+    if name:
+        selected = [by_name[name]]
+        selected += [d for d in rows if name in d.get("owners", [])]
+    else:
+        selected = sorted((d for d in rows if d["diagnostic"]),
+                          key=lambda r: -r["diagnostic"]["allocations"])[:top]
+    for row in selected:
+        diag = row["diagnostic"]
+        lines.append(f"\n{row['name']}  {locations(row)}  {row['value_nodes']:,} value nodes")
+        if row.get("owners"):
+            lines.append("  Generated helper used by " + ", ".join(row["owners"]))
+        if source and row.get("span"):
+            span = row["span"]
+            excerpt = raw[span["body_start"]:span["body_end"]].decode()
+            lines.append("  " + excerpt[:320].replace("\n", "\n  ") + ("…" if len(excerpt) > 320 else ""))
+        if diag:
+            lines.append(f"  Diagnostic recheck  {diag['allocations']:,} allocations  "
+                         f"{diag['unfolds']:,} unfolds")
+            for item in diag["reductions"][:top]:
+                share = item["count"] / max(1, diag["unfolds"])
+                lines.append(f"  {item['count']:>10,}  {share:>6.1%}  {item['constant']}")
+        if row["local_dependencies"]:
+            lines.append("  Local dependencies  " + ", ".join(row["local_dependencies"]))
+        lines.append("  Axioms  " + (", ".join(row["axioms"]) or "none"))
+    lines.append("\nUnfold counts measure frequency. The diagnostic rechecks are outside timed replay.")
+    return "\n".join(lines)
+
+
+def survey(project, work, dest, *, fresh=False):
+    """Index the local import graph. Resume via independently keyed object profiles."""
+    files = package_files(project)
+    result = {**describe(project), "expected": sorted(files), "modules": {}, "complete": False}
+    for name in [project.module, *sorted(set(files) - {project.module})]:
+        try:
+            # The root Lake build has already prepared every imported object.
+            target = project if name == project.module else Project(
+                project.path, name, project.timeout, build=False)
+            if target.file != files[name]:
+                raise Rejected("input", "module disagrees with the Lake trace")
+            data, hit = profile(target, work, fresh=fresh)
+            p = data["profile"]
+            key, inputs = target.fingerprint()
+            if inputs != data["inputs"]:
+                raise Rejected("pin", "module changed during survey")
+            record = {k: p[k] for k in ("kernel_ns", "kernel_allocations", "count", "read_ns",
+                                        "import_ns", "closure_count")}
+            record.update(checkpoint="profiles/" + key + ".json", reused=hit,
+                          frontend_ns=data["frontend"]["elaboration_ns"], source=data["source"])
+            print(f"{name}  {p['kernel_ns']/1e6:.3f} ms kernel" + ("  [checkpoint]" if hit else ""), flush=True)
+        except Rejected as exc:
+            # Never classify an unsupported module as successfully profiled.
+            record = {"failed": exc.stage, "metrics": exc.metrics}
+            print(f"{name}  rejected by {exc.stage}", flush=True)
+        result["modules"][name] = record
+        save(dest, result)
+    result["complete"] = not any("failed" in r for r in result["modules"].values())
+    save(dest, result)
+    return result

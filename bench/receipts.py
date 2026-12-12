@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 import sys
 
-LABELS = {"environment", "decision", "package-check", "original", "candidate",
+LABELS = {"screen", "geometry", "environment", "decision", "package-check", "original", "candidate",
           "compact", "model", "tryAtEachStep"}
 
 
@@ -65,7 +65,7 @@ def describe(path, section):
         return
     if name not in LABELS:
         return
-    if name in {"environment", "decision", "package-check"} and section == "info":
+    if name in {"environment", "decision", "package-check", "geometry", "screen"} and section == "info":
         if name == "decision":
             edits = obj.pop("edits")
             obj["edit_count"] = len(edits)

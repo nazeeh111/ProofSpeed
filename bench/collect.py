@@ -59,6 +59,24 @@ def digest(obj):
 
 
 def cohort(messages):
+    if "screen" in messages:
+        result = {"screen": messages["screen"], "decision": messages.get("geometry"), "blocks": {}}
+        for key in ["screen", "decision"]:
+            if result[key] is not None:
+                data = dict(result[key])
+                if data.pop("measurement_sha256") != digest(data):
+                    raise ValueError("geometry receipt differs from source artifact")
+    else:
+        result = header(messages)
+    for k in sorted(x for x in messages if x.endswith(".meta")):
+        name, values = block(messages, k)
+        result["blocks"][name] = values
+    if (result.get("decision") or {}).get("accepted") and not {"original", "candidate"} <= result["blocks"].keys():
+        raise ValueError("missing release measurement block")
+    return result
+
+
+def header(messages):
     env = messages["environment"]
     decision = messages["decision"]
     if env["case"] != decision["case"]:
@@ -72,30 +90,30 @@ def cohort(messages):
         if len(edits) != decision["edit_count"]:
             raise ValueError("missing accepted edits")
         result["edits"] = edits
-    for k in sorted(x for x in messages if x.endswith(".meta")):
-        name = k.removesuffix(".meta")
-        header = dict(messages[k])
-        original_hash = header.pop("measurement_sha256")
-        rows = defaultdict(list)
-        for label, values in sorted(messages.items()):
-            if not label.startswith(name + ".round."):
-                continue
-            for variant, row in values.items():
-                rows[variant].append(row)
-        for batch in rows.values():
-            batch.sort(key=lambda s: s["round"])
-            if [s["round"] for s in batch] != list(range(1, len(batch) + 1)):
-                raise ValueError("incomplete round sequence")
-        if name in ("original", "candidate"):
-            reconstructed = rows[name]
-        else:
-            reconstructed = {**header, **({"samples": dict(rows)} if rows else {})}
-        if digest(reconstructed) != original_hash:
-            raise ValueError(f"receipt differs from artifact: {env['case']} {name}")
-        result["blocks"][name] = {"sha256": original_hash, "measurements": reconstructed}
-    if decision["accepted"] and not {"original", "candidate"} <= result["blocks"].keys():
-        raise ValueError("missing release measurement block")
     return result
+
+
+def block(messages, k):
+    name = k.removesuffix(".meta")
+    header = dict(messages[k])
+    original_hash = header.pop("measurement_sha256")
+    rows = defaultdict(list)
+    for label, values in sorted(messages.items()):
+        if not label.startswith(name + ".round."):
+            continue
+        for variant, row in values.items():
+            rows[variant].append(row)
+    for batch in rows.values():
+        batch.sort(key=lambda s: s["round"])
+        if [s["round"] for s in batch] != list(range(1, len(batch) + 1)):
+            raise ValueError("incomplete round sequence")
+    if name in ("original", "candidate"):
+        reconstructed = rows[name]
+    else:
+        reconstructed = {**header, **({"samples": dict(rows)} if rows else {})}
+    if digest(reconstructed) != original_hash:
+        raise ValueError(f"receipt differs from artifact: {name}")
+    return name, {"sha256": original_hash, "measurements": reconstructed}
 
 
 def grh(messages):
@@ -115,9 +133,9 @@ def grh(messages):
 def collect(run, cache, out, source_run):
     for job, messages in fetch(run, cache):
         dataset = job["name"]
-        if not re.fullmatch(r"(?:grh(?:-compact)?-(?:full|sample)|proofspeed-[a-z0-9]+)", dataset):
+        if not re.fullmatch(r"(?:grh(?:-compact)?-(?:full|sample)|grh-compact-geometry|proofspeed-[a-z0-9]+)", dataset):
             raise ValueError("unknown receipt job")
-        data = cohort(messages) if dataset.startswith("proofspeed-") else grh(messages)
+        data = cohort(messages) if dataset.startswith("proofspeed-") or "screen" in messages else grh(messages)
         if data.get("environment") and str(data["environment"]["workflow_run"]) != str(source_run):
             raise ValueError("wrong source run")
         record = {"schema": 1, "repository": REPO, "source_run": source_run,

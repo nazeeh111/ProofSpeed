@@ -192,7 +192,7 @@ class Project:
         # artifacts and source are covered here, including hidden olean parts.
         base = self.cached_olean
         trace = base.with_suffix(".trace")
-        hashes = {"pins": self.pin_hashes, "module": self.module, "source": sha(self.file),
+        hashes = {"schema": 2, "pins": self.pin_hashes, "module": self.module, "source": sha(self.file),
                   "probe": sha(self.probe), "version": self.version,
                   "trace": sha(trace) if trace.exists() else None,
                   "objects": [sha(p) for p in sorted(base.parent.glob(base.name + "*")) if p.is_file()]}
