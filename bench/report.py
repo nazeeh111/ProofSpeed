@@ -17,11 +17,11 @@ from proofspeed_cli.run import read
 BASE = ROOT / "results"
 GROUPS = {"development": "Development", "held_out": "Held out", "exploratory": "Exploratory"}
 TRIALS = {"first-run": "First run", "recheck": "Recheck", "exploratory": "First run",
-          "validation": "Validation", "search-retry": "Batched search", "macos": "macOS", "geometry": "Geometry"}
+          "validation": "Validation", "search-retry": "Batched search", "golf": "Source compaction", "macos": "macOS", "geometry": "Geometry"}
 PRETTY = {"counts": "Counts", "raft": "Raft", "fin": "Batteries Fin", "landauer": "Landauer",
           "cantor": "Cantor", "stones": "Stepping Stones"}
 COMPARISONS = {"compiler": "ProofSpeed", "compact": "Layout only",
-               "model": "Same-model refactor", "tryAtEachStep": "tryAtEachStep"}
+               "model": "Same-model refactor", "tryAtEachStep": "tryAtEachStep", "golf": "GRH layout tools"}
 CHECKERS = {"lean": "Lean process", "export": "Lean export", "lean4lean": "Lean4Lean",
             "nanoda": "Nanoda", "leanchecker": "Lean from export"}
 SPECS = {
@@ -82,8 +82,8 @@ def normal(file):
     obj = read(file)
     mac = file.parent.name == "macos"
     data = obj if mac else obj["data"]
-    decision = data["decision"]
-    case = obj["case"] if mac else decision["case"]
+    decision = data.get("decision")
+    case = obj["case"] if mac else data["environment"]["case"]
     title = PRETTY.get(case, "OEIS " + case.upper())
     group = next(GROUPS[name] for name in GROUPS if case in COHORT[name])
     revision = TRIALS[file.parent.name]
@@ -94,7 +94,7 @@ def normal(file):
               "left": "Original", "right": "Candidate"}
     if not mac and data["environment"]["input"] != CASES[case]:
         raise ValueError(f"source specification differs for {file}")
-    if "sha256" in CASES[case] and decision["original"]["source"]["sha256"] != CASES[case]["sha256"]:
+    if decision and "sha256" in CASES[case] and decision["original"]["source"]["sha256"] != CASES[case]["sha256"]:
         raise ValueError(f"source digest differs for {file}")
     blocks = {}
     for k, block in data.get("blocks", {}).items():
@@ -103,37 +103,41 @@ def normal(file):
             raise ValueError(f"corrupt measurement block {file} {k}")
     if mac:
         blocks = data["samples"]
-    before, after = blocks.get("original", []), blocks.get("candidate", [])
-    failure = decision.get("failure") or {}
-    if decision["accepted"]:
-        if len(before) < 3 or regression(before, after) or not (mac or data["package_check"]):
-            raise ValueError(f"incomplete acceptance {file}")
-    search = decision.get("search") or {}
-    reasons = list(decision["reasons"])
-    if search.get("failure"):
-        reason = ("Partial search, completed " + str(search["completed_sites"]) + " sites"
-                  if search["failure"] == "partial_search" else "Tactic search failed")
-        reasons = [reason] + [r for r in reasons if r not in
-                                              ("discovery failed", "no applicable proof-body rewrite")]
-    if not mac and not data.get("package_check"):
-        reasons.append("Package check missing")
-    if mac and data.get("packaging") == "failed":
-        reasons.append("Packaging failed")
-    if ((not mac and data.get("package_check") is None) or (mac and data.get("packaging") == "failed")):
-        verdict = "Package failed"
-    elif decision["accepted"]:
-        verdict = "Accepted"
-    else:
-        verdict = "Original retained"
-    changed = decision.get("changed", decision.get("contract", {}).get("changed", []))
-    yield {**common, "method": COMPARISONS["compiler"], "status": verdict,
-           "reasons": reasons, "changes": changed, "sites": search.get("sites"),
-           "proposals": decision.get("proposals", len(decision.get("edits", []))),
-           "A": values(decision["original"], before), "B": values(decision.get("candidate"), after)}
-    for key in ["compact", "model", "tryAtEachStep"]:
+    if decision:
+        before, after = blocks.get("original", []), blocks.get("candidate", [])
+        failure = decision.get("failure") or {}
+        if decision["accepted"]:
+            if len(before) < 3 or regression(before, after) or not (mac or data["package_check"]):
+                raise ValueError(f"incomplete acceptance {file}")
+        search = decision.get("search") or {}
+        reasons = list(decision["reasons"])
+        if search.get("failure"):
+            reason = ("Partial search, completed " + str(search["completed_sites"]) + " sites"
+                      if search["failure"] == "partial_search" else "Tactic search failed")
+            reasons = [reason] + [r for r in reasons if r not in
+                                                  ("discovery failed", "no applicable proof-body rewrite")]
+        if not mac and not data.get("package_check"):
+            reasons.append("Package check missing")
+        if mac and data.get("packaging") == "failed":
+            reasons.append("Packaging failed")
+        if ((not mac and data.get("package_check") is None) or (mac and data.get("packaging") == "failed")):
+            verdict = "Package failed"
+        elif decision["accepted"]:
+            verdict = "Accepted"
+        else:
+            verdict = "Original retained"
+        changed = decision.get("changed", decision.get("contract", {}).get("changed", []))
+        yield {**common, "method": COMPARISONS["compiler"], "status": verdict,
+               "reasons": reasons, "changes": changed, "sites": search.get("sites"),
+               "proposals": decision.get("proposals", len(decision.get("edits", []))),
+               "A": values(decision["original"], before), "B": values(decision.get("candidate"), after)}
+    for key in ["compact", "model", "tryAtEachStep", "golf"]:
         if key not in blocks:
             continue
         block = blocks[key]
+        if ("sha256" in CASES[case] and
+                block["original"]["source"]["sha256"] != CASES[case]["sha256"]):
+            raise ValueError(f"different control input {file}")
         samples = block.get("samples", {})
         changed = block.get("contract", {}).get("changed", [])
         reasons = block.get("regressions", [])

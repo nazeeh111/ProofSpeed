@@ -104,6 +104,16 @@ def compressed_samples(samples):
 def variant(source, profile, path, project, case, kind, run, consumer, meta):
     if kind == "compact":
         data = compact(source)
+    elif kind == "golf":
+        from bench.golf import TOOL
+        directory = Path(os.environ["PROOFSPEED_GOLF"])
+        report = read(directory / (case + ".json"))
+        data = (directory / (case + ".lean")).read_bytes()
+        if report["pin"] != TOOL or report["original"] != digest(source) or report["candidate"] != digest(data):
+            raise Rejected("pin", "wrong layout tool or input")
+        meta["layout"] = report
+        if not report["normalized_parse"]:
+            raise Rejected("parser", "layout tool rejected the normalized tree")
     elif kind == "model":
         data = manual(case, source, profile)
     elif kind == "tryAtEachStep":
@@ -136,7 +146,7 @@ def experiment(case, work, out, repeat, checkout_path=None, suite="all"):
     save(out / "environment.json", stamp)
     announce("environment", stamp)
     package = out / "library"
-    if suite != "baselines":
+    if suite not in {"baselines", "golf"}:
         report = build_package(p, package, work / "checkpoints", engines=ENGINES,
                                repeats=repeat, consumer=consumer)
         attribute(case, package, upstream)
@@ -179,7 +189,7 @@ def experiment(case, work, out, repeat, checkout_path=None, suite="all"):
         original["downstream"] = p.downstream(base, consumer)
         profile = original["profile"]
         roots = public_roots(profile)
-        for kind in ["compact", "model", "tryAtEachStep"]:
+        for kind in (["golf"] if suite == "golf" else ["compact", "model", "tryAtEachStep"]):
             receipt = {"case": case, "kind": kind, "original": small_profile(original)}
             try:
                 edit = variant(source, profile, out / (kind + ".diff"), p, case, kind, run,
@@ -209,7 +219,7 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--checkout", type=Path)
     parser.add_argument("--repeat", type=int, default=5)
-    parser.add_argument("--suite", choices=["all", "compiler", "baselines"], default="all")
+    parser.add_argument("--suite", choices=["all", "compiler", "baselines", "golf"], default="all")
     args = parser.parse_args()
     if args.repeat < 1:
         parser.error("--repeat must be positive")

@@ -24,7 +24,8 @@ jobs:
           [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
           base="repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN"
           gh api "$base" --jq '[.path,.event,.head_branch]' | jq -e '
-            (.[0] == ".github/workflows/grh.yml" or .[0] == ".github/workflows/compare.yml") and
+            (.[0] == ".github/workflows/grh.yml" or .[0] == ".github/workflows/compare.yml" or
+             .[0] == ".github/workflows/golf.yml") and
             .[1] == "workflow_dispatch" and .[2] == "main"'
           names=$(gh api "$base/artifacts" --jq '[.artifacts[].name | select(test("^(grh(-compact)?-(sample|full|pullbacks|combined|ext)|grh-compact-geometry|proofspeed-(counts|raft|fin|cantor|landauer|stones|a000224|a008578|a071685|a077866))$"))]' | jq -c .)
           test "$names" != '[]'
@@ -53,4 +54,5 @@ jobs:
       - run: python3 bench/receipts.py "$RUNNER_TEMP/data" compact
       - run: python3 bench/receipts.py "$RUNNER_TEMP/data" model
       - run: python3 bench/receipts.py "$RUNNER_TEMP/data" tryAtEachStep
+      - run: python3 bench/receipts.py "$RUNNER_TEMP/data" golf
       - run: python3 bench/receipts.py "$RUNNER_TEMP/data" grh

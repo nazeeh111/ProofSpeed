@@ -1,0 +1,41 @@
+name: Held-out source compaction
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      LEAN_NUM_THREADS: "3"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run pinned join, pack and squeeze with the upstream 4.35 parser
+        run: python3 bench/golf.py "$RUNNER_TEMP/golf"
+      - name: Prepare the measured 4.36 toolchain
+        run: bench/checked-tools.sh "$RUNNER_TEMP/tools"
+      - name: Compare all three unmodified and compressed files
+        run: |
+          set -euo pipefail
+          ulimit -s unlimited
+          export PROOFSPEED_GOLF="$RUNNER_TEMP/golf/candidates"
+          for case in cantor landauer stones; do
+            python3 bench/compare.py "$case" --work "$RUNNER_TEMP/$case" --out "$RUNNER_TEMP/log/$case" --suite golf --repeat 5
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: proofspeed-cantor
+          path: ${{ runner.temp }}/log/cantor/*.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: proofspeed-landauer
+          path: ${{ runner.temp }}/log/landauer/*.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: proofspeed-stones
+          path: ${{ runner.temp }}/log/stones/*.json

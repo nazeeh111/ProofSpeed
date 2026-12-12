@@ -1,0 +1,32 @@
+{
+  "archive": "grh-pullbacks.tar.gz",
+  "archive_sha256": "2689b84f6a2ead68d939dcbbb435ead5e3a782589f12b5ba6d13d3993edb85ff",
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "contract": {
+    "changed": [
+      "New.LineBundle.pull_id",
+      "New.LineBundle.pull_comp",
+      "New.Pic.pull_comp",
+      "New.Pic.pull_id"
+    ],
+    "checked": 191
+  },
+  "export_sha256": "db8ea2d18f2288ea9d5109075665f762ceddb00aea7433a68cbc68daa0492282",
+  "lean4lean": 189,
+  "leanchecker": true,
+  "local_modules": 3,
+  "module": "Lib.General.Geometry.LineBundles",
+  "nanoda": 46098,
+  "nanoda_printer_errors": 0,
+  "package": "grh-pullbacks",
+  "package_run": "48944884312",
+  "packager": "232b58b68ad4f42a78e9dffc9498d36e056c8da8",
+  "received_source": "addc2073a1f1b4e6128e52d0f8dd06e433d4588219f7f687c952cb6956391322",
+  "roots": 101,
+  "source_run": 48941537612,
+  "source_sha256": "8f34fa3a8bf7e2c4034b1dd0176e848a67bfbeff7e9de63c0784fc524af7426e"
+}

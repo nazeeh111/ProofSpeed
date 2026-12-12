@@ -12,7 +12,7 @@ import re
 import sys
 
 LABELS = {"screen", "geometry", "environment", "decision", "package-check", "original", "candidate",
-          "compact", "model", "tryAtEachStep"}
+          "compact", "model", "tryAtEachStep", "golf"}
 
 
 def notice(label, body):

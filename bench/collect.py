@@ -78,6 +78,10 @@ def cohort(messages):
 
 def header(messages):
     env = messages["environment"]
+    if "decision" not in messages:
+        if not any(k + ".meta" in messages for k in ["compact", "model", "tryAtEachStep", "golf"]):
+            raise ValueError("missing compiler and baseline receipts")
+        return {"environment": env, "blocks": {}}
     decision = messages["decision"]
     if env["case"] != decision["case"]:
         raise ValueError("case name mismatch")
