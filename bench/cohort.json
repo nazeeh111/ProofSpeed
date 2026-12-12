@@ -10,6 +10,38 @@
       "upstream_lean": "4.36.0", "adapter": "standalone", "license": "MIT"
     }
   },
+  "transfer": {
+    "amo": {
+      "repo": "jascal/thr2-monotone-lower-bound",
+      "rev": "4c3ea3478b1b79bea3e31b34aa489d9246fa5bad",
+      "source": "Bound/Amo.lean",
+      "module": "Bound.Amo",
+      "sha256": "db2e3b1bce143026b2f722048831a5234172e14cae562a424faa8717dc35994e",
+      "upstream_lean": "4.36.0",
+      "adapter": "standalone",
+      "license": "Apache-2.0"
+    },
+    "binomial": {
+      "repo": "siqiliu-tsinghua/tautology",
+      "rev": "261012c7540673d59a4015371b7618b7573d43da",
+      "source": "Tautology/Nat/Binomial.lean",
+      "module": "Tautology.Nat.Binomial",
+      "sha256": "41d930d07f395b5d72729e1112ae46a5de5cf4ba0c95d4d4fb7b4ed5cfa7d820",
+      "upstream_lean": "4.30.0",
+      "adapter": "standalone",
+      "license": "MIT"
+    },
+    "resolution": {
+      "repo": "yelin-li/schur-s4",
+      "rev": "9377de19bb794d96d2b0f6f5f8745b0a8c226665",
+      "source": "Resolution.lean",
+      "module": "Resolution",
+      "sha256": "b0a12bdf507b38e7edad9f64d6d1831410e4762f306a64bdfffa128fe8ae7b03",
+      "upstream_lean": "4.33.1",
+      "adapter": "standalone",
+      "license": "MIT"
+    }
+  },
   "development": {
     "counts": {
       "module": "Bench.Counts", "root": "examples/Triangles", "role": "synthetic calibration"

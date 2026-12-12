@@ -157,3 +157,40 @@ both sides as a separate, incomplete result. Keep all changed modules in
 this subtotal. Never assign a time to unfinished work or use the 802
 modules as a substitute for the full comparison. A lost job is pending
 until retried or diagnosed.
+
+## Transfer to three additional repositories
+
+This is a separate, targeted follow-up to the primary holdout and the
+large-file trial. Freeze the optimizer, proposal limits, contract and
+performance thresholds at [6e8cd85](https://github.com/nazeeh111/ProofSpeed/commit/6e8cd8557a2ebf639d349027c208fd5125933266)
+before running any of these three projects. Use all seven existing passes
+and no hints in the compiler trial. No new optimization rules, edits,
+parameters or exclusions may depend on the outcomes. Do not add these
+files to the primary aggregate.
+
+We looked for permissively licensed Lean projects that describe themselves
+as using no Mathlib, with distinct owners and topics. We inspected four
+repositories with release pins between 4.30 and 4.36. Among standalone
+files with at least five public theorem or lemma declarations and at most
+300 kB, prioritize more occurrences of `omega`, then more theorems, then
+more lines. This intentionally favors files where tactic compression
+might apply. Only standard Lean imports are eligible. The screen found no
+such file in HEKPYTO/CLIFFORD-TABLEAU-KERNEL at
+`5daa25e8e3ba74be548f74aa1d237b6a83d4620d`. The other three give the
+[transfer inputs](cohort.json). We did not measure candidate costs or
+check any proposed proof before choosing these files.
+
+- **AMO** checks at-most-one encodings in the circuit lower-bound project.
+- **Binomial** develops Pascal's recursion and identities.
+- **Resolution** verifies a resolution checker used in a Schur number proof.
+  It is included even though the screen found no `omega` occurrences.
+
+Use the exact upstream bytes in standalone Lake projects on Lean 4.36.0.
+Binomial and Resolution are source ports from 4.30.0 and 4.33.1. Include
+port failures, unmodified proofs and timeouts. Before measuring, freeze
+a downstream consumer and one unaided manual refactoring of at most two
+source proofs per module by the same coding model. Compare the original,
+layout compaction, manual edit, tryAtEachStep with `exact?`, and the
+upstream GRH layout tools with the same five-pair protocol where
+applicable. Preserve the original measurements for every case. The
+machine checks and consumer results govern what can be claimed.
