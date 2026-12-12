@@ -120,6 +120,8 @@ peak RSS. These runs use different machines from the stock graph pairs.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [Readable · lift](../results/downstream/48965066330.json) | 277.57 → 276.53 | 12,304.18 → 12,303.52 | 1,792.68 → 1,777.34 | 5,731.78 → 5,731.89 | 2 / 3 |
 | [Readable · pullbacks](../results/downstream/48965143185.json) | 220.50 → 214.46 | 12,237.40 → 12,182.16 | 1,517.61 → 1,506.29 | 5,731.81 → 5,731.87 | 1 / 3 |
+| [Compact · combined](../results/downstream/48965143144.json) | 306.33 → 309.05 | 13,081.86 → 13,031.19 | 2,009.77 → 2,016.55 | 7,036.50 → 7,036.59 | 1 / 3 |
+| [Compact · lift](../results/downstream/48965066836.json) | 316.03 → 315.31 | 13,069.30 → 13,044.86 | 2,040.34 → 2,037.96 | 7,036.56 → 7,045.66 | 2 / 3 |
 
 Negative changes mean faster checks. The summary compares the two medians.
 The other columns show each pair’s change from its own original, in order.
@@ -128,6 +130,8 @@ The other columns show each pair’s change from its own original, in order.
 | --- | ---: | ---: | ---: | ---: |
 | [Readable · lift](../results/downstream/48965066330.json) | −0.37% | −7.96%, −2.51%, +4.00% | −0.86% | +0.71%, −1.78%, −0.14% |
 | [Readable · pullbacks](../results/downstream/48965143185.json) | −2.74% | −1.45%, +1.89%, −2.74% | −0.75% | +2.42%, −2.90%, +1.36% |
+| [Compact · combined](../results/downstream/48965143144.json) | +0.89% | +2.29%, +0.89%, +1.60% | +0.34% | −0.11%, +0.34%, +0.11% |
+| [Compact · lift](../results/downstream/48965066836.json) | −0.23% | −2.00%, −3.04%, +4.77% | −0.12% | +0.47%, −4.13%, −0.12% |
 
 ## Single observations on separate runners
 

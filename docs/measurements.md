@@ -136,6 +136,36 @@ batch. Rejection of a batch is not evidence that every suggestion fails.
 The controls have their own fresh baseline, with the same process and
 contract checks. No candidate checking metrics are invented after failure.
 
+### Where the originals spent work
+
+We recovered the [source locations and diagnostic counts](results.md#source-locations-in-the-original-trials)
+from the original comparison artifacts. The source hash, complete decision
+digest, declaration count, theorem count and total unfolds must match the
+published trial. Ranking by per-theorem allocations keeps these diagnostic
+checks separate from wall time.
+
+In [Stepping Stones](https://github.com/idyllic47/stepping-stones-upper-bound-lean4/blob/565a19388949c3a22f3e039f1e433101ce2cecef/SteppingStones/Core.lean#L427-L429),
+`geometry` uses `decide +kernel` to check finite lists of seed positions
+and pairs of moves at two distances. The kernel reduces a generated helper
+through the list tests and integer arithmetic. That helper accounted for
+3,164,927 of 4,684,132 diagnostic unfolds (67.6%). The
+[four proposed certificates](../results/source-costs/stones.json) were in
+other declarations. None replaced this computation.
+
+The helper for [Landauer's prefix count](https://github.com/mischa-thisness/physproof-system/blob/5d8c7ba274bd4877c326615eb013c3ac647444c2/silicon/PhysProofSoC/LandauerTile.lean#L57-L69)
+comes from a theorem that uses `omega` in its induction step. The helper
+accounted for 863 of 2,109 unfolds. In
+[Cantor](https://github.com/keithadler/cantor-diagonal/blob/6657a93956b8a0acee1154bf5bd23728fc111c70/Cantor/Diagonal.lean#L23-L25)
+the leading proof splits on a Boolean and invokes `decide`. It recorded
+just 33 unfolds. The fraction of module work alone is a poor predictor of
+the time that an edit might save.
+
+To reproduce this extraction, run [the receipt reader](../.github/workflows/receipts.yml)
+with `source_costs` enabled against a preserved compiler run. Use
+`python3 bench/costs.py --collect READER_RUN_ID` to check and collect its
+summaries. The [stored profiles](../results/source-costs/) remain available
+after the intermediate Actions artifacts expire.
+
 ### External source compression
 
 A second, separately recorded control uses the
@@ -214,6 +244,13 @@ values unchanged. The one-shot model edit changed both proofs and moved
 median kernel replay from 2,706.28 to 2,705.44 ms, below the 5% threshold.
 tryAtEachStep ran for the entire 40-minute allowance without returning
 a batch. The timeout left the proposed edits unmeasured.
+
+The [source profile](../results/source-costs/arrangements.json) also
+separates work from the number of reductions. The largest allocation
+count, 444,510, belongs to `five_six_lift_add_one`, which had 673
+unfolds. A helper of `haridis_equality_case_T2_classification` had fewer
+allocations but 9,135 unfolds. The one sharing proposal and five tactic
+certificates targeted two other theorems.
 
 The [external layout tool](../results/golf/proofspeed-arrangements.json)
 reported 128 parser errors on its comment-stripped input, starting at

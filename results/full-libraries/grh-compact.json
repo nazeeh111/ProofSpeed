@@ -1,0 +1,86 @@
+{
+  "archive_sha256": "c7619670599e664cd88925c91718666864acc125e32030a7031300f01954608b",
+  "checks": [
+    "riemannHypothesis",
+    "riemannZeta_eq_zero_re",
+    "LFunction_ne_zero_of_half_lt_re",
+    "LFunction_eq_zero_re",
+    "LFunction_eq_zero_re_of_isPrimitive",
+    "LineBundle.exists_picClass_eq_pull_hyperplane",
+    "LineBundle.pull_comp",
+    "LineBundle.pull_id",
+    "Pic.pull_comp",
+    "Pic.pull_id"
+  ],
+  "clean_install_ns": 7313674685581,
+  "commit": "a53a57d0958f78cb279950b57ea3ec028caf51c5",
+  "counts": {
+    "axioms_removed": 0,
+    "changed": 15,
+    "declarations": 52272,
+    "modules": 794,
+    "original_theorem_nodes": 89870075,
+    "original_value_nodes": 96856964,
+    "replayed": 52254,
+    "theorem_nodes": 89872854,
+    "theorems": 43426,
+    "value_nodes": 96859743
+  },
+  "edition": "grh-compact",
+  "graph": {
+    "kernel_allocations": 11991523647,
+    "kernel_ns": 1150038068239,
+    "process": {
+      "exit_code": 0,
+      "peak_rss_bytes": 10982924288,
+      "system_ns": 12754790000,
+      "user_ns": 1320430560000,
+      "wall_ns": 1334065122644
+    }
+  },
+  "independent": {
+    "export": {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "bytes": 5173400764,
+      "declaration_count": 209640,
+      "exit_code": 0,
+      "format": "3.1.0",
+      "peak_rss_bytes": 14170316800,
+      "roots": [
+        "riemannHypothesis",
+        "riemannZeta_eq_zero_re",
+        "LFunction_ne_zero_of_half_lt_re",
+        "LFunction_eq_zero_re",
+        "LFunction_eq_zero_re_of_isPrimitive"
+      ],
+      "sha256": "150baede8d33d7e1070f83615c7beee3e710c34a46af6a8bb450ea71d0478e0e",
+      "system_ns": 7615858000,
+      "theorem_count": 165589,
+      "user_ns": 227336971000,
+      "wall_ns": 236300105191
+    },
+    "nanoda": {
+      "accepted": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "declarations": 209640,
+      "exit_code": 0,
+      "peak_rss_bytes": 7387942912,
+      "pretty_printer_errors": 0,
+      "system_ns": 37650721000,
+      "user_ns": 1622142141000,
+      "wall_ns": 1662278541108
+    }
+  },
+  "library_run": "48965626960",
+  "rollback": true,
+  "source_run": "48970530681",
+  "structural_entries": 52272
+}

@@ -5,7 +5,9 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from bench.report import ROOT, catalog, measure
+from bench.report import PRETTY, ROOT, catalog, measure
+from bench.costs import CASES_TO_READ, source_case, validate
+from proofspeed_cli.run import read
 
 
 def display(value, scale):
@@ -43,6 +45,33 @@ def title(row):
     if row["method"] == "Upstream editions":
         return "Readable → compact"
     return row["revision"] + " · " + row["method"]
+
+
+def source_table():
+    text = ["""## Source locations in the original trials
+
+For each original module, the table links to the source of the theorem
+or generated helper with the highest diagnostic allocation count. The
+JSON gives the top five and the byte ranges of all proposed edits.
+The rechecks ran outside the timing loop. Counts measure work, and the
+most frequently unfolded constant need not be the most expensive one.
+
+| Project | Theorems profiled | Proposals | Original location | Allocations | Unfolds | Most common reduction |
+| --- | ---: | ---: | --- | ---: | ---: | --- |"""]
+    for case, spec in CASES_TO_READ.items():
+        path = f"results/source-costs/{case}.json"
+        record = read(ROOT / path)
+        validate(record, source_case(case))
+        profile = record["profile"]
+        top = profile["most_allocations"][0]
+        name = top["name"].split("._proof_")[0].split(".")[-1]
+        label = f"`{name}`" + (" helper" if top["helper"] else "")
+        url = f"https://github.com/{spec['repo']}/blob/{spec['rev']}/{spec['source']}#L{top['line']}"
+        constant, count = top["most_unfolded"][0]
+        text.append(f"| [{PRETTY[case]}](../{path}) | {profile['diagnosed']:,} | {len(profile['sites'])} | "
+                    f"[{label}, line {top['line']}]({url}) | {top['allocations']:,} | {top['unfolds']:,} | "
+                    f"`{constant}` × {count:,} |")
+    return text + ["", "[Interpret the original profiles](measurements.md#where-the-originals-spent-work).", ""]
 
 
 def render():
@@ -83,6 +112,7 @@ measured inside the Lean process. Timing components overlap.
         text.append("")
     text.extend(["¹ Lean kernel samples, Nanoda processes or Lean4Lean rounds for the paired rows. A slash separates unequal counts.",
                  "A failed candidate can have no time even when source compilation was attempted.", ""])
+    text.extend(source_table())
     rates = [
         ("Replay and export in milliseconds", 10**6,
          [("kernel", "Kernel"), ("lean", "Lean process"), ("export", "Export")]),

@@ -1,0 +1,130 @@
+{
+  "case": "landauer",
+  "decision_sha256": "39a940e812b9cfa7e7fc7debf183eb849d3e93064efdd2654b0980f9b2bb9572",
+  "profile": {
+    "accepted": false,
+    "affected": 0,
+    "declarations": 28,
+    "diagnosed": 19,
+    "module": "PhysProofSoC.LandauerTile",
+    "most_allocations": [
+      {
+        "allocations": 25451,
+        "helper": true,
+        "line": 57,
+        "most_unfolded": [
+          [
+            "Int.casesOn",
+            58
+          ],
+          [
+            "List.rec",
+            51
+          ],
+          [
+            "Int.rec",
+            49
+          ]
+        ],
+        "name": "_private.PhysProofSoC.LandauerTile.0.PhysProofSoC.LandauerTile.popcountPrefix_mono._proof_1_2",
+        "unfolds": 863,
+        "value_nodes": 418
+      },
+      {
+        "allocations": 25380,
+        "helper": true,
+        "line": 37,
+        "most_unfolded": [
+          [
+            "Int.casesOn",
+            58
+          ],
+          [
+            "List.rec",
+            51
+          ],
+          [
+            "Int.rec",
+            49
+          ]
+        ],
+        "name": "PhysProofSoC.LandauerTile.popcountPrefix_le._proof_1_2",
+        "unfolds": 863,
+        "value_nodes": 413
+      },
+      {
+        "allocations": 8137,
+        "helper": false,
+        "line": 57,
+        "most_unfolded": [
+          [
+            "Nat.rec",
+            13
+          ],
+          [
+            "Nat.brecOn",
+            10
+          ],
+          [
+            "Nat.casesOn",
+            10
+          ]
+        ],
+        "name": "_private.PhysProofSoC.LandauerTile.0.PhysProofSoC.LandauerTile.popcountPrefix_mono",
+        "unfolds": 111,
+        "value_nodes": 569
+      },
+      {
+        "allocations": 5803,
+        "helper": true,
+        "line": null,
+        "most_unfolded": [
+          [
+            "Nat.rec",
+            13
+          ],
+          [
+            "Nat.casesOn",
+            12
+          ],
+          [
+            "PhysProofSoC.LandauerTile.popcountPrefix.match_1",
+            12
+          ]
+        ],
+        "name": "PhysProofSoC.LandauerTile.popcountPrefix.eq_def",
+        "unfolds": 75,
+        "value_nodes": 402
+      },
+      {
+        "allocations": 4188,
+        "helper": false,
+        "line": 37,
+        "most_unfolded": [
+          [
+            "Nat.rec",
+            9
+          ],
+          [
+            "Nat.casesOn",
+            6
+          ],
+          [
+            "Nat.brecOn",
+            5
+          ]
+        ],
+        "name": "PhysProofSoC.LandauerTile.popcountPrefix_le",
+        "unfolds": 63,
+        "value_nodes": 300
+      }
+    ],
+    "sites": [],
+    "source_sha256": "975ae33d21f4e1fdca1d329a4c3f02494ba2ce271e994c6b5dc49e99b2efb41b",
+    "unfolds": 2109
+  },
+  "reader_commit": "a55b88c576aa38650aba6714127a8c59b3f42460",
+  "reader_run": "48987422975",
+  "report_sha256": "dd58bf3a7a4813009a73f65f340d0413587b87651044206c3a9ce2db6a5c1b9c",
+  "source_run": "48938011649"
+}

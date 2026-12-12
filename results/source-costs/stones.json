@@ -1,0 +1,159 @@
+{
+  "case": "stones",
+  "decision_sha256": "03e34026a5bcf1ce0bf3fa9d6a3613a850491ebcaecd8a318ada2b9a334f294e",
+  "profile": {
+    "accepted": false,
+    "affected": 13,
+    "declarations": 389,
+    "diagnosed": 314,
+    "module": "SteppingStones.Core",
+    "most_allocations": [
+      {
+        "allocations": 66667907,
+        "helper": true,
+        "line": 427,
+        "most_unfolded": [
+          [
+            "Int.casesOn",
+            297262
+          ],
+          [
+            "Int.rec",
+            244503
+          ],
+          [
+            "Bool.rec",
+            202678
+          ]
+        ],
+        "name": "_private.SteppingStones.Core.0.SteppingStones.geometry._proof_1_1",
+        "unfolds": 3164927,
+        "value_nodes": 98
+      },
+      {
+        "allocations": 6154346,
+        "helper": false,
+        "line": 62,
+        "most_unfolded": [
+          [
+            "Bool.rec",
+            23211
+          ],
+          [
+            "Decidable.decide",
+            20471
+          ],
+          [
+            "Int.casesOn",
+            18015
+          ]
+        ],
+        "name": "SteppingStones.witness_n7",
+        "unfolds": 283991,
+        "value_nodes": 146
+      },
+      {
+        "allocations": 4420747,
+        "helper": false,
+        "line": 57,
+        "most_unfolded": [
+          [
+            "Bool.rec",
+            16480
+          ],
+          [
+            "Decidable.decide",
+            14462
+          ],
+          [
+            "Int.casesOn",
+            12767
+          ]
+        ],
+        "name": "SteppingStones.witness_n6",
+        "unfolds": 202885,
+        "value_nodes": 146
+      },
+      {
+        "allocations": 3052455,
+        "helper": false,
+        "line": 52,
+        "most_unfolded": [
+          [
+            "Bool.rec",
+            11114
+          ],
+          [
+            "Decidable.decide",
+            10039
+          ],
+          [
+            "Int.casesOn",
+            9273
+          ]
+        ],
+        "name": "SteppingStones.witness_n5",
+        "unfolds": 141382,
+        "value_nodes": 146
+      },
+      {
+        "allocations": 1889178,
+        "helper": false,
+        "line": 47,
+        "most_unfolded": [
+          [
+            "Bool.rec",
+            6704
+          ],
+          [
+            "Decidable.decide",
+            6104
+          ],
+          [
+            "Int.casesOn",
+            5730
+          ]
+        ],
+        "name": "SteppingStones.witness_n4",
+        "unfolds": 87280,
+        "value_nodes": 146
+      }
+    ],
+    "sites": [
+      {
+        "end": 16550,
+        "line": 311,
+        "name": "SteppingStones.linear_upper_bound",
+        "rule": "certificate",
+        "start": 16545
+      },
+      {
+        "end": 8228,
+        "line": 147,
+        "name": "SteppingStones.exact_a1",
+        "rule": "certificate",
+        "start": 8223
+      },
+      {
+        "end": 7649,
+        "line": 137,
+        "name": "SteppingStones.two_neighbors_required",
+        "rule": "certificate",
+        "start": 7644
+      },
+      {
+        "end": 7333,
+        "line": 131,
+        "name": "SteppingStones.next_prior",
+        "rule": "certificate",
+        "start": 7328
+      }
+    ],
+    "source_sha256": "247cc3e1d97a281623557d250b9813edb8f2a51a87e317c9848112db28032070",
+    "unfolds": 4684132
+  },
+  "reader_commit": "a55b88c576aa38650aba6714127a8c59b3f42460",
+  "reader_run": "48987422975",
+  "report_sha256": "4d2340dea5dc6086b6f9c10c0634f7b3526f7f0cb5212809c5866064bd66bd8b",
+  "source_run": "48938011649"
+}

@@ -1,0 +1,326 @@
+{
+  "binary_sha256": "cbf13950fc4a48f635a0beceeb5ed32dd82568b870cfd081b6391c1f2cf02ba5",
+  "build_run": "48956660623",
+  "commit": "a29030d2f54775e2d7de154cc6cf1a842a41aefa",
+  "edition": "grh-compact",
+  "export_pairs": [
+    {
+      "nanoda_run": "48960551276",
+      "result": {
+        "export": {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "bytes": 5173283067,
+          "declaration_count": 209639,
+          "exit_code": 0,
+          "format": "3.1.0",
+          "peak_rss_bytes": 13703000064,
+          "roots": [
+            "riemannHypothesis",
+            "riemannZeta_eq_zero_re",
+            "LFunction_ne_zero_of_half_lt_re",
+            "LFunction_eq_zero_re",
+            "LFunction_eq_zero_re_of_isPrimitive"
+          ],
+          "sha256": "e4e38359ab72d85b9ac058c768ca98c20b0538c9c99e23998e8748fa64b8297a",
+          "system_ns": 17102629000,
+          "theorem_count": 165588,
+          "user_ns": 288686053000,
+          "wall_ns": 336636761359
+        },
+        "nanoda": {
+          "accepted": true,
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "declarations": 209639,
+          "exit_code": 0,
+          "peak_rss_bytes": 7378366464,
+          "pretty_printer_errors": 0,
+          "system_ns": 58547458000,
+          "user_ns": 1959292537000,
+          "wall_ns": 2026420493138
+        }
+      },
+      "side": "original"
+    },
+    {
+      "nanoda_run": "48960484572",
+      "result": {
+        "export": {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "bytes": 5173400764,
+          "declaration_count": 209640,
+          "exit_code": 0,
+          "format": "3.1.0",
+          "peak_rss_bytes": 13193543680,
+          "roots": [
+            "riemannHypothesis",
+            "riemannZeta_eq_zero_re",
+            "LFunction_ne_zero_of_half_lt_re",
+            "LFunction_eq_zero_re",
+            "LFunction_eq_zero_re_of_isPrimitive"
+          ],
+          "sha256": "150baede8d33d7e1070f83615c7beee3e710c34a46af6a8bb450ea71d0478e0e",
+          "system_ns": 18527811000,
+          "theorem_count": 165589,
+          "user_ns": 276733217000,
+          "wall_ns": 329896941749
+        },
+        "nanoda": {
+          "accepted": true,
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "declarations": 209640,
+          "exit_code": 0,
+          "peak_rss_bytes": 7387914240,
+          "pretty_printer_errors": 0,
+          "system_ns": 59528450000,
+          "user_ns": 1966592665000,
+          "wall_ns": 2036009821078
+        }
+      },
+      "side": "rewrite"
+    },
+    {
+      "nanoda_run": "48960484572",
+      "result": {
+        "export": {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "bytes": 5173400764,
+          "declaration_count": 209640,
+          "exit_code": 0,
+          "format": "3.1.0",
+          "peak_rss_bytes": 13678526464,
+          "roots": [
+            "riemannHypothesis",
+            "riemannZeta_eq_zero_re",
+            "LFunction_ne_zero_of_half_lt_re",
+            "LFunction_eq_zero_re",
+            "LFunction_eq_zero_re_of_isPrimitive"
+          ],
+          "sha256": "150baede8d33d7e1070f83615c7beee3e710c34a46af6a8bb450ea71d0478e0e",
+          "system_ns": 13452137000,
+          "theorem_count": 165589,
+          "user_ns": 276127030000,
+          "wall_ns": 306434574913
+        },
+        "nanoda": {
+          "accepted": true,
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "declarations": 209640,
+          "exit_code": 0,
+          "peak_rss_bytes": 7387926528,
+          "pretty_printer_errors": 0,
+          "system_ns": 58350822000,
+          "user_ns": 1999224591000,
+          "wall_ns": 2068238180332
+        }
+      },
+      "side": "rewrite"
+    },
+    {
+      "nanoda_run": "48960551276",
+      "result": {
+        "export": {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "bytes": 5173283067,
+          "declaration_count": 209639,
+          "exit_code": 0,
+          "format": "3.1.0",
+          "peak_rss_bytes": 13704159232,
+          "roots": [
+            "riemannHypothesis",
+            "riemannZeta_eq_zero_re",
+            "LFunction_ne_zero_of_half_lt_re",
+            "LFunction_eq_zero_re",
+            "LFunction_eq_zero_re_of_isPrimitive"
+          ],
+          "sha256": "e4e38359ab72d85b9ac058c768ca98c20b0538c9c99e23998e8748fa64b8297a",
+          "system_ns": 13855357000,
+          "theorem_count": 165588,
+          "user_ns": 289547947000,
+          "wall_ns": 316026568431
+        },
+        "nanoda": {
+          "accepted": true,
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "declarations": 209639,
+          "exit_code": 0,
+          "peak_rss_bytes": 7378436096,
+          "pretty_printer_errors": 0,
+          "system_ns": 58898387000,
+          "user_ns": 2087754073000,
+          "wall_ns": 2157399700299
+        }
+      },
+      "side": "original"
+    },
+    {
+      "nanoda_run": "48960551276",
+      "result": {
+        "export": {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "bytes": 5173283067,
+          "declaration_count": 209639,
+          "exit_code": 0,
+          "format": "3.1.0",
+          "peak_rss_bytes": 13804560384,
+          "roots": [
+            "riemannHypothesis",
+            "riemannZeta_eq_zero_re",
+            "LFunction_ne_zero_of_half_lt_re",
+            "LFunction_eq_zero_re",
+            "LFunction_eq_zero_re_of_isPrimitive"
+          ],
+          "sha256": "e4e38359ab72d85b9ac058c768ca98c20b0538c9c99e23998e8748fa64b8297a",
+          "system_ns": 13114638000,
+          "theorem_count": 165588,
+          "user_ns": 280096607000,
+          "wall_ns": 300945073693
+        },
+        "nanoda": {
+          "accepted": true,
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "declarations": 209639,
+          "exit_code": 0,
+          "peak_rss_bytes": 7378370560,
+          "pretty_printer_errors": 0,
+          "system_ns": 58440272000,
+          "user_ns": 1971599764000,
+          "wall_ns": 2040343852790
+        }
+      },
+      "side": "original"
+    },
+    {
+      "nanoda_run": "48960484572",
+      "result": {
+        "export": {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "bytes": 5173400764,
+          "declaration_count": 209640,
+          "exit_code": 0,
+          "format": "3.1.0",
+          "peak_rss_bytes": 13806231552,
+          "roots": [
+            "riemannHypothesis",
+            "riemannZeta_eq_zero_re",
+            "LFunction_ne_zero_of_half_lt_re",
+            "LFunction_eq_zero_re",
+            "LFunction_eq_zero_re_of_isPrimitive"
+          ],
+          "sha256": "150baede8d33d7e1070f83615c7beee3e710c34a46af6a8bb450ea71d0478e0e",
+          "system_ns": 13917518000,
+          "theorem_count": 165589,
+          "user_ns": 289217200000,
+          "wall_ns": 315306873902
+        },
+        "nanoda": {
+          "accepted": true,
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "declarations": 209640,
+          "exit_code": 0,
+          "peak_rss_bytes": 7334567936,
+          "pretty_printer_errors": 0,
+          "system_ns": 60917096000,
+          "user_ns": 1953639888000,
+          "wall_ns": 2037960316075
+        }
+      },
+      "side": "rewrite"
+    }
+  ],
+  "local_rebuild": false,
+  "objects": {
+    "original": {
+      "bytes": 2730645616,
+      "modules": 794,
+      "parts": 794,
+      "parts_sha256": "2bfa8e003d6197c4d2998c60a530b72ee5d677d05054e7459d2f3d165c729a22"
+    },
+    "rewrite": {
+      "bytes": 2730723880,
+      "modules": 794,
+      "parts": 794,
+      "parts_sha256": "acc31e370eb006c366e4c45dfaae5062a2a2038ae895d17d8864ba544a038c8b"
+    }
+  },
+  "page_cache": "uncontrolled",
+  "probe_sha256": "85495d127fe78c650b5fbc23b9ca3785401426a3832b8dbc609526cb83f55b69",
+  "protocol": {
+    "edition": "grh-compact",
+    "focus": [
+      "Lib.General.Geometry.ProjectiveSpace",
+      "Lib.General.Geometry.SeparatingPoints",
+      "Lib.Shimura.IntegralModel.UniversalPoints",
+      "Lib.Shimura.ThetaGroup.ComplexComparison",
+      "Lib.Shimura.ThetaGroup.SectionLifts",
+      "Lib.Shimura.ThetaGroup.ThetaStructure",
+      "Lib.Shimura.ThetaModuli.FamilyFromPoints",
+      "Lib.Shimura.Uniformisation.LiftedIsogenies"
+    ],
+    "interface_run": "48960552874",
+    "original": {
+      "graph_run": "48960677717",
+      "run": "48956654754",
+      "scope_sha256": "67edb8e2eee03ef4758f56e0766f57a5736adbec9df2666b18343fc9abec6222",
+      "state_sha256": "ea9ea04ecef796493c1e0770b6f6a1026339b42c9ffe26054101ea8c1715a1d4"
+    },
+    "recipe": "grh-compact-lift",
+    "rewrite": {
+      "graph_run": "48960674614",
+      "run": "48956660623",
+      "scope_sha256": "7ab04e501ef4f56460ce01e251c3172673086ea0076d2d0c2ceebbf03b6abdfe",
+      "state_sha256": "963c7f12c22fa3495fdb5e82b0a6916a404e8f394740697fe34da857136e885b"
+    },
+    "upstream": "72fead102f663d5c7a407964a13dc0cf9d977207"
+  },
+  "recipe": "grh-compact-lift",
+  "source_run": "48965066836",
+  "threads": 1
+}

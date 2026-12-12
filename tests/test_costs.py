@@ -2,7 +2,7 @@
 import unittest
 
 from bench.cases import ROOT
-from bench.costs import extract, source_case, validate
+from bench.costs import CASES_TO_READ, extract, source_case, validate
 from proofspeed_cli.run import Rejected, read
 
 
@@ -16,7 +16,9 @@ class Costs(unittest.TestCase):
         self.assertGreaterEqual(top["allocations"], result["most_allocations"][1]["allocations"])
 
     def test_published_diagnostics(self):
-        for path in (ROOT / "results/source-costs").glob("*.json"):
+        paths = list((ROOT / "results/source-costs").glob("*.json"))
+        self.assertEqual({p.stem for p in paths}, set(CASES_TO_READ))
+        for path in paths:
             doc = read(path)
             original = source_case(doc["case"])
             validate(doc, original)

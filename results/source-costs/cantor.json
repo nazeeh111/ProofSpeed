@@ -1,0 +1,109 @@
+{
+  "case": "cantor",
+  "decision_sha256": "c992677b019539f14c57919fdda76e49bc58b428496537d4c956b36020694946",
+  "profile": {
+    "accepted": false,
+    "affected": 0,
+    "declarations": 10,
+    "diagnosed": 5,
+    "module": "Cantor.Diagonal",
+    "most_allocations": [
+      {
+        "allocations": 1295,
+        "helper": false,
+        "line": 23,
+        "most_unfolded": [
+          [
+            "Bool.rec",
+            7
+          ],
+          [
+            "Bool.not",
+            5
+          ],
+          [
+            "Decidable.decide",
+            4
+          ]
+        ],
+        "name": "Cantor.diagonal_differs",
+        "unfolds": 33,
+        "value_nodes": 116
+      },
+      {
+        "allocations": 1171,
+        "helper": false,
+        "line": 43,
+        "most_unfolded": [
+          [
+            "Not",
+            4
+          ],
+          [
+            "Ne",
+            1
+          ]
+        ],
+        "name": "Cantor.cantor",
+        "unfolds": 5,
+        "value_nodes": 98
+      },
+      {
+        "allocations": 669,
+        "helper": false,
+        "line": 37,
+        "most_unfolded": [
+          [
+            "Not",
+            2
+          ],
+          [
+            "Ne",
+            1
+          ]
+        ],
+        "name": "Cantor.uncountable",
+        "unfolds": 3,
+        "value_nodes": 50
+      },
+      {
+        "allocations": 526,
+        "helper": false,
+        "line": 28,
+        "most_unfolded": [
+          [
+            "Not",
+            2
+          ],
+          [
+            "Ne",
+            2
+          ],
+          [
+            "Cantor.Seq",
+            2
+          ]
+        ],
+        "name": "Cantor.diagonal_ne",
+        "unfolds": 6,
+        "value_nodes": 38
+      },
+      {
+        "allocations": 282,
+        "helper": false,
+        "line": 33,
+        "most_unfolded": [],
+        "name": "Cantor.not_surjective",
+        "unfolds": 0,
+        "value_nodes": 23
+      }
+    ],
+    "sites": [],
+    "source_sha256": "c0c0b2347b22025d5a34ad2ada830bf3d4da68f36b4b3c8d579908b966b46160",
+    "unfolds": 47
+  },
+  "reader_commit": "a55b88c576aa38650aba6714127a8c59b3f42460",
+  "reader_run": "48987422975",
+  "report_sha256": "1d75a590c182a11f927c12e3c8170156790d2052a5cf37acf033ea05a40f050d",
+  "source_run": "48938011649"
+}

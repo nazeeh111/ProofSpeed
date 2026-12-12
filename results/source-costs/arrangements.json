@@ -1,0 +1,173 @@
+{
+  "case": "arrangements",
+  "decision_sha256": "9f846c6fdc8964b05fb0ef3c4f96f24603974c43e4e63209bda907bae270323e",
+  "profile": {
+    "accepted": false,
+    "affected": 23,
+    "declarations": 925,
+    "diagnosed": 669,
+    "module": "FORM20619Arrangements",
+    "most_allocations": [
+      {
+        "allocations": 444510,
+        "helper": false,
+        "line": 5923,
+        "most_unfolded": [
+          [
+            "Not",
+            176
+          ],
+          [
+            "Ne",
+            124
+          ],
+          [
+            "Membership.mem",
+            53
+          ]
+        ],
+        "name": "FORM20619.five_six_lift_add_one",
+        "unfolds": 673,
+        "value_nodes": 37677
+      },
+      {
+        "allocations": 406283,
+        "helper": false,
+        "line": 6462,
+        "most_unfolded": [
+          [
+            "Membership.mem",
+            73
+          ],
+          [
+            "LE.le",
+            50
+          ],
+          [
+            "Add.add",
+            44
+          ]
+        ],
+        "name": "FORM20619.quad_lift_impossible",
+        "unfolds": 471,
+        "value_nodes": 35229
+      },
+      {
+        "allocations": 344242,
+        "helper": true,
+        "line": 3604,
+        "most_unfolded": [
+          [
+            "List.rec",
+            1484
+          ],
+          [
+            "List.casesOn",
+            947
+          ],
+          [
+            "Int.casesOn",
+            414
+          ]
+        ],
+        "name": "FORM20619.haridis_equality_case_T2_classification._proof_1_8",
+        "unfolds": 9135,
+        "value_nodes": 2313
+      },
+      {
+        "allocations": 342543,
+        "helper": false,
+        "line": 5438,
+        "most_unfolded": [
+          [
+            "Membership.mem",
+            226
+          ],
+          [
+            "Not",
+            112
+          ],
+          [
+            "LE.le",
+            98
+          ]
+        ],
+        "name": "FORM20619.nearPencil_lift_add_one",
+        "unfolds": 1075,
+        "value_nodes": 26516
+      },
+      {
+        "allocations": 337110,
+        "helper": false,
+        "line": 7678,
+        "most_unfolded": [
+          [
+            "Bool.rec",
+            1263
+          ],
+          [
+            "Int.casesOn",
+            820
+          ],
+          [
+            "List.rec",
+            815
+          ]
+        ],
+        "name": "FORM20619.isolatedFivePoint_valid",
+        "unfolds": 12606,
+        "value_nodes": 1224
+      }
+    ],
+    "sites": [
+      {
+        "end": 240355,
+        "line": 4775,
+        "name": "FORM20619.three_distinct_in_list_ge3",
+        "rule": "share",
+        "start": 240313
+      },
+      {
+        "end": 288707,
+        "line": 5438,
+        "name": "FORM20619.nearPencil_lift_add_one",
+        "rule": "certificate",
+        "start": 288702
+      },
+      {
+        "end": 289781,
+        "line": 5438,
+        "name": "FORM20619.nearPencil_lift_add_one",
+        "rule": "certificate",
+        "start": 289776
+      },
+      {
+        "end": 292334,
+        "line": 5438,
+        "name": "FORM20619.nearPencil_lift_add_one",
+        "rule": "certificate",
+        "start": 292329
+      },
+      {
+        "end": 294026,
+        "line": 5438,
+        "name": "FORM20619.nearPencil_lift_add_one",
+        "rule": "certificate",
+        "start": 294021
+      },
+      {
+        "end": 295078,
+        "line": 5438,
+        "name": "FORM20619.nearPencil_lift_add_one",
+        "rule": "certificate",
+        "start": 295073
+      }
+    ],
+    "source_sha256": "25376f04a54e435ad5f0c2ed655d2a5aadd3db7582b87c51178fb194d5eecd6b",
+    "unfolds": 551240
+  },
+  "reader_commit": "a55b88c576aa38650aba6714127a8c59b3f42460",
+  "reader_run": "48987455710",
+  "report_sha256": "19a894c8898e450d16049f388c4c25591dedabbc5ad12c9b7c037c3014989fbe",
+  "source_run": "48974923207"
+}

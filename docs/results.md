@@ -36,8 +36,10 @@ measured inside the Lean process. Timing components overlap.
 | [GRH project · pairs](../results/downstream/48965066330.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired Nanoda | 3 | 13 | Observed |
 | [GRH project · pairs](../results/downstream/48963086268.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired graph replay | 4 | 13 | Observed |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 1 | 15 | Observed |
+| [GRH project · pairs](../results/downstream/48965066836.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired Nanoda | 3 | 15 | Observed |
 | [GRH project · pairs](../results/downstream/48963905323.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired graph replay | 4 | 15 | Observed |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 1 | 16 | Observed |
+| [GRH project · pairs](../results/downstream/48965143144.json) · [interfaces](../results/downstream/48960550145.json) | Compact · combined · Paired Nanoda | 3 | 16 | Observed |
 | [GRH project · pairs](../results/downstream/48963482312.json) · [interfaces](../results/downstream/48960550145.json) | Compact · combined · Paired graph replay | 4 | 16 | Observed |
 
 ### Held out
@@ -108,6 +110,23 @@ measured inside the Lean process. Timing components overlap.
 ¹ Lean kernel samples, Nanoda processes or Lean4Lean rounds for the paired rows. A slash separates unequal counts.
 A failed candidate can have no time even when source compilation was attempted.
 
+## Source locations in the original trials
+
+For each original module, the table links to the source of the theorem
+or generated helper with the highest diagnostic allocation count. The
+JSON gives the top five and the byte ranges of all proposed edits.
+The rechecks ran outside the timing loop. Counts measure work, and the
+most frequently unfolded constant need not be the most expensive one.
+
+| Project | Theorems profiled | Proposals | Original location | Allocations | Unfolds | Most common reduction |
+| --- | ---: | ---: | --- | ---: | ---: | --- |
+| [Cantor](../results/source-costs/cantor.json) | 5 | 0 | [`diagonal_differs`, line 23](https://github.com/keithadler/cantor-diagonal/blob/6657a93956b8a0acee1154bf5bd23728fc111c70/Cantor/Diagonal.lean#L23) | 1,295 | 33 | `Bool.rec` × 7 |
+| [Landauer](../results/source-costs/landauer.json) | 19 | 0 | [`popcountPrefix_mono` helper, line 57](https://github.com/mischa-thisness/physproof-system/blob/5d8c7ba274bd4877c326615eb013c3ac647444c2/silicon/PhysProofSoC/LandauerTile.lean#L57) | 25,451 | 863 | `Int.casesOn` × 58 |
+| [Stepping Stones](../results/source-costs/stones.json) | 314 | 4 | [`geometry` helper, line 427](https://github.com/idyllic47/stepping-stones-upper-bound-lean4/blob/565a19388949c3a22f3e039f1e433101ce2cecef/SteppingStones/Core.lean#L427) | 66,667,907 | 3,164,927 | `Int.casesOn` × 297,262 |
+| [Haridis arrangements](../results/source-costs/arrangements.json) | 669 | 6 | [`five_six_lift_add_one`, line 5923](https://github.com/sntntHb/form-20619-haridis-arrangements/blob/d2d76ee28405a79016d5dd455bcf5eeba27a6409/FORM20619Arrangements.lean#L5923) | 444,510 | 673 | `Not` × 176 |
+
+[Interpret the original profiles](measurements.md#where-the-originals-spent-work).
+
 ## Replay and export in milliseconds
 
 | Project | Comparison | Kernel | Lean process | Export |
@@ -131,8 +150,10 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH project · pairs](../results/downstream/48965066330.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired Nanoda | — | — | 277,574.46 → 276,533.79 |
 | [GRH project · pairs](../results/downstream/48963086268.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired graph replay | 1,364,858.33 → 1,315,489.95 | 1,495,129.68 → 1,431,011.89 | — |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 1,243,529.42 → 1,511,841.75 | 1,416,959.12 → 1,739,283.33 | 294,720.91 → 323,395.77 |
+| [GRH project · pairs](../results/downstream/48965066836.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired Nanoda | — | — | 316,026.57 → 315,306.87 |
 | [GRH project · pairs](../results/downstream/48963905323.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired graph replay | 1,293,139.90 → 1,295,946.30 | 1,466,323.24 → 1,471,034.08 | — |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 1,243,529.42 → 1,182,286.75 | 1,416,959.12 → 1,353,625.09 | 294,720.91 → 356,712.49 |
+| [GRH project · pairs](../results/downstream/48965143144.json) · [interfaces](../results/downstream/48960550145.json) | Compact · combined · Paired Nanoda | — | — | 306,328.27 → 309,052.11 |
 | [GRH project · pairs](../results/downstream/48963482312.json) · [interfaces](../results/downstream/48960550145.json) | Compact · combined · Paired graph replay | 1,199,830.50 → 1,163,321.85 | 1,360,909.45 → 1,323,440.35 | — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 1.01 → 1.02 | 132.88 → 132.77 | 335.06 → 333.94 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 1.02 → 0.87 | 137.37 → 134.07 | 336.98 → 337.94 |
@@ -187,7 +208,9 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | — | 1,598,020.17 → 1,431,247.71 | — |
 | [GRH project · pairs](../results/downstream/48965066330.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired Nanoda | — | 1,792,684.92 → 1,777,336.60 | — |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | — | 1,886,779.31 → 2,003,353.38 | — |
+| [GRH project · pairs](../results/downstream/48965066836.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired Nanoda | — | 2,040,343.85 → 2,037,960.32 | — |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | — | 1,886,779.31 → 2,117,957.98 | — |
+| [GRH project · pairs](../results/downstream/48965143144.json) · [interfaces](../results/downstream/48960550145.json) | Compact · combined · Paired Nanoda | — | 2,009,773.31 → 2,016,549.07 | — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 314.89 → 313.80 | 3.13 → 3.15 | 38.12 → 38.52 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 315.91 → 316.56 | 3.15 → 4.20 | 38.65 → 40.82 |
 | [Cantor](../results/validation/proofspeed-cantor.json) | Validation · ProofSpeed | 510.25 → — | 3.60 → — | 41.57 → — |
@@ -251,8 +274,10 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH project · pairs](../results/downstream/48965066330.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired Nanoda | — | — | — | 5,731.78 → 5,731.89 | — | 12,304.18 → 12,303.52 |
 | [GRH project · pairs](../results/downstream/48963086268.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired graph replay | 9,879.17 → 9,096.81 | — | — | — | — | — |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 9,976.18 → 9,923.00 | — | 7,623.45 → 7,627.73 | 7,036.58 → 7,045.57 | — | 13,073.00 → 12,970.76 |
+| [GRH project · pairs](../results/downstream/48965066836.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired Nanoda | — | — | — | 7,036.56 → 7,045.66 | — | 13,069.30 → 13,044.86 |
 | [GRH project · pairs](../results/downstream/48963905323.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired graph replay | 10,025.13 → 10,036.90 | — | — | — | — | — |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 9,976.18 → 9,983.59 | — | 7,623.45 → 7,627.16 | 7,036.58 → 7,036.60 | — | 13,073.00 → 12,980.38 |
+| [GRH project · pairs](../results/downstream/48965143144.json) · [interfaces](../results/downstream/48960550145.json) | Compact · combined · Paired Nanoda | — | — | — | 7,036.50 → 7,036.59 | — | 13,081.86 → 13,031.19 |
 | [GRH project · pairs](../results/downstream/48963482312.json) · [interfaces](../results/downstream/48960550145.json) | Compact · combined · Paired graph replay | 10,085.05 → 10,099.56 | — | — | — | — | — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 434.72 → 434.69 | 420.79 → 421.05 | — | 22.34 → 22.34 | 110.41 → 110.46 | 726.02 → 726.02 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 434.82 → 435.13 | 420.91 → 420.73 | — | 22.34 → 22.34 | 110.41 → 110.33 | 726.00 → 726.03 |
