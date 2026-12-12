@@ -94,3 +94,18 @@ class ProjectPairs(unittest.TestCase):
             restore(packets)
         with self.assertRaises(Rejected):
             check_link(details, BASE)
+
+    def test_reported_subtotals(self):
+        from bench.projects import paired_observation
+        from bench.report import values
+        for side, case in (("original", self.a), ("rewrite", self.b)):
+            rows = values(*paired_observation(case, self.data, side))
+            self.assertEqual(len(rows["kernel"]), 4)
+            self.assertEqual(len(rows["lean_rss"]), 4)
+            self.assertNotIn("exported", rows)
+            self.assertNotIn("nanoda", rows)
+            modules = case["graph"]["tree"]["modules"]
+            focus = self.data["protocol"]["focus"]
+            for key, label in [("kernel_ns", "changed_kernel"), ("kernel_allocations", "changed_alloc")]:
+                total = sum(r[key] for r in modules if r["module"] in focus)
+                self.assertEqual(rows[label], [total] * 4)

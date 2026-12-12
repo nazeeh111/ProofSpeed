@@ -8,7 +8,7 @@ kernel replay. Otherwise the original proof stays in the package.
 
 [Get the release](https://github.com/nazeeh111/ProofSpeed/releases) ·
 [CLI and Lean integration](docs/cli.md) · [Verification](docs/contract.md) ·
-[GRH case study](docs/grh.md) · [Results and fallbacks](docs/results.md)
+[GRH case study](docs/grh.md) · [Full builds](docs/projects.md) · [Results and fallbacks](docs/results.md)
 
 ![Automatic optimization of readable GRH LineBundles. Median Lean kernel replay fell from 4.02 to 1.41 seconds. Whole Lean replay went from 5.73 to 3.13 seconds.](docs/automatic.svg)
 
@@ -19,6 +19,11 @@ kernel replay fell **64.9%** in `LineBundles`. The same passes reduced it
 Each trial used five fresh Linux pairs. Lean4Lean and Nanoda were also
 faster on both modules. The [diff](bench/geometry/grh-lift.diff) shows how
 proofs about quotient classes reuse the corresponding line bundle laws.
+
+The effect reached all five final theorems. Across the [complete readable
+project](docs/projects.md), four edits changed 13 compiled proofs in eight
+modules. Replay used **2.93% fewer kernel allocations** across all 803
+modules. Most of the reduction was in files whose source did not change.
 
 A [separate five-term trial](docs/grh.md) with supplied proofs reduced
 compact `ProjectiveSpace` kernel time by 67.5%. The source grew by 38

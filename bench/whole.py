@@ -7,7 +7,9 @@ never counts as a successful build.
 from __future__ import annotations
 
 import argparse
+from functools import lru_cache
 from graphlib import TopologicalSorter
+import json
 import os
 from pathlib import Path
 import re
@@ -15,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from types import MappingProxyType
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.cases import ROOT
@@ -39,7 +42,15 @@ STATEMENTS = {
 
 
 def plan(edition):
-    inventory = read(ROOT / "results/grh/sources.json")
+    # Joining many receipts visits the same graph repeatedly. Key the
+    # partition by the full input bytes so an edited inventory is never
+    # hidden by an old timestamp, length or a process-local path cache.
+    return _plan(edition, (ROOT / "results/grh/sources.json").read_bytes())
+
+
+@lru_cache(maxsize=2)
+def _plan(edition, raw):
+    inventory = json.loads(raw)
     need(inventory["revision"] == PIN["rev"], "inventory mismatch")
     modules = inventory["editions"][edition]["modules"]
     graph = {m: set(v["imports"]) & modules.keys() for m, v in modules.items()}
@@ -49,7 +60,11 @@ def plan(edition):
         if graph[name] & affected:
             affected.add(name)
     need("Main" in affected and "Challenge" not in modules, "unexpected GRH root graph")
-    return modules, [n for n in order if n not in affected], [n for n in order if n in affected]
+    frozen = {name: MappingProxyType({**v, "imports": tuple(v["imports"]),
+                                     "tokens": MappingProxyType(v["tokens"])})
+              for name, v in modules.items()}
+    return (MappingProxyType(frozen), tuple(n for n in order if n not in affected),
+            tuple(n for n in order if n in affected))
 
 
 def signatures(project):

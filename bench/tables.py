@@ -31,6 +31,8 @@ def records():
 
 def link(row):
     suffix = " · [compact](../" + row["other"] + ")" if "other" in row else ""
+    if row.get("same_host"):
+        return f"[{row['case']} · pairs](../{row['record']}) · [interfaces](../{row['second']})"
     if row.get("whole"):
         return (f"[{row['case']} · {row['left'].lower()}](../{row['record']})"
                 f" · [{row['right'].lower()}](../{row['second']})")

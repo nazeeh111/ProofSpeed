@@ -96,7 +96,7 @@ def comparisons():
         ed = "Compact" if left["edition"] == "grh-compact" else "Readable"
         extra = {side: {label: path(r) for label, r in parts.items() if label != "graph"}
                  for side, parts in [("A", a), ("B", b)]}
-        yield ({"case": "GRH project", "group": "GRH", "module": "Main · local import graph",
+        fields = {"case": "GRH project", "group": "GRH", "module": "Main · local import graph",
                 "method": "Upstream editions" if editions else "Complete builds",
                 "revision": "Both editions" if editions else ed + " · " + right["recipe"].rsplit("-", 1)[1],
                 "version": "4.35.0", "status": "Partial" if issues else "Observed",
@@ -104,4 +104,28 @@ def comparisons():
                 "reasons": issues, "changes": [n for change in changed.values() for n in change["changed"]],
                 "record": path(a["graph"]), "second": path(b["graph"]), "whole": True,
                 "modules": [left["total"], right["total"]], "extra": extra,
-                "run": a["graph"]["source_run"]}, observation(a), observation(b))
+                "run": a["graph"]["source_run"]}
+        yield fields, observation(a), observation(b)
+        if editions or "pairs" not in b:
+            continue
+        pairs = b["pairs"]
+        labels = {**fields, "method": "Paired graph replay", "same_host": True,
+                  "status": "Observed", "reasons": [], "record": path(pairs),
+                  "second": path(b["interfaces"]), "run": pairs["source_run"],
+                  "focus": len(pairs["protocol"]["focus"]),
+                  "extra": {"A": {"graph": path(a["graph"])}, "B": {"graph": path(b["graph"])}}}
+        yield labels, paired_observation(a, pairs, "original"), paired_observation(b, pairs, "rewrite")
+
+
+def paired_observation(parts, paired, label):
+    info = observation(parts)[0]
+    info.pop("export_count", None)
+    rows = []
+    for row in paired["pairs"]:
+        if row["side"] != label:
+            continue
+        cost = {k: row[k] for k in ("kernel_ns", "kernel_allocations", "audit_ns", "import_ns", "read_ns")}
+        for key in ("kernel_ns", "kernel_allocations"):
+            cost["changed_" + key] = sum(item[key] for item in row["focus"].values())
+        rows.append({"lean": {**cost, **row["process"]}})
+    return info, rows

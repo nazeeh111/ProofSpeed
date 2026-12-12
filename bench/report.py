@@ -27,6 +27,7 @@ CHECKERS = {"lean": "Lean process", "export": "Lean export", "lean4lean": "Lean4
             "nanoda": "Nanoda", "leanchecker": "Lean from export"}
 SPECS = {
     "kernel": ("ns", "Kernel replay", "lean", "kernel_ns"),
+    "changed_kernel": ("ns", "Changed modules only", "lean", "changed_kernel_ns"),
     **{k: ("ns", label, k, "wall_ns") for k, label in CHECKERS.items()},
     "read": ("ns", "Read module", "lean", "read_ns"),
     "imports": ("ns", "Load replay imports", "lean", "import_ns"),
@@ -37,6 +38,7 @@ SPECS = {
     "compile_rss": ("bytes_rss", "Compile process¹", "compile", "peak_rss_bytes"),
     "front_rss": ("bytes_rss", "Frontend process¹", "frontend.process", "peak_rss_bytes"),
     "alloc": ("count", "Kernel allocations", "lean", "kernel_allocations"),
+    "changed_alloc": ("count", "Allocations in changed modules", "lean", "changed_kernel_allocations"),
     "unfolds": ("count", "Diagnostic unfolds", "", "unfolds"),
     "proofs": ("count", "Theorem value nodes", "", "theorem_nodes"),
     "values": ("count", "All value nodes", "", "value_nodes"),

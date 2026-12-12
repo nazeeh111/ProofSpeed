@@ -225,6 +225,15 @@ recheck unfolded constants 687,980 times, including `Membership.mem`
 diagnostic unfolds respectively. See [the manual proof experiments](../bench/geometry/)
 for the distinct question of replacing a proof inside one fixed edition.
 
+### Full local graphs
+
+The [project comparison](projects.md) covers all 803 and 794 local modules.
+It records the root types, downstream clients, declaration inventories,
+independent checkers and replay work that changes after recompilation.
+[Rebuild the graphs](project-checks.md) for separate stock replays, controlled
+pairs on the same host and diagnostic rechecks of the changed proofs.
+These checks have a different scope from timing only the final wrappers.
+
 ### Five-root exports from complete upstream builds
 
 Both editions built through `Main` in the [original full run](https://github.com/nazeeh111/ProofSpeed/actions/runs/48936320918).
@@ -289,11 +298,12 @@ export PROOFSPEED_TRY="$PWD/.work/try/.lake/build/bin/tryAtEachStep"
 python3 bench/compare.py cantor --work .work/cantor --out .work/cantor-results --repeat 5
 python3 bench/compare.py raft --work .work/raft-run --out .work/raft-results --repeat 5
 python3 bench/tables.py
+python3 bench/project_tables.py
 python3 bench/figure.py
 python3 bench/report.py --out dist
 ```
 
-The last three commands regenerate the comparison tables, figures,
+The last four commands regenerate the comparison tables, figures,
 offline interactive report and CSV from the committed JSON. They need only Python. The CSV stores the native units and
 counts, medians, minima and maxima. Missing readings are empty. A single
 observation is labeled separately in the report. The [receipt reader](../bench/collect.py)

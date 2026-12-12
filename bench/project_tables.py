@@ -3,11 +3,13 @@ from __future__ import annotations
 
 from pathlib import Path
 import sys
+from statistics import median
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from bench.cases import ROOT
 from bench.projects import project_runs, source_size
-from bench.whole import STATEMENTS, TARGET
+from bench.whole import PIN, STATEMENTS, TARGET
+from bench.paired import allocations
 
 
 def link(record, name=None):
@@ -28,6 +30,149 @@ def title(parts):
     return f"{variant} · {case}"
 
 
+def paired_tables(runs, trials):
+    paired = [p for p in trials if "pairs" in p]
+    if not paired:
+        return []
+    text = ["""
+## Four pairs on the same host
+
+Each row compares the original with one rewrite. Eight fresh, sequential
+Lean processes alternated the leading version in each pair. The two versions
+use their own fixed local objects and share the external package cache.
+There was no discarded warm-up. The table shows medians. The last column
+counts pairs with a lower whole-process time. Check the individual readings
+before interpreting a difference of a few percent.
+
+| Comparison | All local kernel calls | Kernel in changed modules | Lean process | Peak RSS | Faster processes |
+| --- | ---: | ---: | ---: | ---: | ---: |"""]
+    for item in paired:
+        entry = item["pairs"]
+        a, b = ([row for row in entry["pairs"] if row["side"] == side]
+                for side in ("original", "rewrite"))
+        def pair(f, *, memory=False):
+            scale = 2**20 if memory else 1e9
+            unit = "MiB" if memory else "s"
+            return " → ".join(f"{median(f(r) for r in rows)/scale:,.2f}" for rows in (a, b)) + " " + unit
+        def wall(row):
+            return row["process"]["wall_ns"]
+        def focus(row):
+            return sum(x["kernel_ns"] for x in row["focus"].values())
+        faster = sum(wall(y) < wall(x) for x, y in zip(a, b, strict=True))
+        text.append(f"| {link(entry, title(item))} | {pair(lambda r: r['kernel_ns'])} | {pair(focus)} | "
+                    f"{pair(wall)} | {pair(lambda r: r['process']['peak_rss_bytes'], memory=True)} | "
+                    f"{faster} / {len(a)} |")
+    text.append("""
+The middle kernel column is a subtotal. It includes every module with a
+changed proof body, as identified by the interface comparison before
+these paired runs. The full graph also includes all other local modules.
+Each process records the count of allocations for the entire graph and
+a digest of every module's allocation count in replay order. This is a
+follow-up experiment on selected proofs. It does not redetermine which
+modules the compiler accepts. [Reproduction instructions](project-checks.md#alternate-two-complete-graphs-on-one-host).
+""")
+    for item in paired:
+        before = runs[item["interfaces"]["reference_run"]]
+        digests = {"original": allocations(before["graph"]["tree"]),
+                   "rewrite": allocations(item["graph"]["tree"])}
+        rows = item["pairs"]["pairs"]
+        matching = sum(r["allocations_sha256"] == digests[r["side"]] for r in rows)
+        text.append(f"- {title(item)}. Allocation counts matched the separate graph run in "
+                    f"{matching} of {len(rows)} processes.")
+    return text
+
+
+def work_tables(runs, trials):
+    ready = [p for p in trials if "graph" in p and "interfaces" in p
+             and "graph" in runs[p["interfaces"]["reference_run"]]]
+    if not ready:
+        return []
+    text = ["""
+## How much work changed downstream?
+
+These counters come from the single stock graph replays linked below.
+Each cell shows the original and rewritten counts in millions of kernel
+allocations. The three groups partition the graph. The first contains
+the one module edited in source. The second contains unchanged files with
+different compiled proofs. The last contains all other local modules.
+
+| Build | Edited module | Changed importers | Other modules | Total |
+| --- | ---: | ---: | ---: | ---: |"""]
+    for parts in ready:
+        before = runs[parts["interfaces"]["reference_run"]]
+        changed = parts["interfaces"]["interfaces"]["changes"]
+        module = TARGET[parts["build"]["edition"]]
+        sides = [{r["module"]: r["kernel_allocations"] for r in obj["graph"]["tree"]["modules"]}
+                 for obj in [before, parts]]
+        groups = [{module}, set(changed) - {module}, sides[0].keys() - changed.keys(), set(sides[0])]
+        cells = [" → ".join(f"{sum(side[n] for n in group)/1e6:,.2f}" for side in sides)
+                 for group in groups]
+        text.append(f"| {link(parts['graph'], title(parts))} | " + " | ".join(cells) + " |")
+    text.append("""
+### Changes by module
+
+Each number is the difference in measured allocations, rewrite minus
+original. A negative number means less replay work. The lists include
+every module with a changed proof or allocation count, even if it regressed.
+""")
+    for parts in ready:
+        before = runs[parts["interfaces"]["reference_run"]]
+        names = parts["interfaces"]["interfaces"]["changes"]
+        first, last = [{r["module"]: r["kernel_allocations"] for r in x["graph"]["tree"]["modules"]}
+                       for x in (before, parts)]
+        text += ["#### " + title(parts), "", "| Module | Changed proofs | Allocation change |",
+                 "| --- | ---: | ---: |"]
+        for m in sorted(first, key=lambda n: (-abs(last[n]-first[n]), n)):
+            if first[m] != last[m] or m in names:
+                n = len(names.get(m, {}).get("changed", []))
+                text.append(f"| `{m}` | {n} | {last[m] - first[m]:+,} |")
+        text.append("")
+    return text
+
+
+def diagnostic_tables(trials):
+    ready = [p for p in trials if "effects" in p]
+    if not ready:
+        return []
+    text = ["""
+## Reductions in the affected proofs
+
+We recompiled every module with a proof difference against its own
+prebuilt imports and checked every declaration against the corresponding
+stored build. The following diagnostic rechecks count unfolds outside
+the timed runs. Their cost is separate from stock replay. Each source
+link for an unchanged client points to the upstream declaration. A
+link in the heading gives the raw diagnostics, including the four most
+frequently unfolded constants and the references to the tracked laws.
+
+A direct reference means the name occurs in the proof value. It can
+occur in an implicit argument. Absence does not exclude an indirect
+dependency. The rightmost column lists newly referenced tracked laws.
+See [how to reproduce](project-checks.md#inspect-proof-changes-in-unedited-clients).
+"""]
+    for item in ready:
+        record = item["effects"]
+        effects = record["effects"]
+        text += ["### " + link(record, title(item)), "", "| Changed proof | Value nodes | Unfolds | New direct references |",
+                 "| --- | ---: | ---: | --- |"]
+        rows = []
+        for m in effects["original"]:
+            a, b = (effects[side][m]["proofs"] for side in ("original", "rewrite"))
+            for old, new in zip(a, b, strict=True):
+                name = "`" + old["name"] + "`"
+                if m != TARGET[record["edition"]] and old["line"]:
+                    href = (f"https://github.com/lsernau/grh-lean/blob/{PIN['rev']}/{record['edition']}/"
+                            f"src/{m.replace('.', '/')}.lean#L{old['line']}")
+                    name = f"[{name}]({href})"
+                refs = ", ".join(f"`{n}`" for n in sorted(set(new["direct"]) - set(old["direct"]))) or "—"
+                row = (f"| {name} | {old['value_nodes']:,} → {new['value_nodes']:,} | "
+                       f"{old['unfolds']:,} → {new['unfolds']:,} | {refs} |")
+                rows.append((old["allocations"] - new["allocations"], row))
+        text += [v for _, v in sorted(rows, reverse=True)]
+        text.append("")
+    return text
+
+
 def render():
     runs = project_runs()
     trials = sorted(runs.values(), key=lambda p: (p["build"]["edition"],
@@ -36,9 +181,9 @@ def render():
 
 Each row refers to a separately built version of the pinned project. Follow
 the links to the process readings and the per-module replay data. A dash
-means no verified reading for that scope. These are **single observations on
-separate runners**. The [module trials](grh.md) provide paired performance
-decisions. The full builds test integration and show where time goes.
+means no verified reading for that scope. The [module trials](grh.md)
+determine which rewrites pass the performance guard. These full builds
+test integration and show where time goes.
 
 ## Build coverage
 
@@ -67,8 +212,8 @@ changed theorem values. For each affected module it replays both versions
 against the original parents with the per-declaration axiom check. See
 [the contract](contract.md#comparing-complete-builds) for the scope.
 
-| Comparison | Modules compared | Declarations | Changed proofs | Modules with changed proof bodies |
-| --- | ---: | ---: | ---: | --- |""")
+| Comparison | Modules compared | Declarations | Changed proofs | Modules with changes |
+| --- | ---: | ---: | ---: | ---: |""")
     for item in trials:
         if "interfaces" not in item:
             continue
@@ -76,9 +221,10 @@ against the original parents with the per-declaration axiom check. See
         obj = receipt["interfaces"]
         total = sum(len(entry["changed"]) for entry in obj["changes"].values())
         text.append(f"| {link(receipt, title(item))} | {len(obj['counts'])} | {obj['checked']:,} | "
-                    f"{total} | {', '.join(obj['changes'])} |")
+                    f"{total} | {len(obj['changes'])} |")
+    text.extend(paired_tables(runs, trials))
     text.append("""
-## Fresh processes
+## Single observations on separate runners
 
 Each process starts with a built project. The Lean graph probe reads local
 objects, loads external imports once and replays every local module, then
@@ -121,6 +267,8 @@ files can be regenerated using [the reproduction steps](project-checks.md).
         text.append(f"| {link(rec, title(item))} | {export['bytes']:,} | {display(export)} | "
                     f"{nano['declarations']:,} | {display(nano)} |")
 
+    text.extend(work_tables(runs, trials))
+    text.extend(diagnostic_tables(trials))
     text.append("""
 ## Which final results use the edits?
 
