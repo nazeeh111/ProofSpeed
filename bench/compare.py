@@ -30,7 +30,10 @@ def compact(source):
 
 
 def manual(case, source, profile):
-    replacements = read(HERE / "refactors.json")[case]
+    if case == "arrangements":
+        replacements = read(HERE / "arrangements-refactor.json")
+    else:
+        replacements = read(HERE / "refactors.json")[case]
     by_name = {d["name"]: d["span"] for d in profile["declarations"]}
     edits = []
     for name, term in replacements.items():

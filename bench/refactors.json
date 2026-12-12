@@ -1,8 +1,4 @@
 {
-  "arrangements": {
-    "FORM20619.add_right_cancel": "add_left_cancel (c := c) ((CommField.add_comm c a).trans (h.trans (CommField.add_comm b c)))",
-    "FORM20619.mul_div_cancel": "(CommField.mul_comm b (a /ₖ b)).trans (div_mul_cancel hb)"
-  },
   "cantor": {
     "Cantor.diagonal_differs": "(Bool.not_eq_self (f n n)).mp",
     "Cantor.diagonal_ne": "fun h => diagonal_differs f n (congrFun h n).symm"

@@ -1,6 +1,5 @@
 """End-to-end checks for ambiguous source roots and aggregate imports."""
 from pathlib import Path
-import os
 import subprocess
 import sys
 import tempfile
@@ -11,7 +10,7 @@ sys.path.insert(0, str(ROOT))
 from proofspeed_cli.compiler import inspect_source
 from proofspeed_cli.package import emit
 from proofspeed_cli.project import Project
-from proofspeed_cli.run import Rejected, read
+from proofspeed_cli.run import Rejected
 
 
 def create(root: Path):
@@ -112,6 +111,30 @@ def main():
             assert set(index["modules"]) == {"App", "App.Main", "App.Main.Base", "Core.Base"}
             assert all(entry["reused"] == hit for entry in index["modules"].values())
         print("PASS project survey and checkpoint reuse", flush=True)
+
+        # Lose one checkpoint as if interrupted. Every complete sibling
+        # must survive, even when the index itself is still present.
+        entries = index["modules"]
+        lost = "App.Main.Base"
+        checkpoint = root / "cache" / entries[lost]["checkpoint"]
+        checkpoint.rename(checkpoint.with_suffix(".interrupted"))
+        resumed = survey(top, root / "cache", root / "index.json")
+        assert resumed["complete"] and checkpoint.is_file()
+        assert {k for k, v in resumed["modules"].items() if not v["reused"]} == {lost}
+        print("PASS incomplete survey resumed only the missing profile", flush=True)
+
+        # Keep names and statements intact. Only the edited file and its
+        # importer should need new profiles. The importer's source is unchanged.
+        p.file.write_bytes(original.replace(b"by decide", b"fixture"))
+        refreshed = Project(root, "App", 1200)
+        changed = survey(refreshed, root / "cache", root / "index.json")
+        assert changed["complete"]
+        affected = {"App", "App.Main"}
+        assert {k for k, v in changed["modules"].items() if not v["reused"]} == affected
+        for name, row in changed["modules"].items():
+            assert (row["checkpoint"] != entries[name]["checkpoint"]) == (name in affected)
+        assert changed["modules"]["App"]["source"]["sha256"] == entries["App"]["source"]["sha256"]
+        print("PASS changed import invalidated its clients and preserved unrelated profiles", flush=True)
 
 
 if __name__ == "__main__":

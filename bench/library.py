@@ -21,7 +21,7 @@ from proofspeed_cli.compiler import declaration_map, describe, inspect_source
 from proofspeed_cli.optimize import Edit, apply
 from proofspeed_cli.package import emit
 from proofspeed_cli.project import Project
-from proofspeed_cli.run import Rejected, digest, read, save, sha
+from proofspeed_cli.run import Rejected, digest, read, sha
 
 
 def reproduce(case, record, out, work, checkout=None):
