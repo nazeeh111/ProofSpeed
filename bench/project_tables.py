@@ -7,7 +7,7 @@ from statistics import median
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from bench.cases import ROOT
-from bench.projects import project_runs, source_size
+from bench.projects import inventory_source, project_runs, source_size
 from bench.whole import PIN, STATEMENTS, TARGET
 from bench.paired import allocations
 
@@ -113,29 +113,33 @@ peak RSS. These runs use different machines from the stock graph pairs.
 
 def library_tables(runs, trials):
     from bench.fullcheck import selection
-    ready = [p for p in trials if "library" in p]
+    ready = [p for p in trials if inventory_source(p)]
     if not ready:
         return []
     accepted, vetoes = selection(runs)
     text = ["""
-## Complete automatic libraries
+## Declaration maps and complete libraries
 
 The [archive builder](../bench/bundles.py) checks each module-qualified
 entry, including generated names. The proof-node counts sum expression
 objects within each theorem value, including internal helpers. Total value
 nodes also include definitions and compiler-only entries. Repeated names
 in sibling modules are counted separately. These measurements and physical
-source lengths answer different questions.
+source lengths answer different questions. The
+[map archive](project-checks.md#inspect-the-maps-without-building-lean)
+contains these inventories independently of the source distribution.
 
-| Comparison | Theorems | Original → emitted proof nodes | Original → emitted value nodes | Fewer axioms¹ | Release |
+| Comparison | Theorems | Original → trial proof nodes | Original → trial value nodes | Fewer axioms¹ | Full library |
 | --- | ---: | ---: | ---: | ---: | --- |"""]
     for item in ready:
-        rec = item["library"]
-        archive = rec["library"]["archive"]
-        observed = rec["library"]["counts"]
-        install = f"../results/full-libraries/{rec['edition']}.json"
-        outcome = f"[Checked]({install})" if archive in accepted else (
-            "Withheld. " + ". ".join(vetoes[archive]["reasons"]) if archive in vetoes else "Pending")
+        rec, info = inventory_source(item)
+        observed = info["counts"]
+        outcome = "Module only"
+        if "archive" in info:
+            archive = info["archive"]
+            install = f"../results/full-libraries/{rec['edition']}.json"
+            outcome = f"[Checked]({install})" if archive in accepted else (
+                "Withheld. " + ". ".join(vetoes[archive]["reasons"]) if archive in vetoes else "Pending")
         text.append(f"| {link(rec, title(item))} | {observed['theorems']:,} | "
                     f"{observed['original_theorem_nodes']:,} → {observed['theorem_nodes']:,} | "
                     f"{observed['original_value_nodes']:,} → {observed['value_nodes']:,} | "

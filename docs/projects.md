@@ -43,16 +43,18 @@ against the original parents with the per-declaration axiom check. See
 | [Compact · combined](../results/downstream/48960550145.json) | 794 | 52,272 | 16 | 8 |
 | [Compact · lift](../results/downstream/48960552874.json) | 794 | 52,272 | 15 | 8 |
 
-## Complete automatic libraries
+## Declaration maps and complete libraries
 
 The [archive builder](../bench/bundles.py) checks each module-qualified
 entry, including generated names. The proof-node counts sum expression
 objects within each theorem value, including internal helpers. Total value
 nodes also include definitions and compiler-only entries. Repeated names
 in sibling modules are counted separately. These measurements and physical
-source lengths answer different questions.
+source lengths answer different questions. The
+[map archive](project-checks.md#inspect-the-maps-without-building-lean)
+contains these inventories independently of the source distribution.
 
-| Comparison | Theorems | Original → emitted proof nodes | Original → emitted value nodes | Fewer axioms¹ | Release |
+| Comparison | Theorems | Original → trial proof nodes | Original → trial value nodes | Fewer axioms¹ | Full library |
 | --- | ---: | ---: | ---: | ---: | --- |
 | [Readable · lift](../results/downstream/48965626689.json) | 54,308 | 88,749,503 → 88,752,337 | 93,474,569 → 93,477,403 | 0 | Pending |
 | [Compact · lift](../results/downstream/48965626960.json) | 43,426 | 89,870,075 → 89,872,854 | 96,856,964 → 96,859,743 | 0 | Pending |

@@ -23,12 +23,38 @@ def api(endpoint):
     return json.loads(subprocess.check_output(["gh", "api", f"repos/{REPO}/{endpoint}"]))
 
 
+def executed_jobs(run):
+    """Resolve the original check IDs for jobs GitHub copied into a retry."""
+    endpoint = f"actions/runs/{run}/jobs?per_page=100"
+    current = api(endpoint)
+    jobs = current["jobs"]
+    if not jobs or len(jobs) != current["total_count"] or any(j["status"] != "completed" for j in jobs):
+        raise ValueError("receipt job set incomplete")
+    if all(j.get("run_attempt", 1) == 1 for j in jobs):
+        return jobs
+    # A failed-only rerun can assign new IDs to already successful jobs,
+    # without copying their notices. Never borrow a different execution.
+    history = api(endpoint + "&filter=all")
+    if len(history["jobs"]) != history["total_count"]:
+        raise ValueError("receipt job history incomplete")
+    keys = ("run_id", "workflow_name", "name", "head_sha", "runner_id",
+            "started_at", "completed_at", "status", "conclusion")
+    result = []
+    for job in jobs:
+        matches = [row for row in history["jobs"] if str(row["run_id"]) == str(run)
+                   and all(row[k] == job[k] for k in keys) and row["run_attempt"] <= job["run_attempt"]]
+        if not any(row["id"] == job["id"] for row in matches):
+            raise ValueError("job is missing from its own history")
+        first = min(row["run_attempt"] for row in matches)
+        [actual] = [row for row in matches if row["run_attempt"] == first]
+        result.append(actual)
+    return result
+
+
 def fetch(run, cache):
     jobs = cache / f"jobs-{run}.json"
     if not jobs.exists():
-        result = api(f"actions/runs/{run}/jobs?per_page=100")["jobs"]
-        if not result or any(job["status"] != "completed" for job in result):
-            raise ValueError("receipt job set incomplete")
+        result = executed_jobs(run)
         save(jobs, [{"id": j["id"], "name": j["name"], "ref": j["head_sha"],
                      "conclusion": j["conclusion"]} for j in result])
     for job in read(jobs):
