@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Only for a single-use GitHub Linux VM. Never change persistent system settings.
 set -euo pipefail
-[[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_ENVIRONMENT:-}" == github-hosted && "${RUNNER_OS:-}" == Linux ]]
+if ! [[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_ENVIRONMENT:-}" == github-hosted && "${RUNNER_OS:-}" == Linux ]]; then
+  echo "Requires a disposable GitHub-hosted Linux runner" >&2
+  exit 2
+fi
 umask 077
 free -b
 df -h "$RUNNER_TEMP"
