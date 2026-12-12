@@ -13,11 +13,12 @@ import tempfile
 
 from bench.collect import digest
 from bench.evidence import need
-from bench.graph import BASE, verify_build, verify_graph
+from bench.graph import BASE, expected, verify_build, verify_graph
+from bench.checkpoint import RestoredProject
 from bench.receipts import notice
 from bench.whole import PIN, plan
 from proofspeed_cli.check import FOUNDATIONS, independent, lean4lean_count, tools
-from proofspeed_cli.project import Build, Project
+from proofspeed_cli.project import Build
 from proofspeed_cli.run import read, save, sha
 
 
@@ -89,7 +90,7 @@ def validate(record, state, folder, *, reference=None):
 def check(project: Path, out, state, state_sha, kernel, *, graph=None):
     pinned = {**state, "state_sha256": state_sha}
     verify_build(pinned)
-    target = Project(project, "Main", 18000)
+    target = RestoredProject(project, "Main", 18000, expected(state["edition"], state["recipe"]))
     binary = tools(target, [kernel])[kernel]
     record = {"upstream": PIN["rev"], "build_run": state["source_run"],
               "edition": state["edition"], "recipe": state["recipe"], "kernel": kernel,
@@ -112,6 +113,8 @@ def check(project: Path, out, state, state_sha, kernel, *, graph=None):
         prefixes = sorted({name.split(".")[0] for name in modules})
         output, process = target.run("lean4lean", [binary, "--verbose", *prefixes])
         record["result"] = {**process, **local_receipt(output, modules, command_count(local))}
+    target.check_stable()
+    record["objects"] = target.objects
     validate(record, pinned, BASE, reference=local)
     save(out / "independent.json", record)
     notice("independent", {"digest": digest(record), "record": record})

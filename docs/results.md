@@ -28,11 +28,11 @@ measured inside the Lean process. Timing components overlap.
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | Coordinates · Supplied terms | 3 | 1 | Withheld. Nanoda wall time regressed in every pair. Passed the original median test only |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-lift.json) | Fields and quotients · Automatic | 5 | 5 | Accepted |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | Pullbacks · Supplied terms | 3 | 5 | Accepted |
-| [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | 1 | — | Partial. Missing nanoda measurement. Missing lean4lean measurement |
+| [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | 1 | — | Partial. Missing lean4lean measurement |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 1 | 13 | Partial. Missing lean4lean measurement |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | 1 | 13 | Partial. Missing lean4lean measurement |
-| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 1 | 15 | Partial. Missing nanoda measurement. Missing lean4lean measurement |
-| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 1 | 16 | Partial. Missing nanoda measurement. Missing lean4lean measurement |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 1 | 15 | Partial. Missing lean4lean measurement |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 1 | 16 | Partial. Missing lean4lean measurement |
 
 ### Held out
 
@@ -107,11 +107,11 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | Coordinates · Supplied terms | 8,850.85 → 5,941.94 | 10,701.80 → 7,843.50 | 19,514.78 → 19,722.31 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-lift.json) | Fields and quotients · Automatic | 9,560.15 → 5,980.36 | 11,520.77 → 7,829.86 | 19,925.04 → 20,120.68 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | Pullbacks · Supplied terms | 7,806.74 → 5,248.85 | 9,486.24 → 6,925.74 | 18,436.57 → 18,451.93 |
-| [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | 1,123,759.42 → 1,243,529.42 | 1,268,667.03 → 1,416,959.12 | 227,801.61 → — |
+| [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | 1,123,759.42 → 1,243,529.42 | 1,268,667.03 → 1,416,959.12 | 227,801.61 → 294,720.91 |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 1,123,759.42 → 1,072,463.12 | 1,268,667.03 → 1,181,560.14 | 227,801.61 → 227,588.61 |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | 1,123,759.42 → 948,297.11 | 1,268,667.03 → 1,052,158.84 | 227,801.61 → 225,843.75 |
-| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 1,243,529.42 → 1,511,841.75 | 1,416,959.12 → 1,739,283.33 | — |
-| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 1,243,529.42 → 1,182,286.75 | 1,416,959.12 → 1,353,625.09 | — → 356,712.49 |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 1,243,529.42 → 1,511,841.75 | 1,416,959.12 → 1,739,283.33 | 294,720.91 → 323,395.77 |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 1,243,529.42 → 1,182,286.75 | 1,416,959.12 → 1,353,625.09 | 294,720.91 → 356,712.49 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 1.01 → 1.02 | 132.88 → 132.77 | 335.06 → 333.94 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 1.02 → 0.87 | 137.37 → 134.07 | 336.98 → 337.94 |
 | [Cantor](../results/validation/proofspeed-cantor.json) | Validation · ProofSpeed | 1.06 → — | 181.46 → — | 380.53 → — |
@@ -156,10 +156,11 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | Coordinates · Supplied terms | 6,509.73 → 6,442.84 | 63,407.97 → 65,708.08 | 145,104.09 → 139,700.87 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-lift.json) | Fields and quotients · Automatic | 6,438.55 → 6,209.75 | 66,294.21 → 65,485.89 | 145,094.03 → 143,924.50 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | Pullbacks · Supplied terms | 6,067.19 → 5,718.74 | 51,732.68 → 51,096.19 | 133,454.88 → 129,432.98 |
-| [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | — | 1,598,020.17 → — | — |
+| [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | — | 1,598,020.17 → 1,886,779.31 | — |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | — | 1,598,020.17 → 1,509,072.41 | — |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | — | 1,598,020.17 → 1,431,247.71 | — |
-| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | — | — → 2,117,957.98 | — |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | — | 1,886,779.31 → 2,003,353.38 | — |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | — | 1,886,779.31 → 2,117,957.98 | — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 314.89 → 313.80 | 3.13 → 3.15 | 38.12 → 38.52 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 315.91 → 316.56 | 3.15 → 4.20 | 38.65 → 40.82 |
 | [Cantor](../results/validation/proofspeed-cantor.json) | Validation · ProofSpeed | 510.25 → — | 3.60 → — | 41.57 → — |
@@ -204,11 +205,11 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | Coordinates · Supplied terms | 7,060.74 → 6,841.87 | 6,372.88 → 6,372.34 | 586.49 → 581.38 | 836.73 → 836.78 | 7,354.34 → 7,354.32 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-lift.json) | Fields and quotients · Automatic | 7,038.48 → 7,038.54 | 6,352.66 → 6,353.11 | 586.38 → 586.46 | 836.77 → 836.79 | 7,335.46 → 7,337.59 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | Pullbacks · Supplied terms | 7,060.70 → 7,050.75 | 6,364.29 → 6,365.26 | 586.43 → 586.41 | 836.75 → 836.77 | 7,345.39 → 7,347.93 |
-| [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | 9,734.14 → 9,976.18 | — | 5,731.68 → — | — | 12,376.43 → — |
+| [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | 9,734.14 → 9,976.18 | — | 5,731.68 → 7,036.58 | — | 12,376.43 → 13,073.00 |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 9,734.14 → 9,096.36 | — | 5,731.68 → 5,731.84 | — | 12,376.43 → 12,381.67 |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | 9,734.14 → 9,087.64 | — | 5,731.68 → 5,731.92 | — | 12,376.43 → 12,374.57 |
-| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 9,976.18 → 9,923.00 | — | — | — | — |
-| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 9,976.18 → 9,983.59 | — | — → 7,036.60 | — | — → 12,980.38 |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 9,976.18 → 9,923.00 | — | 7,036.58 → 7,045.57 | — | 13,073.00 → 12,970.76 |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 9,976.18 → 9,983.59 | — | 7,036.58 → 7,036.60 | — | 13,073.00 → 12,980.38 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 434.72 → 434.69 | 420.79 → 421.05 | 22.34 → 22.34 | 110.41 → 110.46 | 726.02 → 726.02 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 434.82 → 435.13 | 420.91 → 420.73 | 22.34 → 22.34 | 110.41 → 110.33 | 726.00 → 726.03 |
 | [Cantor](../results/validation/proofspeed-cantor.json) | Validation · ProofSpeed | 435.17 → — | 421.04 → — | 22.93 → — | 110.35 → — | 725.98 → — |

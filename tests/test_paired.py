@@ -132,3 +132,31 @@ class ProjectPairs(unittest.TestCase):
                 elif case == "failed":
                     row["process"]["exit_code"] = 1
             self.assertTrue(slowdowns(data), case)
+
+    def test_independent_pairs(self):
+        from bench import export_pairs
+        a = {**self.a, "nanoda": read(BASE / "48955913224.json")}
+        b = {**self.b, "nanoda": read(BASE / "48955838938.json")}
+        reports = {"original": a["nanoda"], "rewrite": b["nanoda"]}
+        rows = [{"side": side, "nanoda_run": reports[side]["source_run"],
+                 "result": deepcopy(reports[side]["result"])} for side in export_pairs.SEQUENCE]
+        obj = {**{k: v for k, v in self.data.items() if k != "pairs"}, "export_pairs": rows,
+               "binary_sha256": a["nanoda"]["binary_sha256"], "threads": 1, "page_cache": "uncontrolled"}
+        check_link(obj, BASE)
+        export_pairs.validate(obj, a, b)
+        texts = io.StringIO()
+        with redirect_stdout(texts):
+            export_pairs.emit(obj)
+        messages = {}
+        for line in texts.getvalue().splitlines():
+            title, raw = line.removeprefix("::notice title=ProofSpeed ").split("::", 1)
+            messages[title] = json.loads(raw)
+        self.assertEqual(export_pairs.restore(messages), obj)
+        self.assertFalse(export_pairs.slowdowns(obj))
+        for r in obj["export_pairs"]:
+            if r["side"] == "rewrite":
+                r["result"]["nanoda"]["wall_ns"] *= 2
+        self.assertTrue(export_pairs.slowdowns(obj))
+        rows[1]["result"]["export"]["sha256"] = "f"*64
+        with self.assertRaises(Rejected):
+            export_pairs.validate(obj, a, b)

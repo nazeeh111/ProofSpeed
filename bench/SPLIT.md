@@ -68,4 +68,18 @@ cannot turn a rejected module into a release candidate.
 
 This check is exploratory. The decision rule was informed by the earlier
 single runs. We report different-host independent checker measurements
-separately. The archive veto tests the stock Lean graph only.
+separately.
+
+### Independent follow-up
+
+After collecting the separate Nanoda readings, before the independent
+pairs, we extended the complete archive veto to export and Nanoda. The
+separate check of the automatic compact edition took longer, making a
+matched comparison important. Use three alternating pairs per variant,
+original first in rounds one and three. Each observation runs a fresh
+export, checks its exact digest and declaration metadata and runs a
+new Nanoda process on those bytes. Require the same median and every-pair
+time and RSS limits for each process. The two complete distributions must
+also have passed the stock graph check above. The one-host Lean4Lean
+measurements in the module trials remain separate from the project-level
+Lean4Lean runs.

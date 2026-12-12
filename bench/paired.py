@@ -5,6 +5,7 @@ The focus set comes from compiled proof differences, never from timings.
 """
 from __future__ import annotations
 
+from contextlib import ExitStack
 import os
 from pathlib import Path
 import re
@@ -98,6 +99,16 @@ def validate(record, before, after):
                 for m in tree["modules"] if m["module"] in row["focus"]), "different allocation totals")
 
 
+def process_guard(orig, trial, label, pct, floor):
+    issues = []
+    a, b = median(orig), median(trial)
+    if b > a + max(floor, pct*a/100):
+        issues.append(f"{label} regressed")
+    if all(y - x > max(floor, x/100) for x, y in zip(orig, trial, strict=True)):
+        issues.append(f"{label} regressed in every pair")
+    return issues
+
+
 def slowdowns(record):
     """An extra veto for shipping a full graph. Module selection is separate."""
     if tuple(row["side"] for row in record["pairs"]) != ORDER:
@@ -111,11 +122,8 @@ def slowdowns(record):
                                    ("peak_rss_bytes", "peak RSS", 5, 1 << 20)]:
         def cost(row):
             return row[key] if key == "kernel_ns" else row["process"][key]
-        a, b = (median(cost(row) for row in side) for side in [orig, trial])
-        if b > a + max(floor, pct*a/100):
-            issues.append(f"whole-project {label} regressed")
-        if all(cost(y) - cost(x) > max(floor, cost(x)/100) for x, y in zip(orig, trial, strict=True)):
-            issues.append(f"whole-project {label} regressed in every pair")
+        issues += process_guard([cost(x) for x in orig], [cost(x) for x in trial],
+                                f"whole-project {label}", pct, floor)
     if median(x["kernel_allocations"] for x in trial) >= median(x["kernel_allocations"] for x in orig):
         issues.append("whole-project allocations did not decrease")
     return issues
@@ -134,7 +142,7 @@ def restore(messages):
     return data
 
 
-def run(project, out, state, state_sha, reference, *, effects=False, library=False):
+def run(project, out, state, state_sha, reference, *, effects=False, library=False, exports=False):
     from bench.projects import project_runs
     runs = project_runs()
     candidates = [case for case in runs.values() if case["build"]["recipe"] == state["recipe"]]
@@ -155,18 +163,24 @@ def run(project, out, state, state_sha, reference, *, effects=False, library=Fal
                  (settings[label]["run"], settings[label]["state_sha256"]), "wrong published objects")
     cache = reference / "objects.tar.zst"
     need(sha(cache) == original["objects_sha256"], "corrupt original objects")
-    with tempfile.TemporaryDirectory(dir=out, ignore_cleanup_errors=True) as tmp:
+    with tempfile.TemporaryDirectory(dir=out, ignore_cleanup_errors=True) as tmp, ExitStack() as checks:
         baseline = local_copy(project, Path(tmp))
         subprocess.run(["tar", "--zstd", "-xf", cache, ".lake/build/lib/lean"], cwd=baseline, check=True)
         targets = {s: RestoredProject(path, "Main", 18_000, expected(project.name, case))
                    for s, path, case in [("original", baseline, "original"),
                                          ("rewrite", project, state["recipe"])]}
         for target in targets.values():
+            checks.callback(target.check_stable)
             target.require_resolution("Main", target.cached_olean, target.env, out)
         record = {"source_run": os.environ.get("GITHUB_RUN_ID"), "commit": os.environ.get("GITHUB_SHA"),
                   "protocol": settings, "build_run": settings["rewrite"]["run"],
                   "local_rebuild": not published, "recipe": state["recipe"],
+                  "objects": {side: target.objects for side, target in targets.items()},
                   "edition": project.name, "probe_sha256": sha(targets["original"].probe)}
+        if exports:
+            from bench.export_pairs import run as measure_exports
+            measure_exports(out, record, targets, before, after)
+            return
         if library:
             from bench.bundles import run as package
             package(out, record, targets, before, after)

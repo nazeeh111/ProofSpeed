@@ -1,6 +1,8 @@
 """Join stock and independent measurements only on the same completed build."""
 from __future__ import annotations
 
+import re
+
 from bench.cases import ROOT
 from bench.evidence import need
 from bench.geometry.rebuild import recipe
@@ -21,10 +23,22 @@ def project_runs(folder=BASE):
     for record in records.values():
         if "build_run" not in record:
             continue
-        part = next((k for k in ("pairs", "effects", "library", "interfaces") if k in record), record.get("kernel", "graph"))
+        part = next((k for k in ("pairs", "effects", "library", "export_pairs", "interfaces") if k in record), record.get("kernel", "graph"))
         case = result[record["build_run"]]
         need(part not in case, "ambiguous repetition of a full project experiment")
         case[part] = record
+    bindings = {}
+    for r in records.values():
+        if "objects" not in r:
+            continue
+        direct = "protocol" not in r
+        inputs = [(r["build_run"], r["objects"])] if direct else [
+            (r["protocol"][side]["run"], r["objects"][side]) for side in ("original", "rewrite")]
+        for run, obj in inputs:
+            n = result[run]["build"]["total"]
+            need(obj["modules"] == n and n <= obj["parts"] <= 3*n and obj["bytes"] > 0 and
+                 re.fullmatch("[0-9a-f]{64}", obj["parts_sha256"]) and
+                 obj == bindings.setdefault(run, obj), "different compiled object parts for one checkpoint")
     for item in result.values():
         if "interfaces" not in item:
             continue

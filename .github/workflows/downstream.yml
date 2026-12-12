@@ -22,7 +22,7 @@ on:
       phase:
         type: choice
         description: Build the project, replay its graph or use a separate kernel
-        options: [build, replay, nanoda, lean4lean, interfaces, pairs, effects, library]
+        options: [build, replay, nanoda, lean4lean, interfaces, pairs, effects, library, exports]
         default: build
 permissions:
   contents: read
@@ -61,7 +61,7 @@ jobs:
             test "$(jq -r .source_run "$folder/state.json")" = "$run"
           }
           fetch_checkpoint "$PREVIOUS" "$RUNNER_TEMP/previous"
-          if [[ "$PHASE" == interfaces || "$PHASE" == pairs || "$PHASE" == effects || "$PHASE" == library ]]; then
+          if [[ "$PHASE" == interfaces || "$PHASE" == pairs || "$PHASE" == effects || "$PHASE" == library || "$PHASE" == exports ]]; then
             fetch_checkpoint "$REFERENCE" "$RUNNER_TEMP/reference"
           fi
       - name: Compile batches or recheck the public results
@@ -72,7 +72,7 @@ jobs:
           case "$PHASE" in
             replay) extra+=(--replay) ;;
             interfaces) extra+=(--reference "$RUNNER_TEMP/reference") ;;
-            pairs|effects|library) extra+=("--$PHASE" "$RUNNER_TEMP/reference") ;;
+            pairs|effects|library|exports) extra+=("--$PHASE" "$RUNNER_TEMP/reference") ;;
             nanoda|lean4lean) extra+=(--kernel "$PHASE") ;;
             build) extra+=(--keep) ;;
           esac
@@ -99,6 +99,7 @@ jobs:
             ${{ runner.temp }}/observed/paired.json
             ${{ runner.temp }}/observed/effects.json
             ${{ runner.temp }}/observed/library.json
+            ${{ runner.temp }}/observed/exports.json
             ${{ runner.temp }}/observed/*-full.tar.gz
           if-no-files-found: error
           compression-level: 0

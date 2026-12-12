@@ -74,7 +74,9 @@ files can be regenerated using [the reproduction steps](project-checks.md).
 | [Readable · original](../results/downstream/48955913224.json) | 4,486,595,522 | 227.80 s · 12,376 MiB | 222,117 | 1,598.02 s · 5,732 MiB |
 | [Readable · lift](../results/downstream/48959953730.json) | 4,486,718,478 | 225.84 s · 12,375 MiB | 222,120 | 1,431.25 s · 5,732 MiB |
 | [Readable · pullbacks](../results/downstream/48955838938.json) | 4,486,699,108 | 227.59 s · 12,382 MiB | 222,121 | 1,509.07 s · 5,732 MiB |
+| [Compact · original](../results/downstream/48960551276.json) | 5,173,283,067 | 294.72 s · 13,073 MiB | 209,639 | 1,886.78 s · 7,037 MiB |
 | [Compact · combined](../results/downstream/48959216432.json) | 5,173,338,692 | 356.71 s · 12,980 MiB | 209,641 | 2,117.96 s · 7,037 MiB |
+| [Compact · lift](../results/downstream/48960484572.json) | 5,173,400,764 | 323.40 s · 12,971 MiB | 209,640 | 2,003.35 s · 7,046 MiB |
 
 ## How much work changed downstream?
 

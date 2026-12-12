@@ -118,6 +118,8 @@ def measure_graph(project, out, state, state_sha):
     data.update(edition=state["edition"], upstream=state["upstream"], recipe=state["recipe"],
                 build_run=state["source_run"], build_state_sha256=state_sha,
                 source_run=os.environ.get("GITHUB_RUN_ID"), commit=os.environ.get("GITHUB_SHA"))
+    target.check_stable()
+    data["objects"] = target.objects
     verify_graph(data)
     save(out / "graph.json", data)
     print("Replayed", len(data["tree"]["modules"]), "modules", flush=True)
@@ -164,8 +166,10 @@ def reference(folder, run):
 
 
 def check_link(data, folder):
-    if "pairs" in data or "effects" in data or "library" in data:
-        if "library" in data:
+    if any(k in data for k in ("pairs", "effects", "library", "export_pairs")):
+        if "export_pairs" in data:
+            from bench.export_pairs import validate
+        elif "library" in data:
             from bench.bundles import validate
         elif "effects" in data:
             from bench.effects import validate
@@ -181,6 +185,14 @@ def check_link(data, folder):
                   "graph": referenced(settings[label]["graph_run"], "tree")}
                  for label in ["original", "rewrite"]]
         sides[1]["interfaces"] = referenced(settings["interface_run"], "interfaces")
+        if "export_pairs" in data:
+            for label, part in zip(("original", "rewrite"), sides, strict=True):
+                ids = {r["nanoda_run"] for r in data["export_pairs"] if r["side"] == label}
+                need(len(ids) == 1, "ambiguous five-root reference")
+                ref = referenced(ids.pop(), "kernel")
+                need(ref["kernel"] == "nanoda" and ref["build_run"] == part["build"]["source_run"],
+                     "independent reference for a different build")
+                part["nanoda"] = ref
         validate(data, *sides)
         return
     if "interfaces" in data:
@@ -212,7 +224,10 @@ def collect(run, folder):
     jobs = list(fetch(run, ROOT / ".work/records"))
     need(len(jobs) == 1, "unexpected job count")
     job, messages = jobs[0]
-    if "library" in messages:
+    if "five-root" in messages:
+        from bench.export_pairs import restore as restore_exports
+        data = restore_exports(messages)
+    elif "library" in messages:
         data = messages["library"]["record"]
         need(messages["library"]["digest"] == digest(data), "complete library digest mismatch")
     elif "effects" in messages:
@@ -235,7 +250,7 @@ def collect(run, folder):
     path = folder / f"{run}.json"
     need(not path.exists() or read(path) == data, "another receipt is already recorded")
     save(path, data)
-    part = next((k for k in ("pairs", "effects", "library", "interfaces") if k in data), data.get("kernel", "replay"))
+    part = next((k for k in ("pairs", "effects", "library", "export_pairs", "interfaces") if k in data), data.get("kernel", "replay"))
     print(run, data["edition"], data["recipe"], data.get("built", part),
           data.get("complete", True))
 

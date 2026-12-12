@@ -158,3 +158,29 @@ frontend measurements include loading and command elaboration. The
 [reference reader](../bench/References.lean) looks for direct occurrences
 of the tracked laws in compiled proof values, including implicit arguments.
 A missing direct occurrence does not rule out a transitive dependency.
+
+## Recheck independent timings on one machine
+
+Use the same pair of complete local builds and an edition with recorded
+five-root reference digests. This follow-up requires a large temporary
+directory and can take several hours.
+
+```sh
+python3 bench/whole.py "$project" .work/independent-pairs grh-lift \
+  --resume .work/after --exports .work/before
+```
+
+Three alternating pairs use the order original, rewrite, rewrite, original,
+original, rewrite. For every reading a new process creates a five-root
+export. Its uncompressed bytes and declaration metadata must match the
+corresponding reference. A fresh single-threaded Nanoda process checks
+the result with the exact axiom list. Neither the transient exports nor
+the OS page cache are used to skip a timed process. The timing excludes
+reading the export to verify its digest and metadata.
+
+The complete distributions have [additional slowdown checks](../bench/SPLIT.md#complete-library-follow-up).
+Single observations across hosts are separate. Early standalone checker runs
+used a normal Lake build after restoring a checkpoint. Only records with
+`objects` identify every local object part by a combined SHA-256 and verify
+that those inputs stayed unchanged. Matched export trials also require the
+exact original export digest from the corresponding standalone run.

@@ -16,6 +16,7 @@ from bench.bundles import counts, verify_archive
 from bench.cases import ROOT
 from bench.collect import REPO, api, digest, fetch
 from bench.evidence import need
+from bench.export_pairs import slowdowns as export_slowdowns
 from bench.geometry.standalone import check_roots, smoke
 from bench.graph import tracked
 from bench.grh import diagnostic
@@ -229,14 +230,14 @@ def selection(runs=None):
         validate(receipt, parts)
         rec = parts["library"]
         name = rec["library"]["archive"]
-        if "pairs" not in parts:
+        if "pairs" not in parts or "export_pairs" not in parts:
             continue
-        issues = slowdowns(parts["pairs"])
+        trials = {"pairs_run": parts["pairs"]["source_run"], "exports_run": parts["export_pairs"]["source_run"]}
+        issues = slowdowns(parts["pairs"]) + export_slowdowns(parts["export_pairs"])
         if issues:
-            vetoes[name] = {"pairs_run": parts["pairs"]["source_run"], "reasons": issues}
+            vetoes[name] = {**trials, "reasons": issues}
         else:
-            result[name] = {"assembly": rec, "installation": receipt,
-                            "pairs_run": parts["pairs"]["source_run"]}
+            result[name] = {"assembly": rec, "installation": receipt, **trials}
     return result, vetoes
 
 

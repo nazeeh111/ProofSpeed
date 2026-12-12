@@ -45,3 +45,19 @@ class FullLibrary(unittest.TestCase):
         for run in (48955618747, 48956660623):
             doc = read(BASE / f"{run}.json")
             self.assertEqual(doc["main"]["source_sha256"], digest(client().encode()))
+
+    def test_checkpoint_detects_object_part_changes(self):
+        import tempfile
+        from bench.checkpoint import object_manifest
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            folder = root / ".lake/build/lib/lean"
+            folder.mkdir(parents=True)
+            (folder / "M.olean").write_bytes(b"main")
+            old = object_manifest(root, ["M"])
+            for suffix in [".server", ".private", ""]:
+                path = folder / ("M.olean" + suffix)
+                path.write_bytes(b"other")
+                now = object_manifest(root, ["M"])
+                self.assertNotEqual(old["parts_sha256"], now["parts_sha256"])
+                old = now

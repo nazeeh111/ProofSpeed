@@ -7,6 +7,7 @@ changes trace bytes or reads a path taken from an artifact.
 from pathlib import Path
 
 from bench.cases import ROOT
+from bench.collect import digest
 from bench.evidence import need
 from proofspeed_cli.project import Project, module_path, options, safe_file
 from proofspeed_cli.run import read, sha
@@ -26,10 +27,30 @@ def trace_hash(trace, relative, package_name):
     return checksum
 
 
+def object_manifest(root, sources):
+    """Fingerprint all local kernel inputs, including hidden module parts."""
+    base = Path(".lake/build/lib/lean")
+    hashes = {}
+    size = 0
+    for name in sources:
+        obj = base / module_path(name).with_suffix(".olean")
+        for suffix in ("", ".server", ".private"):
+            relative = Path(str(obj) + suffix)
+            file = root / relative
+            if suffix and not file.exists() and not file.is_symlink():
+                continue
+            source = safe_file(root, relative)
+            hashes[relative.as_posix()] = sha(source)
+            size += source.stat().st_size
+    return {"modules": len(sources), "parts": len(hashes), "bytes": size,
+            "parts_sha256": digest(hashes)}
+
+
 class RestoredProject(Project):
     """Accept relocated objects only after SHA-256 and Lake input agreement."""
 
     def __init__(self, path, module, timeout, sources):
+        self.objects = object_manifest(path.resolve(), sources)
         super().__init__(path, module, timeout, build=False)
         self.bound = {}
         expected = {}
@@ -46,6 +67,10 @@ class RestoredProject(Project):
         actual, _ = self.json("lake-inputs", [self.bin / "lean", "--run",
                                 ROOT / "bench/TraceInputs.lean", *sorted(expected)])
         need(actual == expected, "Lake input hash mismatch in relocated build")
+
+    def check_stable(self):
+        need(self.objects == object_manifest(self.path, self.bound),
+             "local object files changed during replay")
 
     def traced_source(self, module):
         need(module in self.bound, "unregistered checkpoint module")
