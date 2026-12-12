@@ -1,5 +1,12 @@
 name: Held-out source compaction
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        description: Compare layouts or diagnose the rejected control trials
+        options: [compare, diagnose]
+        default: compare
 permissions:
   contents: read
 jobs:
@@ -16,7 +23,18 @@ jobs:
         run: python3 bench/golf.py "$RUNNER_TEMP/golf"
       - name: Prepare the measured 4.36 toolchain
         run: bench/checked-tools.sh "$RUNNER_TEMP/tools"
+      - name: Reproduce rejected edits from the frozen comparison
+        if: inputs.mode == 'diagnose'
+        run: |
+          set -euo pipefail
+          ulimit -s unlimited
+          python3 bench/fetch.py tryAtEachStep "$RUNNER_TEMP/try"
+          (cd "$RUNNER_TEMP/try" && lake build tryAtEachStep)
+          export PROOFSPEED_TRY="$RUNNER_TEMP/try/.lake/build/bin/tryAtEachStep"
+          export PROOFSPEED_GOLF="$RUNNER_TEMP/golf/candidates"
+          python3 bench/rejections.py --work "$RUNNER_TEMP/control"
       - name: Compare all three unmodified and compressed files
+        if: inputs.mode == 'compare'
         run: |
           set -euo pipefail
           ulimit -s unlimited
@@ -25,17 +43,17 @@ jobs:
             python3 bench/compare.py "$case" --work "$RUNNER_TEMP/$case" --out "$RUNNER_TEMP/log/$case" --suite golf --repeat 5
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
+        if: always() && inputs.mode == 'compare'
         with:
           name: proofspeed-cantor
           path: ${{ runner.temp }}/log/cantor/*.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
+        if: always() && inputs.mode == 'compare'
         with:
           name: proofspeed-landauer
           path: ${{ runner.temp }}/log/landauer/*.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
+        if: always() && inputs.mode == 'compare'
         with:
           name: proofspeed-stones
           path: ${{ runner.temp }}/log/stones/*.json

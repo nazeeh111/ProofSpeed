@@ -1,0 +1,29 @@
+{
+  "base": 519,
+  "built": 519,
+  "commit": "368b3cb70f32df450b9efa6e7184065e2e62cea1",
+  "complete": true,
+  "contract": {
+    "main_sha256": "40da180aea415129d3f2c2f374c6ba4606be91a199871efc84a1d19a67a17c6d",
+    "statements_sha256": "79ef7ca776e42abe1f46caee13ea09bd19f1e2d0b1620d8d5d200258f33b47bf",
+    "theorems": {
+      "LFunction_eq_zero_re": "DirichletLZerosOnLine",
+      "LFunction_eq_zero_re_of_isPrimitive": "PrimitiveDirichletLZerosOnLine",
+      "LFunction_ne_zero_of_half_lt_re": "DirichletLNonvanishingRightOfHalf",
+      "riemannHypothesis": "RiemannHypothesis",
+      "riemannZeta_eq_zero_re": "RiemannZetaZerosOnLine"
+    }
+  },
+  "downstream_including_target": 284,
+  "edition": "grh",
+  "objects_bytes": 585361701,
+  "objects_sha256": "70cb4cae617f4ab6bae0ff40d2f4b174d74c701d7e96f20d88f240e8d000df4f",
+  "recipe": "base",
+  "source_run": "48946174132",
+  "state_sha256": "cd2a3a6d32a7c6ebdcd987ec6ff8738cdd1c60f93721352f11a26d85f111ab38",
+  "target": "Lib.General.Geometry.LineBundles",
+  "total": 803,
+  "transformation": null,
+  "upstream": "72fead102f663d5c7a407964a13dc0cf9d977207",
+  "wall_seconds": 3238.49
+}
