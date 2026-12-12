@@ -32,7 +32,7 @@ class PublicEvidence(unittest.TestCase):
                     self.assertEqual(receipt["build_run"], key)
 
     def test_local_links(self):
-        for document in [ROOT / "README.md", *(ROOT / "docs").glob("*.md"), *(ROOT / "bench").rglob("*.md")]:
+        for document in [*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md"), *(ROOT / "bench").rglob("*.md")]:
             for dest in re.findall(r"\]\(([^)]+)\)", document.read_text()):
                 if dest.startswith(("https:", "http:", "mailto:", "#")):
                     continue

@@ -129,5 +129,5 @@ theorem twice : 21 + 21 = 42 := by decide
   Lean elaboration and Lake can execute code. See the [trust boundary](docs/contract.md)
   and [supported layouts](docs/cli.md#toolchain-and-project-limits).
 
-[Apache 2.0](LICENSE) · [Notices](NOTICE). Input projects retain their
+[Contributing and running tests](CONTRIBUTING.md) · [Apache 2.0](LICENSE) · [Notices](NOTICE). Input projects retain their
 licenses. The checked packages include their own attribution and original source.
