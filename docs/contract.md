@@ -144,6 +144,20 @@ local environment from the external imports for each alternative. This
 matters because a successful name and type inventory alone would say
 nothing about whether the modified proof terms check.
 
+### The same theorem in two sibling files
+
+[Lean can generate the same theorem in different files](https://github.com/leanprover/lean4/blob/eb6cafb7290e8bd5f2937522d8d804f58f02bafc/src/Lean/Environment.lean#L2249-L2286).
+Ordinary replay may reuse the first theorem. Whole-project replay checks
+an additional copy against the same type under a fresh name in a throwaway
+kernel environment. It counts that check and includes dependencies of the
+additional body in the axiom audit. The temporary name cannot appear in any
+subsequent module. Mismatched interfaces, conflicting local references,
+recursive copies and duplicate non-theorems are rejected. This handling is
+specific to replay of sibling modules. The compiler still rejects a local
+declaration shadowing a direct or transitive import.
+[The regression fixture](../tests/duplicates.py) also puts an admission
+only in the second copy and requires rejection.
+
 ## What to trust
 
 Use trusted checkouts, build directories, plugins, hints, consumers, toolchain

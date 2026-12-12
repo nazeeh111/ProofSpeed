@@ -58,8 +58,10 @@ bin/proofspeed replay-tree checked/Counts Bench.Counts --trace Counts.edges \
 
 The probe follows compiled module headers, loads the external dependencies
 once and calls Lean's stock replay on each local module in dependency
-order. It rejects shadowed declarations, checks the entire local graph for
-unapproved axioms and records each source digest from the Lake trace. The
+order. It rejects shadowed definitions and incompatible theorem copies.
+When siblings generate the same theorem, the probe checks the additional
+body separately and audits all of its dependencies. It records each
+local source digest from the Lake trace. The
 kernel total is the sum of the replay calls. The separate process time
 also includes reading objects, external imports and auditing dependencies.
 Use `survey` for resumable, detailed source profiles. Each `replay-tree`

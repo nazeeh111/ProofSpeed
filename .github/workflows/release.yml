@@ -33,6 +33,14 @@ jobs:
         run: python3 tests/contracts.py
       - name: Test import graphs and checkpoint reuse
         run: python3 tests/layout.py
+      - name: Check repeated theorems and reject a hidden admission
+        run: |
+          if ! python3 tests/duplicates.py > "$RUNNER_TEMP/duplicates.log" 2>&1; then
+            cat "$RUNNER_TEMP/duplicates.log"
+            python3 -c 'import pathlib,sys; print("::error title=Repeated theorem::" + pathlib.Path(sys.argv[1]).read_text()[-2200:].replace("%", "%25").replace("\n", "%0A"))' "$RUNNER_TEMP/duplicates.log"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/duplicates.log"
       - name: Recheck original after a failed candidate or hint
         run: python3 tests/fallback.py
       - name: Reject a faster proof with a larger axiom set

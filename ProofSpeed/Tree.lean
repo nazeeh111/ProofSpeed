@@ -60,6 +60,42 @@ private def traceUses (env : Kernel.Environment) (locals : Array Name)
         if allowed.contains dep then pending := pending.push dep
   return Json.mkObj (found.toList.map fun (n, uses) => (n.toString, namesJson uses))
 
+/-- Sibling modules may independently generate the same theorem (for
+    example a congruence lemma). Lean's standard replay can reuse a
+    previous theorem of the same type. Check the additional proof too.
+    Reject shadowing of definitions and ambiguity in local dependency
+    tracing. This never changes the environment used for later modules. -/
+private def repeatedProofs (env : Kernel.Environment) (input : Input)
+    (locals : Std.HashSet Name) : IO (Array TheoremVal × Array Name) := do
+  let mut copies := #[]
+  let mut dependencies := #[]
+  for ci in input.data.constants do
+    let some prior := env.find? ci.name | continue
+    let .thmInfo value := ci | throw (IO.userError s!"duplicate non-theorem {ci.name}")
+    unless sameDeclaration prior ci do
+      throw (IO.userError s!"incompatible repeated declaration {ci.name}")
+    let old := prior.getUsedConstantsAsSet
+    let deps := ci.getUsedConstantsAsSet
+    if deps.contains ci.name then
+      throw (IO.userError s!"recursive repeated theorem {ci.name}")
+    for dep in deps do
+      if locals.contains dep && !old.contains dep then
+        throw (IO.userError s!"ambiguous dependency of {ci.name} on {dep}")
+      dependencies := dependencies.push dep
+    for dep in old do
+      if locals.contains dep && !deps.contains dep then
+        throw (IO.userError s!"ambiguous dependency of {ci.name} on {dep}")
+    copies := copies.push value
+  return (copies, dependencies)
+
+private def checkCopies (env : Kernel.Environment) (copies : Array TheoremVal) : IO Unit := do
+  for value in copies do
+    let name := Name.str value.name "_proofSpeedDuplicate"
+    if (env.find? name).isSome then throw (IO.userError s!"audit name collision {name}")
+    let decl := Declaration.thmDecl {value with name, all := [name]}
+    let .ok _ := env.addDeclCore 0 0 decl none |
+      throw (IO.userError s!"kernel rejected repeated proof {value.name}")
+
 /-- This is a measurement of actual local replay. It neither issues an
     optimization verdict nor replaces paired, module-level comparison. -/
 def replay (home : System.FilePath) (root : Name) (requested : List String) : IO Json := do
@@ -76,16 +112,23 @@ def replay (home : System.FilePath) (root : Name) (requested : List String) : IO
   let t₂ ← IO.monoNanosNow
   let mut modules := #[]
   let mut allRoots := #[]
+  let locals : Std.HashSet Name := .ofArray (idx.localFiles.flatMap fun pair => pair.2.data.constNames)
+  let mut copiesChecked := 0
+  let mut extraDeps := #[]
   let mut kernel := 0
   let mut work := 0
   let mut count := 0
   for (name, input) in idx.localFiles do
     if imported.contains name then
       throw (IO.userError s!"local module {name} was loaded with external imports")
-    checkInput env input
+    checkInput base.toKernelEnv input
+    let (copies, extra) ← repeatedProofs env input locals
+    extraDeps := extraDeps ++ extra
+    copiesChecked := copiesChecked + copies.size
     let start ← IO.monoNanosNow
     let alloc ← IO.getNumHeartbeats
     env ← env.replay input.constants
+    checkCopies env copies
     let beats := (← IO.getNumHeartbeats) - alloc
     let duration := (← IO.monoNanosNow) - start
     let names := roots input
@@ -98,14 +141,16 @@ def replay (home : System.FilePath) (root : Name) (requested : List String) : IO
       ("replayed", toJson names.size), ("replay_commands", toJson (replayCommands input)),
       ("kernel_ns", toJson duration), ("kernel_allocations", toJson beats)])
   let t₃ ← IO.monoNanosNow
-  let graph ← closure env allRoots
+  let auditRoots := allRoots ++ extraDeps
+  let graph ← closure env auditRoots
   let uses ← traceUses env allRoots rootInput requested
   let mut used : NameSet := {}
-  for n in allRoots do
+  for n in auditRoots do
     for ax in graph.axioms.getD n {} do used := used.insert ax
   let t₄ ← IO.monoNanosNow
   return Json.mkObj [
     ("root", toJson root.toString), ("modules", .arr modules), ("count", toJson count),
+    ("rechecked_duplicates", toJson copiesChecked),
     ("replayed", toJson allRoots.size), ("external_modules", toJson base.header.moduleNames.size),
     ("read_ns", toJson (t₁ - t₀)), ("import_ns", toJson (t₂ - t₁)),
     ("kernel_ns", toJson kernel), ("kernel_allocations", toJson work),
