@@ -7,8 +7,9 @@ from pathlib import Path
 from . import __version__
 from .compiler import build_package, explain, profile
 from .package import rollback
-from .project import Project
-from .run import Rejected, save
+from .project import Project, path_entry
+from .verify import verify
+from .run import Rejected, read, save
 
 
 def positive(s):
@@ -37,9 +38,15 @@ def parser():
     c.add_argument("--engine", action="append", choices=["nanoda", "lean4lean", "leanchecker"],
                    help="repeat to require multiple checkers (default nanoda and leanchecker)")
     c.add_argument("--repeat", type=positive, default=3)
+    c.add_argument("--hints", type=Path, help="trusted JSON map of theorem names to candidate Lean proof terms")
     c.add_argument("--only", action="append", help="target a fully qualified theorem name")
     c.add_argument("--pass", dest="passes", action="append", choices=["share", "symmetry", "lemma", "decide", "certificate"])
     c.add_argument("--require-change", action="store_true", help="exit 2 on a safe fallback")
+    v = sub.add_parser("verify", parents=[common], help="rebuild a package against a trusted original")
+    v.add_argument("package", type=Path)
+    v.add_argument("--check", type=Path, help="additional consumer statements under the target import")
+    v.add_argument("--engine", action="append", choices=["nanoda", "lean4lean", "leanchecker"])
+    v.add_argument("--json", type=Path)
     r = sub.add_parser("rollback", help="restore the original proof file in an emitted package")
     r.add_argument("package", type=Path)
     return cli
@@ -51,8 +58,17 @@ def main(argv=None):
         if args.command == "rollback":
             print("Restored original" if rollback(args.package) else "Already original")
             return 0
+        work = (args.work or args.project / ".proofspeed").resolve()
+        path_entry(work)
         project = Project(args.project, args.module, args.timeout)
-        work = (args.work or project.path / ".proofspeed").resolve()
+        if args.command == "verify":
+            data = verify(project, args.package, work, args.engine or ["nanoda", "leanchecker"], args.check)
+            if args.json:
+                save(args.json, data)
+            print(f"Verified {args.module} with {len(data['axioms'])} public theorem roots")
+            for name, axioms in data["axioms"].items():
+                print(f"  {name}  {', '.join(axioms) or 'axiom-free'}")
+            return 0
         if args.command == "profile":
             data, hit = profile(project, work, fresh=args.fresh)
             p = data["profile"]
@@ -62,8 +78,11 @@ def main(argv=None):
             if args.json:
                 save(args.json, data)
             return 0
+        if args.hints and (args.only or args.passes):
+            raise Rejected("hints", "--hints selects whole proofs and cannot be combined with --pass or --only")
         result = build_package(project, args.out, work, engines=args.engine or ["nanoda", "leanchecker"],
-                               repeats=args.repeat, consumer=args.check, only=args.only, passes=args.passes)
+                               repeats=args.repeat, consumer=args.check, only=args.only, passes=args.passes,
+                               hints=read(args.hints) if args.hints else None)
         if result["accepted"]:
             print(f"Accepted {len(result['contract']['changed'])} changed proofs in {args.out}")
             return 0

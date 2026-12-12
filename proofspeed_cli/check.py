@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 from statistics import median
 
-from .project import Project, Build
+from .project import PINS, Project, Build
 from .run import Rejected, save, sha
 
 FOUNDATIONS = ["Classical.choice", "Quot.sound", "propext"]
@@ -36,18 +36,33 @@ def public_roots(profile: dict) -> list[str]:
 
 def verify_export(path: Path, roots: list[str], version: str):
     """Check that publication roots are present, without retaining expression records."""
+    try:
+        return _export_metadata(path, roots, version)
+    except (ValueError, OSError, KeyError, AttributeError, TypeError, IndexError) as exc:
+        raise Rejected("export", "malformed or unreadable Lean export") from exc
+
+
+def _export_metadata(path, roots, version):
     names = {0: ""}
     found = set()
-    count = 0
+    count = total = 0
+    wanted = set(roots)
     with path.open("rb") as stream:
         meta = json.loads(next(stream, b"{}")).get("meta", {})
-        if meta.get("lean", {}).get("version") != version:
+        if (meta.get("lean", {}).get("version") != version
+                or meta["lean"].get("githash") != PINS[version]
+                or meta.get("format", {}).get("version") != "3.1.0"):
             raise Rejected("export", "unexpected export metadata")
         for line in stream:
             # Expression, universe and projection records dominate large exports.
-            if b'"in":' not in line and b'"thm":' not in line:
+            if b'"in":' not in line and not line.startswith(
+                    (b'{"def":', b'{"axiom":', b'{"thm":', b'{"opaque":', b'{"inductive":', b'{"quot":')):
                 continue
             item = json.loads(line)
+            if "inductive" in item:
+                total += sum(len(item["inductive"][k]) for k in ("types", "ctors", "recs"))
+            elif any(k in item for k in ("def", "axiom", "thm", "opaque", "quot")):
+                total += 1
             if "in" in item:
                 key = "str" if "str" in item else "num"
                 part = item[key]
@@ -56,14 +71,14 @@ def verify_export(path: Path, roots: list[str], version: str):
                 names[item["in"]] = prefix + "." + name if prefix else name
             if "thm" in item:
                 name = names[item["thm"]["name"]]
-                if name in roots:
+                if name in wanted:
                     found.add(name)
                 count += 1
     missing = set(roots) - found
     if missing:
         raise Rejected("export", f"missing theorem roots {sorted(missing)[:5]}")
     return {"format": meta["format"]["version"], "bytes": path.stat().st_size,
-            "sha256": sha(path), "theorem_count": count, "roots": roots}
+            "sha256": sha(path), "theorem_count": count, "declaration_count": total, "roots": roots}
 
 
 def tools(project: Project, requested: list[str]):
@@ -90,6 +105,8 @@ def independent(project: Project, build: Build, roots: list[str],
     receipt["export"] = cost
     if validate:
         receipt["export"].update(verify_export(export, roots, project.version))
+    else:
+        receipt["export"].update({"bytes": export.stat().st_size, "sha256": sha(export)})
     config = build.home / "nanoda.json"
     save(config, {"export_file_path": str(export), "permitted_axioms": FOUNDATIONS,
                   "unpermitted_axiom_hard_error": True, "nat_extension": True,
@@ -101,6 +118,10 @@ def independent(project: Project, build: Build, roots: list[str],
         result = validate_log(name, text)
         if name != "leanchecker":
             cost["declarations"] = result
+            if result < len(roots):
+                raise Rejected(name, "checker reports fewer declarations than the required roots")
+            if name == "nanoda" and validate and result != receipt["export"]["declaration_count"]:
+                raise Rejected(name, "checked count differs from the exported declaration count")
         cost["accepted"] = True
         if name == "nanoda":
             # Reporting anomalies must remain visible even when type checking succeeds.
@@ -124,12 +145,27 @@ def paired(project, builds, roots, paths, repeats, save_sample=None):
             order.reverse()
         for name in order:
             result = sample(project, builds[name], roots, paths, validate=(i == 0))
+            if i:
+                first = data[name][0]
+                if result["export"]["sha256"] != first["export"]["sha256"]:
+                    raise Rejected("export", "closure changed between runs")
+                for engine in paths:
+                    if first[engine].get("declarations") != result[engine].get("declarations"):
+                        raise Rejected(engine, "inconsistent checker counts across runs")
             result["round"] = i + 1
             result["position"] = order.index(name) + 1
             data[name].append(result)
             if save_sample:
                 save_sample(data)
     return data
+
+
+def check_changed_export(samples):
+    """Reject claims of a changed proof when both closure exports are identical."""
+    before = samples["original"][0]["export"]["sha256"]
+    after = samples["candidate"][0]["export"]["sha256"]
+    if before == after:
+        raise Rejected("export", "candidate and original closure exports are identical")
 
 
 def regression(before, after):

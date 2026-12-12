@@ -9,10 +9,10 @@ import tempfile
 import time
 
 from . import __version__
-from .check import paired, public_roots, regression, tools
-from .optimize import affected, annotate, apply, proposals
+from .check import check_changed_export, paired, public_roots, regression, tools
+from .optimize import affected, annotate, apply, check_hint_ranges, hinted, proposals
 from .package import emit
-from .project import Project
+from .project import Project, path_entry
 from .plan import plan
 from .search import search
 from .run import Rejected, read, save, sha
@@ -86,7 +86,9 @@ def declaration_map(report):
 
 
 def build_package(project: Project, destination: Path, work: Path, *, engines,
-                  repeats, consumer=None, only=None, passes=None):
+                  repeats, consumer=None, only=None, passes=None, hints=None):
+    path_entry(work.resolve())
+    path_entry(destination.resolve())
     if destination.exists() or destination.is_symlink():
         raise Rejected("output", f"choose a new output path, {destination} exists")
     data = project.file.read_bytes()
@@ -101,13 +103,18 @@ def build_package(project: Project, destination: Path, work: Path, *, engines,
         journal = work / ("run-" + str(time.time_ns()) + ".json")
         print(f"Checking original {project.module}", flush=True)
         original = project.compile(data, run / "original")
+        reference, _ = project.json("baseline", [project.probe, "compare",
+                                                   project.cached_olean, original.olean])
+        if reference["changed"]:
+            raise Rejected("baseline", "recompiled module differs from the pinned Lake build")
+        report["baseline"] = reference
         report["original"] = inspect_source(project, original)
         report["original"]["downstream"] = project.downstream(original, consumer)
         profile = report["original"]["profile"]
         roots = public_roots(profile)
         save(journal, report)
-        edits = proposals(data, profile, only=only, passes=passes)
-        if not passes or "certificate" in passes:
+        edits = hinted(data, profile, hints) if hints is not None else proposals(data, profile, only=only, passes=passes)
+        if hints is None and (not passes or "certificate" in passes):
             extra, report["search"] = search(project, data, profile, run / "discovery",
                                              {e.name for e in edits}, only)
             edits += extra
@@ -133,6 +140,7 @@ def build_package(project: Project, destination: Path, work: Path, *, engines,
                 if built.source.read_bytes() != candidate:
                     raise Rejected("contract", "compiled source changed")
                 report["candidate"] = inspect_source(project, built)
+                check_hint_ranges(edits, report["candidate"]["profile"])
                 if public_roots(report["candidate"]["profile"]) != roots:
                     raise Rejected("contract", "changed public theorem roots")
                 report["candidate"]["downstream"] = project.downstream(built, consumer)
@@ -144,6 +152,7 @@ def build_package(project: Project, destination: Path, work: Path, *, engines,
                     save(journal, report)
                 samples = paired(project, {"original": original, "candidate": built}, roots,
                                  paths, repeats, checkpoint)
+                check_changed_export(samples)
                 report["reasons"] += regression(samples["original"], samples["candidate"])
                 report["accepted"] = not report["reasons"]
             except Rejected as exc:
@@ -153,5 +162,15 @@ def build_package(project: Project, destination: Path, work: Path, *, engines,
         report["declarations"] = declaration_map(report)
         save(journal, report)
         output = candidate if report["accepted"] else data
-        emit(project, report, data, output, destination, consumer)
+        try:
+            emit(project, report, data, output, destination, built if report["accepted"] else original, consumer)
+        except Rejected as exc:
+            if not report["accepted"]:
+                raise
+            report["accepted"] = False
+            report["reasons"].append(f"{exc.stage} failed while verifying the emitted package")
+            report["declarations"] = declaration_map(report)
+            print(str(exc), flush=True)
+            emit(project, report, data, data, destination, original, consumer)
+        save(journal, report)
     return report

@@ -1,0 +1,15 @@
+by
+  -- ProofSpeed adaptation of the compact GRH proof. Keep the original
+  -- conversion, but share the affine map across the entire witness.
+  let φ : Γ(ProjSpace ι, (hyperplaneBundle ι).opens i) ⟶ A :=
+    (basicOpenIsoAway _ _ (X_mem_homogeneousSubmodule i) .refl).2 ≫ ofHom
+      ((awayLift (eval₂Hom (castRingHom _) v) (X i) (by simpa)).comp (algebraMap ..))
+  let x : Spec A ⟶ ProjSpace ι := Spec.map φ ≫ (isAffineOpen_chart i).fromSpec
+  refine ⟨lift x b, lift_snd x b, ?_⟩
+  rw [IsHomogCoords.pull_iff, lift_fst]
+  convert! (isLinearSystem_hyperplaneBundle.2 (landsIn_fromSpec
+    (isAffineOpen_chart i) (Spec.map φ))).smul h
+  ext
+  dsimp [hyperplaneBundle, coordRatio, φ, x]
+  erw [ofSection_map_fromSpec, comp_apply, Iso.hom_inv_id_apply,
+    awayLift_mk (v := h.unit.2), mul_left_comm] <;> simp

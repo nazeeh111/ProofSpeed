@@ -5,7 +5,7 @@ on:
       scope:
         description: Modules to measure in both editions
         type: choice
-        options: [sample, full]
+        options: [sample, full, geometry]
         default: sample
 permissions:
   contents: read
@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        edition: [grh, grh-compact]
+        edition: ${{ fromJSON(inputs.scope == 'geometry' && '["grh-compact"]' || '["grh","grh-compact"]') }}
     env:
       EDITION: ${{ matrix.edition }}
       SCOPE: ${{ inputs.scope }}
@@ -55,7 +55,11 @@ jobs:
           ulimit -s unlimited
           project="$RUNNER_TEMP/upstream/$EDITION"
           extra=()
-          if [[ "$SCOPE" == full ]]; then
+          if [[ "$SCOPE" == geometry ]]; then
+            (cd "$project" && lake build +Lib.General.Geometry.ProjectiveSpace)
+            python3 bench/geometry/experiment.py "$project" results
+            exit
+          elif [[ "$SCOPE" == full ]]; then
             (cd "$project" && /usr/bin/time -v lake build Main)
             extra=(--full --repeat 1)
           else
@@ -63,7 +67,7 @@ jobs:
           fi
           python3 bench/grh.py "$project" results "${extra[@]}"
       - name: Publish receipts
-        if: always()
+        if: always() && inputs.scope != 'geometry'
         run: python3 bench/summary.py results
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()

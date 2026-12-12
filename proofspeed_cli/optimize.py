@@ -136,3 +136,38 @@ def affected(profile: dict, names: set[str]):
                 found.add(d["name"])
         if len(found) == old:
             return sorted(found)
+
+
+def hinted(data, profile, hints):
+    """Accept only whole terms for existing, user-named theorem bodies."""
+    if not isinstance(hints, dict) or not hints:
+        raise Rejected("hints", "expected a nonempty JSON object of theorem names to Lean terms")
+    rows = {r["name"]: r for r in profile["declarations"]}
+    edits = []
+    for name, term in hints.items():
+        row = rows.get(name)
+        if (not row or not row.get("span") or row["kind"] != "theorem"
+                or row["internal"] or row["private"]):
+            raise Rejected("hints", f"not a supported public theorem body: {name}")
+        if not isinstance(term, str) or not term.strip():
+            raise Rejected("hints", f"missing proof term for {name}")
+        if re.search(r"\b(?:sorry|admit|sorryAx|native_decide|ofReduceBool|trustCompiler|"
+                     r"axiom|set_option|run_tac|unsafe|implemented_by|extern)\b", term):
+            raise Rejected("hints", f"unsupported directive or trust shortcut in {name}")
+        a, b = row["span"]["body_start"], row["span"]["body_end"]
+        edits.append(Edit(name, a, b, term.strip(), "hint", "user-supplied proof term"))
+    return edits
+
+
+def check_hint_ranges(edits, profile):
+    """Reject any hint that also parsed as another declaration or command."""
+    spans = {r["name"]: r.get("span") for r in profile["declarations"]}
+    delta = 0
+    for edit in sorted(edits, key=lambda e: e.start):
+        size = len(edit.replacement.encode())
+        if edit.rule == "hint":
+            span = spans.get(edit.name)
+            if not span or (span["body_start"], span["body_end"]) != (
+                    edit.start + delta, edit.start + delta + size):
+                raise Rejected("hints", f"replacement for {edit.name} must be exactly one term")
+        delta += size - (edit.end - edit.start)

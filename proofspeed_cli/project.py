@@ -22,6 +22,14 @@ def module_path(name: str) -> Path:
     return Path(*name.split("."))
 
 
+def path_entry(path: Path) -> str:
+    # A colon in a POSIX filename splits an entry in Lean's module search path.
+    # Falling through to the old build would silently check the wrong proof.
+    if os.pathsep in str(path) or "\n" in str(path) or "\r" in str(path):
+        raise Rejected("path", "a Lean search root cannot contain a path separator or newline")
+    return str(path)
+
+
 def safe_file(root: Path, rel: Path) -> Path:
     path = root / rel
     if rel.is_absolute() or ".." in rel.parts or path.resolve() != path or not path.is_file():
@@ -44,14 +52,24 @@ def pins(project: Path) -> tuple[str, dict]:
     return version, lake
 
 
+def library(lake, module):
+    candidates = []
+    for lib in lake.get("lean_lib", []):
+        roots = lib.get("roots", [lib["name"]])
+        for root in roots:
+            if module == root or module.startswith(root + "."):
+                candidates.append((len(root), lib))
+    if not candidates:
+        return {}
+    return max(candidates, key=lambda item: item[0])[1]
+
+
 def options(lake: dict, module: str) -> tuple[list[str], list[str], Path]:
-    packages = [x for x in lake.get("lean_lib", [])
-                if x.get("name") == module.split(".")[0] or module in x.get("roots", [])]
-    lib = packages[0] if packages else {}
+    lib = library(lake, module)
     src = Path(lake.get("srcDir", ".")) / lib.get("srcDir", ".")
     if src.is_absolute() or ".." in src.parts:
         raise Rejected("input", "source root lies outside the package")
-    flags, args = [], []
+    flags, args = [], {}
     for record in [lake, lib]:
         for flag in record.get("moreLeanArgs", []):
             if not re.fullmatch(r"--tstack=\d+", flag):
@@ -63,11 +81,15 @@ def options(lake: dict, module: str) -> tuple[list[str], list[str], Path]:
                 if isinstance(value, dict):
                     visit(value, name + ".")
                 elif isinstance(value, (bool, int)) and value >= 0:
-                    args.append(f"{name}={str(value).lower()}")
+                    if not MODULE.fullmatch(name) or name in {
+                        "debug.skipKernelTC", "debug.terminalTacticsAsSorry", "debug.proofAsSorry"
+                    }:
+                        raise Rejected("options", f"unsupported Lean option {name}")
+                    args[name] = str(value).lower()
                 else:
                     raise Rejected("options", f"unsupported Lean option {name}")
         visit(record.get("leanOptions", {}))
-    return flags, args, src
+    return flags, [f"{k}={v}" for k, v in args.items()], src
 
 
 @dataclass
@@ -89,6 +111,7 @@ class Build:
 class Project:
     def __init__(self, path: Path, module: str, timeout: int, *, build=True):
         self.path = path.resolve()
+        path_entry(self.path)
         self.module = module
         self.rel = module_path(module)
         self.version, self.lake = pins(self.path)
@@ -101,6 +124,7 @@ class Project:
         self.pin_hashes = {k: sha(self.path / k) for k in
                            ["lean-toolchain", "lakefile.toml", "lake-manifest.json"]}
         sysroot = Path(self.run("toolchain", ["lean", "--print-prefix"])[0].strip())
+        path_entry(sysroot)
         self.bin = sysroot / "bin"
         self.env["PATH"] = str(self.bin) + os.pathsep + self.env["PATH"]
         version = self.run("toolchain", [self.bin / "lean", "--version"])[0].strip()
@@ -118,7 +142,38 @@ class Project:
         self.env["LEAN_PATH"] = os.pathsep.join(
             str((self.path / p).resolve()) for p in paths.split(os.pathsep) if p)
         self.verify_pins()
+        self.check_dependencies()
         self.cached_olean = self.path / ".lake/build/lib/lean" / self.rel.with_suffix(".olean")
+        if build and self.traced_source(module) != self.file:
+            raise Rejected("input", "configured source differs from the source built by Lake")
+
+    def traced_source(self, module):
+        """Tie the input file to Lake's actual producer, including library srcDir."""
+        rel = module_path(module)
+        trace = self.path / ".lake/build/lib/lean" / rel.with_suffix(".trace")
+        flags, args, src = options(self.lake, module)
+        expected = safe_file(self.path, src / rel.with_suffix(".lean"))
+        if not trace.is_file():
+            raise Rejected("input", f"missing build trace for local module {module}")
+        actual = [Path(item[0]) for item in read(trace).get("inputs", [])
+                  if isinstance(item, list) and item and isinstance(item[0], str)
+                  and item[0].endswith(".lean")]
+        if len(actual) != 1 or (self.path / actual[0]).resolve() != expected:
+            raise Rejected("input", f"ambiguous Lake source for {module}")
+        return expected
+
+    def check_dependencies(self):
+        manifest = read(self.path / "lake-manifest.json")
+        if manifest.get("packagesDir", ".lake/packages") != ".lake/packages":
+            raise Rejected("pin", "custom package directories are not supported")
+        for dep in manifest["packages"]:
+            if not re.fullmatch(r"[a-zA-Z0-9_.-]+", dep["name"]) or dep["name"] in {".", ".."}:
+                raise Rejected("pin", "invalid package name")
+            folder = self.path / ".lake/packages" / dep["name"]
+            actual, _ = self.run("pin", ["git", "rev-parse", "HEAD"], cwd=folder)
+            if actual.strip() != dep["rev"]:
+                raise Rejected("pin", f"checked out revision differs for {dep['name']}")
+            self.run("pin", ["git", "diff", "--quiet", "HEAD", "--"], cwd=folder)
 
     def verify_pins(self):
         if any(sha(self.path / k) != h for k, h in self.pin_hashes.items()):
@@ -154,13 +209,15 @@ class Project:
         """
         base = self.path / ".lake/build/lib/lean"
         overlay = lib
+        if len(self.rel.parts) == 1 and (base / self.rel).is_dir():
+            (overlay / self.rel).symlink_to(base / self.rel, target_is_directory=True)
         for index, part in enumerate(self.rel.parts[:-1]):
             base, overlay = base / part, overlay / part
             if not base.is_dir():
                 continue
             next_part = self.rel.parts[index + 1]
             for entry in base.iterdir():
-                if entry.name == next_part:
+                if entry.name == next_part and index + 2 < len(self.rel.parts):
                     continue
                 if index + 2 == len(self.rel.parts) and entry.name.startswith(next_part + "."):
                     continue
@@ -169,6 +226,8 @@ class Project:
                     (overlay / entry.name).symlink_to(entry, target_is_directory=entry.is_dir())
 
     def compile(self, source: bytes, dest: Path) -> Build:
+        dest = dest.resolve()
+        path_entry(dest)
         src = dest / "src"
         lib = dest / "lib"
         path = src / self.rel.with_suffix(".lean")
@@ -184,7 +243,17 @@ class Project:
                              *["-D" + a for a in self.args], "-R", src, "-o", obj, path])
         if not obj.is_file() or "declaration uses 'sorry'" in log:
             raise Rejected("compile", "no object emitted or Lean reported an admission")
+        self.require_resolution(self.module, obj, env, dest)
         return Build(dest, path, obj, env, cost)
+
+    def require_resolution(self, module, obj, env, home):
+        """Ask Lean which olean a consumer of this build will actually open."""
+        probe = home / "ResolveImport.lean"
+        probe.write_text(f"import {module}\n", encoding="utf8")
+        log, _ = self.run("resolve", [self.bin / "lean", "--deps", probe], env=env, cwd=home)
+        files = {(home / f).resolve() for f in log.splitlines() if f.endswith(".olean")}
+        if obj.is_symlink() or not obj.is_file() or obj.resolve() not in files:
+            raise Rejected("resolve", "Lean did not select the exact staged object")
 
     def profile(self, build: Build):
         data, cost = self.json("profile", [self.probe, "profile", build.olean], env=build.env)
