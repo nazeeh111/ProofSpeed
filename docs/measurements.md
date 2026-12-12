@@ -262,7 +262,62 @@ exits at this stage, before producing a candidate. The benchmark records
 this as inapplicable. No candidate size, timing or failed kernel check
 is inferred from it.
 
-### Additional arithmetic proofs
+## Separate transfer study
+
+We [pinned three more projects](https://github.com/nazeeh111/ProofSpeed/commit/973c5276c5c8dc8e82c5e6869f949b32246d535f)
+and [fixed their consumers and controls](https://github.com/nazeeh111/ProofSpeed/commit/db919e640e4c466e39f5146968f3ab7906111619)
+before running the compiler. This [targeted study](../bench/SPLIT.md#transfer-to-three-additional-repositories)
+favored standalone files with more occurrences of `omega`. It is separate
+from the primary three held-out projects. All three modules were compiled
+from their exact upstream source on Lean 4.36.0. Binomial and Resolution
+were ports from earlier toolchains.
+
+| File | Entries | Diagnostic theorems | Eligible tactic sites | Baseline Lean kernel | Lean4Lean | Nanoda |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | 204 | 151 | 9 | 467.81 ms | 1,422.11 ms | 674.21 ms |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | 34 | 21 | 0 | 52.78 ms | 374.64 ms | 178.79 ms |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | 104 | 43 | 1 | 16.63 ms | 361.64 ms | 76.77 ms |
+
+All seven passes were enabled. No candidate survived discovery on any
+of the three files. The table shows medians of five fresh measurements
+of each original. Each emitted fallback built and passed its typed
+consumer. No timing was assigned to an absent candidate. The
+[full comparison index](results.md#transfer-study) includes process time,
+peak RSS, closure export, expression counts and lines for every available
+control.
+
+- In [At-most-one encodings](../results/source-costs/amo.json), the busiest
+  instrumented theorem by allocation count was a helper of
+  [`seqCounter_len`](https://github.com/jascal/thr2-monotone-lower-bound/blob/4c3ea3478b1b79bea3e31b34aa489d9246fa5bad/Bound/Amo.lean#L179-L181).
+  Its 7,208 unfolds included 504 uses of `List.rec`. Searching nine eligible
+  sites yielded no replacement.
+- The [Binomial profile](../results/source-costs/binomial.json) ranks
+  `binom_symm_of_le._proof_1_6` first. The
+  [symmetry proof](https://github.com/siqiliu-tsinghua/tautology/blob/261012c7540673d59a4015371b7618b7573d43da/Tautology/Nat/Binomial.lean#L108-L133)
+  uses recursive equations. The editor accepts simple declaration values,
+  so the presence of `omega` alone does not imply an editable tactic site.
+- The [Resolution profile](../results/source-costs/resolution.json) ranks
+  the generated `checkGo.eq_def` first. The
+  [GRH layout tools](../results/transfer-layout/proofspeed-resolution.json)
+  took the file from 234 to 13 lines. Median stock kernel time changed
+  from 16.51 to 16.49 ms. Four compiled theorem bodies changed and the
+  trial failed both the time and allocation requirements.
+
+The [manual edits](../bench/transfer-refactors.json) were separated from
+the earlier refactoring file after collection so the original holdout's
+file digest remains reproducible. The [test](../tests/test_transfer.py)
+reconstructs the exact combined bytes used in the run. For Binomial,
+both the manual and tactic-tool changes checked, but neither met the
+kernel threshold. For Resolution the tactic tool changed three proofs
+and missed the threshold.
+
+Reproduce the main comparisons with
+`python3 bench/compare.py amo --work .work/amo --out .work/amo-results --repeat 5`.
+Use `binomial` and `resolution` with new directories for the other two.
+The hosted comparison accepts `cohort=transfer` and `suite=all`. The
+separate source-compaction workflow accepts each case name as its mode.
+
+## Additional arithmetic proofs
 
 Four [additional arithmetic files](../results/exploratory/) from one OEIS
 repository are exploratory. A000224 had no matches. A008578's eight

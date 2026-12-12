@@ -1,0 +1,147 @@
+{
+  "data": {
+    "blocks": {
+      "golf": {
+        "measurements": {
+          "case": "binomial",
+          "failed_process": {
+            "exit_code": 1,
+            "peak_rss_bytes": 104226816,
+            "system_ns": 16841000,
+            "user_ns": 69552000,
+            "wall_ns": 86425902
+          },
+          "kind": "golf",
+          "layout": {
+            "candidate": "b6ff69b1705825b341ce18849d28684e048418e081fd9cc20ff46fbab3cacc1e",
+            "lean_parser": "4.35.0",
+            "lines": 51,
+            "normalized_parse": true,
+            "original": "41d930d07f395b5d72729e1112ae46a5de5cf4ba0c95d4d4fb7b4ed5cfa7d820",
+            "pack": "aggressive",
+            "pin": {
+              "rev": "18efe4cdfb90f3a4d895aca766377f3c61f831dc",
+              "url": "https://github.com/user8485720/grh-golf-entry.git"
+            },
+            "size": 3224
+          },
+          "original": {
+            "axioms": [
+              "Quot.sound",
+              "propext"
+            ],
+            "closure_count": 1532,
+            "compile": {
+              "exit_code": 0,
+              "peak_rss_bytes": 511758336,
+              "system_ns": 61250000,
+              "user_ns": 380557000,
+              "wall_ns": 441103155
+            },
+            "consumer": {
+              "process": {
+                "exit_code": 0,
+                "peak_rss_bytes": 483516416,
+                "system_ns": 61198000,
+                "user_ns": 111362000,
+                "wall_ns": 172525587
+              },
+              "sha256": "58d38d7fba10bac649af37449c656b3d480a3f9b219683cafaffea420a6cad14"
+            },
+            "declarations": 34,
+            "frontend": {
+              "elaboration_ns": 262372272,
+              "header_ns": 878487,
+              "load_ns": 98040263,
+              "process": {
+                "exit_code": 0,
+                "peak_rss_bytes": 505143296,
+                "system_ns": 75125000,
+                "user_ns": 406829000,
+                "wall_ns": 480055938
+              }
+            },
+            "source": {
+              "bytes": 6703,
+              "lines": 192,
+              "olean_bytes": 258056,
+              "sha256": "41d930d07f395b5d72729e1112ae46a5de5cf4ba0c95d4d4fb7b4ed5cfa7d820"
+            },
+            "theorem_nodes": 7891,
+            "theorems": 21,
+            "type_nodes": 1312,
+            "unfolds": 16150,
+            "value_nodes": 10530
+          },
+          "stage": "contract",
+          "status": "rejected"
+        },
+        "sha256": "480df1d1b5dcb3bd54c9a07eed752ed03e0821ab6bb483beb48fc7dc07bb9d71"
+      }
+    },
+    "environment": {
+      "cache": {
+        "checkpoint": "not used for acceptance",
+        "imports": "prebuilt",
+        "page_cache": "uncontrolled",
+        "process": "fresh",
+        "threads": 1
+      },
+      "case": "binomial",
+      "commit": "db919e640e4c466e39f5146968f3ab7906111619",
+      "compiler_passes": [
+        "share",
+        "symmetry",
+        "lemma",
+        "decide",
+        "certificate",
+        "ext",
+        "lift"
+      ],
+      "engine_sha256": {
+        "lean4lean": "acbcb1573597b5b14adcd1c61ac77f7e58dde750de5a684768b426260f1509fb",
+        "leanchecker": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+        "nanoda": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8"
+      },
+      "host": {
+        "cpu_count": 4,
+        "machine": "x86_64",
+        "python": "3.12.3",
+        "system": "Linux"
+      },
+      "input": {
+        "adapter": "standalone",
+        "license": "MIT",
+        "module": "Tautology.Nat.Binomial",
+        "repo": "siqiliu-tsinghua/tautology",
+        "rev": "261012c7540673d59a4015371b7618b7573d43da",
+        "sha256": "41d930d07f395b5d72729e1112ae46a5de5cf4ba0c95d4d4fb7b4ed5cfa7d820",
+        "source": "Tautology/Nat/Binomial.lean",
+        "upstream_lean": "4.30.0"
+      },
+      "kernel": "7.0.0-1020-azure",
+      "lean": "4.36.0",
+      "measurement_sha256": "d040ba05dbfc0f6c199ac2cb40e3b39ea66666a9aae67a57eaa09038a26563d7",
+      "module": "Tautology.Nat.Binomial",
+      "performance_guard": "median-and-paired-v1",
+      "pins": {
+        "lake-manifest.json": "44c0559d5139e73cabf818eab3a7824123ad499eaeaa9d337b04b957802d664b",
+        "lakefile.toml": "b8888952cf5f868f3da44702597ace908b6456dfbd80e3e2cf482128b6f53c4e",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      },
+      "proofspeed": "0.1.0",
+      "schema": 1,
+      "workflow_run": "49028709771"
+    }
+  },
+  "job": {
+    "conclusion": "success",
+    "id": 150809027798,
+    "name": "proofspeed-binomial",
+    "ref": "6becc2dbd61f8eb9bcfda19a822755e078a6c9d9"
+  },
+  "reader_run": 49029214169,
+  "repository": "nazeeh111/ProofSpeed",
+  "schema": 1,
+  "source_run": 49028709771
+}

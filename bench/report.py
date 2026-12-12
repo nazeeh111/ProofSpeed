@@ -97,7 +97,8 @@ def ref(file, data):
 
 def control_reason(case, kind, obj, stage):
     """Use a repeated diagnostic only when it covers the same initial trial."""
-    path = BASE / "diagnostics" / (case + ".json")
+    directory = "transfer-diagnostics" if case in COHORT["transfer"] else "diagnostics"
+    path = BASE / directory / (case + ".json")
     if not path.exists():
         return "Stopped at " + stage
     doc = read(path)

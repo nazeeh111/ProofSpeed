@@ -1,0 +1,130 @@
+{
+  "case": "binomial",
+  "decision_sha256": "9581f00f0e9bf4b33fe084ff43357fad3018a5dd7303ad28776bdb831ee13ad4",
+  "profile": {
+    "accepted": false,
+    "affected": 0,
+    "declarations": 34,
+    "diagnosed": 21,
+    "module": "Tautology.Nat.Binomial",
+    "most_allocations": [
+      {
+        "allocations": 94693,
+        "helper": true,
+        "line": null,
+        "most_unfolded": [
+          [
+            "List.rec",
+            252
+          ],
+          [
+            "Int.casesOn",
+            186
+          ],
+          [
+            "List.casesOn",
+            167
+          ]
+        ],
+        "name": "Tautology.Nat.binom_symm_of_le._proof_1_6",
+        "unfolds": 3081,
+        "value_nodes": 1207
+      },
+      {
+        "allocations": 84948,
+        "helper": true,
+        "line": null,
+        "most_unfolded": [
+          [
+            "List.rec",
+            189
+          ],
+          [
+            "Int.casesOn",
+            166
+          ],
+          [
+            "Int.rec",
+            148
+          ]
+        ],
+        "name": "Tautology.Nat.binom_symm_of_le._proof_1_5",
+        "unfolds": 2693,
+        "value_nodes": 1615
+      },
+      {
+        "allocations": 46705,
+        "helper": true,
+        "line": null,
+        "most_unfolded": [
+          [
+            "List.rec",
+            176
+          ],
+          [
+            "List.casesOn",
+            108
+          ],
+          [
+            "Int.casesOn",
+            54
+          ]
+        ],
+        "name": "Tautology.Nat.succ_mul_binom_succ._proof_1_8",
+        "unfolds": 1181,
+        "value_nodes": 681
+      },
+      {
+        "allocations": 44276,
+        "helper": true,
+        "line": null,
+        "most_unfolded": [
+          [
+            "Int.casesOn",
+            106
+          ],
+          [
+            "Int.rec",
+            96
+          ],
+          [
+            "List.rec",
+            90
+          ]
+        ],
+        "name": "Tautology.Nat.succ_mul_binom_succ._proof_1_5",
+        "unfolds": 1571,
+        "value_nodes": 560
+      },
+      {
+        "allocations": 44276,
+        "helper": true,
+        "line": null,
+        "most_unfolded": [
+          [
+            "Int.casesOn",
+            106
+          ],
+          [
+            "Int.rec",
+            96
+          ],
+          [
+            "List.rec",
+            90
+          ]
+        ],
+        "name": "Tautology.Nat.binom_symm_of_le._proof_1_4",
+        "unfolds": 1571,
+        "value_nodes": 560
+      }
+    ],
+    "sites": [],
+    "source_sha256": "41d930d07f395b5d72729e1112ae46a5de5cf4ba0c95d4d4fb7b4ed5cfa7d820",
+    "unfolds": 16150
+  },
+  "reader_commit": "6becc2dbd61f8eb9bcfda19a822755e078a6c9d9",
+  "reader_run": "49029324772",
+  "report_sha256": "5d05ab72a045545cbea6f5bb4e1e21cce478981ada9dc2ef59cc8bc298f39889",
+  "source_run": "49028710271"
+}

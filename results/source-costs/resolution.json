@@ -1,0 +1,130 @@
+{
+  "case": "resolution",
+  "decision_sha256": "e1026bfbb34747282d88d89959231c40b875c578b28e1428de739f0b21b662d5",
+  "profile": {
+    "accepted": false,
+    "affected": 0,
+    "declarations": 104,
+    "diagnosed": 43,
+    "module": "Resolution",
+    "most_allocations": [
+      {
+        "allocations": 14486,
+        "helper": true,
+        "line": null,
+        "most_unfolded": [
+          [
+            "List.rec",
+            36
+          ],
+          [
+            "List.below",
+            17
+          ],
+          [
+            "List.casesOn",
+            12
+          ]
+        ],
+        "name": "Resolution.checkGo.eq_def",
+        "unfolds": 104,
+        "value_nodes": 822
+      },
+      {
+        "allocations": 13839,
+        "helper": false,
+        "line": 165,
+        "most_unfolded": [
+          [
+            "Membership.mem",
+            20
+          ],
+          [
+            "GetElem?.getElem?",
+            8
+          ],
+          [
+            "Resolution.Justify.casesOn",
+            5
+          ]
+        ],
+        "name": "Resolution.checkOne_sound",
+        "unfolds": 90,
+        "value_nodes": 1271
+      },
+      {
+        "allocations": 10290,
+        "helper": false,
+        "line": 193,
+        "most_unfolded": [
+          [
+            "List.rec",
+            12
+          ],
+          [
+            "Resolution.checkGo._f",
+            5
+          ],
+          [
+            "List.casesOn",
+            5
+          ]
+        ],
+        "name": "Resolution.checkGo_sound",
+        "unfolds": 70,
+        "value_nodes": 714
+      },
+      {
+        "allocations": 6390,
+        "helper": true,
+        "line": null,
+        "most_unfolded": [
+          [
+            "List.rec",
+            7
+          ],
+          [
+            "Resolution.checkGo._sparseCasesOn_1",
+            5
+          ],
+          [
+            "List.casesOn",
+            4
+          ]
+        ],
+        "name": "_private.Resolution.0.Resolution.checkGo.match_1.eq_3",
+        "unfolds": 30,
+        "value_nodes": 373
+      },
+      {
+        "allocations": 6173,
+        "helper": true,
+        "line": 165,
+        "most_unfolded": [
+          [
+            "Option.rec",
+            7
+          ],
+          [
+            "Resolution.checkOne._sparseCasesOn_1",
+            6
+          ],
+          [
+            "OfNat.ofNat",
+            2
+          ]
+        ],
+        "name": "_private.Resolution.0.Resolution.checkOne.match_1.eq_2",
+        "unfolds": 21,
+        "value_nodes": 441
+      }
+    ],
+    "sites": [],
+    "source_sha256": "b0a12bdf507b38e7edad9f64d6d1831410e4762f306a64bdfffa128fe8ae7b03",
+    "unfolds": 569
+  },
+  "reader_commit": "6becc2dbd61f8eb9bcfda19a822755e078a6c9d9",
+  "reader_run": "49029324772",
+  "report_sha256": "14b22f09563c75f743962dedb76442d4c54010c6e18a3eafbbdb5a162dde4742",
+  "source_run": "49028710271"
+}

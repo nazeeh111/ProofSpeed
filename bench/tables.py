@@ -5,9 +5,12 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from bench.report import PRETTY, ROOT, catalog, measure
+from bench.report import GROUPS, PRETTY, ROOT, catalog, measure
 from bench.costs import CASES_TO_READ, source_case, validate
 from proofspeed_cli.run import read
+
+
+ORDER = ["GRH", *(GROUPS[k] for k in ("held_out", "follow_up", "transfer", "development", "exploratory"))]
 
 
 def display(value, scale):
@@ -27,8 +30,7 @@ def paired(row, key, scale=1):
 
 def records():
     rows = catalog()
-    order = ["GRH", "Held out", "Large-file follow-up", "Development", "Exploratory"]
-    return sorted(rows, key=lambda x: (order.index(x["group"]), x["case"]))
+    return sorted(rows, key=lambda x: (ORDER.index(x["group"]), x["case"]))
 
 
 def link(row):
@@ -65,12 +67,18 @@ most frequently unfolded constant need not be the most expensive one.
         profile = record["profile"]
         top = profile["most_allocations"][0]
         name = top["name"].split("._proof_")[0].split(".")[-1]
-        label = f"`{name}`" + (" helper" if top["helper"] else "")
-        url = f"https://github.com/{spec['repo']}/blob/{spec['rev']}/{spec['source']}#L{top['line']}"
-        constant, count = top["most_unfolded"][0]
+        url = f"https://github.com/{spec['repo']}/blob/{spec['rev']}/{spec['source']}"
+        if top["line"] is not None:
+            url += f"#L{top['line']}"
+            label = f"`{name}`" + (" helper" if top["helper"] else "") + f", line {top['line']}"
+        else:
+            label = f"`{top['name']}`, no recorded line"
+        reduction = "—"
+        if top["most_unfolded"]:
+            constant, count = top["most_unfolded"][0]
+            reduction = f"`{constant}` × {count:,}"
         text.append(f"| [{PRETTY[case]}](../{path}) | {profile['diagnosed']:,} | {len(profile['sites'])} | "
-                    f"[{label}, line {top['line']}]({url}) | {top['allocations']:,} | {top['unfolds']:,} | "
-                    f"`{constant}` × {count:,} |")
+                    f"[{label}]({url}) | {top['allocations']:,} | {top['unfolds']:,} | {reduction} |")
     return text + ["", "[Interpret the original profiles](measurements.md#where-the-originals-spent-work).", ""]
 
 
@@ -91,7 +99,7 @@ measured inside the Lean process. Timing components overlap.
 
 ## Coverage and decisions
 ''']
-    for group in ["GRH", "Held out", "Large-file follow-up", "Development", "Exploratory"]:
+    for group in ORDER:
         if not any(r["group"] == group for r in rows):
             continue
         text.extend([f"### {group}", "",

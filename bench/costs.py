@@ -12,8 +12,7 @@ from bench.evidence import need
 from bench.receipts import notice
 from proofspeed_cli.run import read, save, sha
 
-CASES_TO_READ = COHORT["held_out"] | COHORT["follow_up"]
-ELIGIBLE = CASES_TO_READ | COHORT["transfer"]
+CASES_TO_READ = COHORT["held_out"] | COHORT["follow_up"] | COHORT["transfer"]
 
 
 def location(entry):
@@ -45,7 +44,7 @@ def extract(report):
 
 def validate(doc, source):
     case = doc["case"]
-    need(case in ELIGIBLE and doc["source_run"] == str(source["source_run"]), "different case or run")
+    need(case in CASES_TO_READ and doc["source_run"] == str(source["source_run"]), "different case or run")
     d = source["data"]["decision"]
     spec = CASES[case]
     src = doc["profile"]
@@ -74,7 +73,7 @@ def source_case(case):
 
 def emit(folder, run, dataset):
     case = dataset.removeprefix("proofspeed-")
-    if case not in ELIGIBLE:
+    if case not in CASES_TO_READ:
         return
     [report] = list(folder.rglob("report.json"))
     decision = folder / "decision.json"

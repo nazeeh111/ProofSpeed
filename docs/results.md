@@ -77,6 +77,26 @@ measured inside the Lean process. Timing components overlap.
 | [Haridis arrangements](../results/large-retry/proofspeed-arrangements.json) | Longer tool budget · tryAtEachStep | — | — | Rejected. Tactic tool reached its 160-minute time limit |
 | [Haridis arrangements](../results/golf/proofspeed-arrangements.json) | Source compaction · GRH layout tools | — | — | Not applicable. Upstream parser rejected the input before compaction |
 
+### Transfer study
+
+| Project | Run and method | Readings per side¹ | Changed bodies in trial | Outcome |
+| --- | --- | ---: | ---: | --- |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · ProofSpeed | 5 / 0 | — | Original retained. No applicable proof-body rewrite |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · Layout only | 5 | 1 | Checked. Kernel replay failed the 5% gain threshold. Kernel allocations did not decrease |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · Same-model refactor | — | — | Rejected. Stopped at contract |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · tryAtEachStep | — | — | Rejected. Stopped at contract |
+| [At-most-one encodings](../results/transfer-layout/proofspeed-amo.json) | Source compaction · GRH layout tools | — | — | Rejected. Stopped at contract |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · ProofSpeed | 5 / 0 | — | Original retained. No applicable proof-body rewrite |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · Layout only | 5 | 0 | Checked. Kernel replay failed the 5% gain threshold. Kernel allocations did not decrease |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · Same-model refactor | 5 | 1 | Checked. Kernel replay failed the 5% gain threshold |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · tryAtEachStep | 5 | 1 | Checked. Kernel replay failed the 5% gain threshold |
+| [Binomial identities](../results/transfer-layout/proofspeed-binomial.json) | Source compaction · GRH layout tools | — | — | Rejected. Stopped at contract |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · ProofSpeed | 5 / 0 | — | Original retained. No applicable proof-body rewrite |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · Layout only | 5 | 0 | Checked. Kernel replay failed the 5% gain threshold. Kernel allocations did not decrease |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · Same-model refactor | — | — | Rejected. Stopped at contract |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · tryAtEachStep | 5 | 3 | Checked. Kernel replay failed the 5% gain threshold. Kernel allocations did not decrease |
+| [Resolution](../results/transfer-layout/proofspeed-resolution.json) | Source compaction · GRH layout tools | 5 | 4 | Checked. Kernel replay failed the 5% gain threshold. Kernel allocations did not decrease |
+
 ### Development
 
 | Project | Run and method | Readings per side¹ | Changed bodies in trial | Outcome |
@@ -126,6 +146,9 @@ most frequently unfolded constant need not be the most expensive one.
 | [Landauer](../results/source-costs/landauer.json) | 19 | 0 | [`popcountPrefix_mono` helper, line 57](https://github.com/mischa-thisness/physproof-system/blob/5d8c7ba274bd4877c326615eb013c3ac647444c2/silicon/PhysProofSoC/LandauerTile.lean#L57) | 25,451 | 863 | `Int.casesOn` × 58 |
 | [Stepping Stones](../results/source-costs/stones.json) | 314 | 4 | [`geometry` helper, line 427](https://github.com/idyllic47/stepping-stones-upper-bound-lean4/blob/565a19388949c3a22f3e039f1e433101ce2cecef/SteppingStones/Core.lean#L427) | 66,667,907 | 3,164,927 | `Int.casesOn` × 297,262 |
 | [Haridis arrangements](../results/source-costs/arrangements.json) | 669 | 6 | [`five_six_lift_add_one`, line 5923](https://github.com/sntntHb/form-20619-haridis-arrangements/blob/d2d76ee28405a79016d5dd455bcf5eeba27a6409/FORM20619Arrangements.lean#L5923) | 444,510 | 673 | `Not` × 176 |
+| [At-most-one encodings](../results/source-costs/amo.json) | 151 | 0 | [`seqCounter_len` helper, line 179](https://github.com/jascal/thr2-monotone-lower-bound/blob/4c3ea3478b1b79bea3e31b34aa489d9246fa5bad/Bound/Amo.lean#L179) | 208,636 | 7,208 | `List.rec` × 504 |
+| [Binomial identities](../results/source-costs/binomial.json) | 21 | 0 | [`Tautology.Nat.binom_symm_of_le._proof_1_6`, no recorded line](https://github.com/siqiliu-tsinghua/tautology/blob/261012c7540673d59a4015371b7618b7573d43da/Tautology/Nat/Binomial.lean) | 94,693 | 3,081 | `List.rec` × 252 |
+| [Resolution](../results/source-costs/resolution.json) | 43 | 0 | [`Resolution.checkGo.eq_def`, no recorded line](https://github.com/yelin-li/schur-s4/blob/9377de19bb794d96d2b0f6f5f8745b0a8c226665/Resolution.lean) | 14,486 | 104 | `List.rec` × 36 |
 
 [Interpret the original profiles](measurements.md#where-the-originals-spent-work).
 
@@ -170,6 +193,16 @@ most frequently unfolded constant need not be the most expensive one.
 | [Haridis arrangements](../results/large/proofspeed-arrangements.json) | Seven passes · ProofSpeed | 2,683.52 → — | 2,882.91 → — | 1,584.67 → — |
 | [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Layout only | 2,698.17 → 2,680.83 | 2,882.72 → 2,855.56 | 1,503.48 → 1,508.33 |
 | [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Same-model refactor | 2,706.28 → 2,705.44 | 2,887.51 → 2,877.62 | 1,528.64 → 1,518.71 |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · ProofSpeed | 467.81 → — | 675.96 → — | 804.30 → — |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · Layout only | 470.91 → 467.56 | 675.69 → 676.07 | 816.24 → 804.98 |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · ProofSpeed | 52.78 → — | 196.56 → — | 501.61 → — |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · Layout only | 52.44 → 52.37 | 193.40 → 193.37 | 508.87 → 502.83 |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · Same-model refactor | 52.13 → 52.14 | 191.69 → 190.23 | 497.94 → 495.04 |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · tryAtEachStep | 52.42 → 52.02 | 193.68 → 191.95 | 502.93 → 500.78 |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · ProofSpeed | 16.63 → — | 214.65 → — | 518.58 → — |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · Layout only | 16.71 → 16.72 | 221.53 → 212.45 | 510.77 → 514.76 |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · tryAtEachStep | 16.78 → 16.85 | 220.48 → 219.94 | 520.87 → 517.93 |
+| [Resolution](../results/transfer-layout/proofspeed-resolution.json) | Source compaction · GRH layout tools | 16.51 → 16.49 | 211.20 → 207.19 | 509.16 → 504.03 |
 | [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 93.65 → 93.38 | 230.18 → 230.77 | 779.10 → 777.82 |
 | [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 115.71 → 115.99 | 278.12 → 277.19 | 937.51 → 941.82 |
 | [Batteries Fin](../results/validation/proofspeed-fin.json) | Validation · ProofSpeed | 121.69 → 122.02 | 293.16 → 296.55 | 996.76 → 994.19 |
@@ -226,6 +259,16 @@ most frequently unfolded constant need not be the most expensive one.
 | [Haridis arrangements](../results/large/proofspeed-arrangements.json) | Seven passes · ProofSpeed | 4,671.86 → — | 2,304.06 → — | 4,250.35 → — |
 | [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Layout only | 4,431.86 → 4,425.45 | 2,155.07 → 2,166.65 | 4,036.53 → 4,012.00 |
 | [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Same-model refactor | 4,456.73 → 4,449.22 | 2,198.04 → 2,197.71 | 4,018.11 → 4,044.06 |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · ProofSpeed | 1,422.11 → — | 674.21 → — | 1,226.63 → — |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · Layout only | 1,519.49 → 1,511.83 | 677.98 → 674.98 | 1,224.05 → 1,243.30 |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · ProofSpeed | 374.64 → — | 178.79 → — | 393.31 → — |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · Layout only | 408.75 → 403.69 | 177.18 → 177.48 | 393.59 → 393.25 |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · Same-model refactor | 402.27 → 398.64 | 174.98 → 175.56 | 387.34 → 387.76 |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · tryAtEachStep | 404.15 → 402.16 | 177.93 → 177.50 | 392.32 → 391.21 |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · ProofSpeed | 361.64 → — | 76.77 → — | 211.65 → — |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · Layout only | 400.38 → 391.80 | 76.51 → 76.90 | 212.70 → 209.67 |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · tryAtEachStep | 398.33 → 399.27 | 77.43 → 77.91 | 212.03 → 213.13 |
+| [Resolution](../results/transfer-layout/proofspeed-resolution.json) | Source compaction · GRH layout tools | 403.25 → 405.55 | 75.43 → 75.76 | 206.76 → 206.56 |
 | [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 440.73 → 442.87 | 521.05 → 524.17 | 1,139.42 → 1,138.47 |
 | [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 546.97 → 538.43 | 620.17 → 630.36 | 1,361.73 → 1,364.81 |
 | [Batteries Fin](../results/validation/proofspeed-fin.json) | Validation · ProofSpeed | 572.70 → 574.78 | 678.02 → 678.13 | 1,460.06 → 1,453.13 |
@@ -296,6 +339,16 @@ most frequently unfolded constant need not be the most expensive one.
 | [Haridis arrangements](../results/large/proofspeed-arrangements.json) | Seven passes · ProofSpeed | 471.50 → — | 456.78 → — | — | 48.69 → — | 162.47 → — | 763.35 → — |
 | [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Layout only | 472.17 → 473.30 | 458.65 → 459.06 | — | 48.83 → 48.89 | 162.46 → 162.48 | 763.38 → 763.36 |
 | [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Same-model refactor | 471.93 → 471.25 | 458.89 → 458.89 | — | 48.88 → 48.82 | 162.52 → 162.47 | 763.47 → 763.48 |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · ProofSpeed | 440.54 → — | 428.16 → — | — | 25.74 → — | 126.45 → — | 733.71 → — |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · Layout only | 439.42 → 439.41 | 427.61 → 426.96 | — | 27.32 → 27.32 | 126.44 → 126.41 | 733.66 → 733.84 |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · ProofSpeed | 436.05 → — | 422.80 → — | — | 24.32 → — | 122.59 → — | 730.38 → — |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · Layout only | 437.29 → 436.00 | 422.35 → 423.07 | — | 24.72 → 24.72 | 122.53 → 122.58 | 730.33 → 730.41 |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · Same-model refactor | 436.74 → 436.17 | 421.94 → 422.21 | — | 24.87 → 24.87 | 122.54 → 122.59 | 730.36 → 730.41 |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · tryAtEachStep | 436.50 → 436.61 | 423.07 → 421.55 | — | 24.87 → 24.87 | 122.60 → 122.60 | 730.46 → 730.43 |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · ProofSpeed | 685.01 → — | 648.77 → — | — | 23.97 → — | 116.55 → — | 974.10 → — |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · Layout only | 684.91 → 684.86 | 648.91 → 649.01 | — | 24.82 → 24.82 | 116.56 → 116.52 | 974.09 → 974.03 |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · tryAtEachStep | 685.35 → 685.12 | 648.75 → 649.27 | — | 25.03 → 25.03 | 116.58 → 116.59 | 974.09 → 974.13 |
+| [Resolution](../results/transfer-layout/proofspeed-resolution.json) | Source compaction · GRH layout tools | 683.98 → 684.29 | 647.64 → 648.41 | — | 24.58 → 24.58 | 116.66 → 116.54 | 974.06 → 974.04 |
 | [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 440.14 → 440.38 | 425.38 → 424.79 | — | 28.23 → 28.23 | 136.43 → 136.45 | 738.27 → 738.27 |
 | [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 441.05 → 441.25 | 426.61 → 426.41 | — | 28.37 → 28.37 | 136.48 → 136.43 | 738.24 → 738.21 |
 | [Batteries Fin](../results/validation/proofspeed-fin.json) | Validation · ProofSpeed | 440.07 → 441.70 | 426.70 → 426.49 | — | 28.45 → 28.45 | 136.44 → 136.44 | 738.22 → 738.20 |
@@ -363,6 +416,21 @@ most frequently unfolded constant need not be the most expensive one.
 | [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · tryAtEachStep | 7,909 → — | 417,991 → — | 566,843 → — | 597,957 → — |
 | [Haridis arrangements](../results/large-retry/proofspeed-arrangements.json) | Longer tool budget · tryAtEachStep | 7,909 → — | 417,991 → — | 566,843 → — | 597,957 → — |
 | [Haridis arrangements](../results/golf/proofspeed-arrangements.json) | Source compaction · GRH layout tools | 7,909 → — | 417,991 → — | 566,843 → — | 597,957 → — |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · ProofSpeed | 440 → — | 17,310 → — | 57,012 → — | 59,534 → — |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · Layout only | 440 → 374 | 17,310 → 16,961 | 57,012 → 57,012 | 59,534 → 59,534 |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · Same-model refactor | 440 → — | 17,310 → — | 57,012 → — | 59,534 → — |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · tryAtEachStep | 440 → — | 17,310 → — | 57,012 → — | 59,534 → — |
+| [At-most-one encodings](../results/transfer-layout/proofspeed-amo.json) | Source compaction · GRH layout tools | 440 → 91 | 17,310 → 13,564 | 57,012 → — | 59,534 → — |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · ProofSpeed | 192 → — | 6,703 → — | 7,891 → — | 10,530 → — |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · Layout only | 192 → 170 | 6,703 → 6,681 | 7,891 → 7,891 | 10,530 → 10,530 |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · Same-model refactor | 192 → 189 | 6,703 → 6,719 | 7,891 → 7,835 | 10,530 → 10,474 |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · tryAtEachStep | 192 → 192 | 6,703 → 6,721 | 7,891 → 7,889 | 10,530 → 10,528 |
+| [Binomial identities](../results/transfer-layout/proofspeed-binomial.json) | Source compaction · GRH layout tools | 192 → 51 | 6,703 → 3,224 | 7,891 → — | 10,530 → — |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · ProofSpeed | 234 → — | 8,735 → — | 7,433 → — | 9,912 → — |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · Layout only | 234 → 198 | 8,735 → 8,699 | 7,433 → 7,433 | 9,912 → 9,912 |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · Same-model refactor | 234 → — | 8,735 → — | 7,433 → — | 9,912 → — |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · tryAtEachStep | 234 → 234 | 8,735 → 8,809 | 7,433 → 7,422 | 9,912 → 9,901 |
+| [Resolution](../results/transfer-layout/proofspeed-resolution.json) | Source compaction · GRH layout tools | 234 → 13 | 8,735 → 5,417 | 7,433 → 7,433 | 9,912 → 9,912 |
 | [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 419 → 419 | 17,169 → 17,110 | 41,360 → 40,998 | 41,726 → 41,364 |
 | [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 419 → 419 | 17,169 → 17,110 | 41,360 → 40,998 | 41,726 → 41,364 |
 | [Batteries Fin](../results/validation/proofspeed-fin.json) | Validation · ProofSpeed | 419 → 419 | 17,169 → 17,110 | 41,360 → 40,998 | 41,726 → 41,364 |
@@ -434,6 +502,21 @@ most frequently unfolded constant need not be the most expensive one.
 | [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · tryAtEachStep | — | 551,240 → — | 925 → — |
 | [Haridis arrangements](../results/large-retry/proofspeed-arrangements.json) | Longer tool budget · tryAtEachStep | — | 551,240 → — | 925 → — |
 | [Haridis arrangements](../results/golf/proofspeed-arrangements.json) | Source compaction · GRH layout tools | — | 551,240 → — | 925 → — |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · ProofSpeed | 3,802,638 → — | 117,136 → — | 204 → — |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · Layout only | 3,802,638 → 3,802,638 | 117,136 → 117,136 | 204 → 204 |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · Same-model refactor | — | 117,136 → — | 204 → — |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · tryAtEachStep | — | 117,136 → — | 204 → — |
+| [At-most-one encodings](../results/transfer-layout/proofspeed-amo.json) | Source compaction · GRH layout tools | — | 117,136 → — | 204 → — |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · ProofSpeed | 539,706 → — | 16,150 → — | 34 → — |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · Layout only | 539,706 → 539,706 | 16,150 → 16,150 | 34 → 34 |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · Same-model refactor | 539,706 → 539,286 | 16,150 → 16,155 | 34 → 34 |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · tryAtEachStep | 539,706 → 539,335 | 16,150 → 16,135 | 34 → 34 |
+| [Binomial identities](../results/transfer-layout/proofspeed-binomial.json) | Source compaction · GRH layout tools | — | 16,150 → — | 34 → — |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · ProofSpeed | 161,823 → — | 569 → — | 104 → — |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · Layout only | 161,823 → 161,823 | 569 → 569 | 104 → 104 |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · Same-model refactor | — | 569 → — | 104 → — |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · tryAtEachStep | 161,823 → 162,080 | 569 → 572 | 104 → 104 |
+| [Resolution](../results/transfer-layout/proofspeed-resolution.json) | Source compaction · GRH layout tools | 161,823 → 161,823 | 569 → 569 | 104 → 104 |
 | [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 930,680 → 924,820 | 10,977 → 10,989 | 175 → 175 |
 | [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 930,680 → 924,820 | 10,977 → 10,989 | 175 → 175 |
 | [Batteries Fin](../results/validation/proofspeed-fin.json) | Validation · ProofSpeed | 930,680 → 924,820 | 10,977 → 10,989 | 175 → 175 |
@@ -505,6 +588,21 @@ most frequently unfolded constant need not be the most expensive one.
 | [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · tryAtEachStep | 95.25 → — | 39,270.00 → — | — | — |
 | [Haridis arrangements](../results/large-retry/proofspeed-arrangements.json) | Longer tool budget · tryAtEachStep | 81.22 → — | 30,446.17 → — | — | — |
 | [Haridis arrangements](../results/golf/proofspeed-arrangements.json) | Source compaction · GRH layout tools | 82.67 → — | 30,442.01 → — | — | — |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · ProofSpeed | 120.37 → — | 1,795.12 → — | 0.14 → — | 89.80 → — |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · Layout only | 123.93 → 129.86 | 1,817.84 → 1,827.55 | 0.15 → 0.17 | 92.37 → 92.57 |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · Same-model refactor | 123.93 → — | 1,817.84 → — | — | — |
+| [At-most-one encodings](../results/transfer/proofspeed-amo.json) | Transfer · tryAtEachStep | 123.93 → — | 1,817.84 → — | — | — |
+| [At-most-one encodings](../results/transfer-layout/proofspeed-amo.json) | Source compaction · GRH layout tools | 102.45 → — | 1,586.92 → — | — | — |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · ProofSpeed | 82.96 → — | 207.43 → — | 0.08 → — | 56.44 → — |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · Layout only | 86.24 → 84.07 | 213.99 → 215.06 | 0.06 → 0.08 | 56.48 → 56.01 |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · Same-model refactor | 86.24 → 82.88 | 213.99 → 206.95 | 0.08 → 0.07 | 54.86 → 55.31 |
+| [Binomial identities](../results/transfer/proofspeed-binomial.json) | Transfer · tryAtEachStep | 86.24 → 86.26 | 213.99 → 215.15 | 0.07 → 0.09 | 56.42 → 56.79 |
+| [Binomial identities](../results/transfer-layout/proofspeed-binomial.json) | Source compaction · GRH layout tools | 98.04 → — | 262.37 → — | — | — |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · ProofSpeed | 142.43 → — | 304.86 → — | 0.08 → — | 99.03 → — |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · Layout only | 143.74 → 144.42 | 306.09 → 307.10 | 0.09 → 0.08 | 98.33 → 98.49 |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · Same-model refactor | 143.74 → — | 306.09 → — | — | — |
+| [Resolution](../results/transfer/proofspeed-resolution.json) | Transfer · tryAtEachStep | 143.74 → 144.88 | 306.09 → 309.91 | 0.08 → 0.07 | 101.46 → 101.15 |
+| [Resolution](../results/transfer-layout/proofspeed-resolution.json) | Source compaction · GRH layout tools | 134.76 → 129.87 | 287.01 → 287.36 | 0.08 → 0.07 | 96.25 → 95.14 |
 | [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 71.08 → 74.14 | 1,199.35 → 1,208.24 | 0.11 → 0.12 | 52.44 → 53.07 |
 | [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 85.66 → 83.13 | 1,527.53 → 1,459.78 | 0.12 → 0.12 | 61.67 → 62.71 |
 | [Batteries Fin](../results/validation/proofspeed-fin.json) | Validation · ProofSpeed | 91.46 → 89.88 | 1,623.09 → 1,608.29 | 0.14 → 0.14 | 65.70 → 66.28 |

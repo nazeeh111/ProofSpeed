@@ -5,7 +5,7 @@ on:
       mode:
         type: choice
         description: Compare layouts or diagnose the rejected control trials
-        options: [compare, diagnose, follow_up, amo, binomial, resolution]
+        options: [compare, diagnose, diagnose_transfer, follow_up, amo, binomial, resolution]
         default: compare
 permissions:
   contents: read
@@ -25,12 +25,15 @@ jobs:
         run: |
           extra=()
           if [[ "$MODE" == follow_up ]]; then extra+=(--follow-up); fi
+          if [[ "$MODE" == diagnose_transfer ]]; then extra+=(--transfer); fi
           case "$MODE" in amo|binomial|resolution) extra+=(--transfer-case "$MODE") ;; esac
           python3 bench/golf.py "$RUNNER_TEMP/golf" "${extra[@]}"
       - name: Prepare the measured 4.36 toolchain
         run: bench/checked-tools.sh "$RUNNER_TEMP/tools"
       - name: Reproduce rejected edits from the frozen comparison
-        if: inputs.mode == 'diagnose'
+        if: inputs.mode == 'diagnose' || inputs.mode == 'diagnose_transfer'
+        env:
+          COHORT: ${{ inputs.mode == 'diagnose_transfer' && 'transfer' || 'held_out' }}
         run: |
           set -euo pipefail
           ulimit -s unlimited
@@ -38,7 +41,7 @@ jobs:
           (cd "$RUNNER_TEMP/try" && lake build tryAtEachStep)
           export PROOFSPEED_TRY="$RUNNER_TEMP/try/.lake/build/bin/tryAtEachStep"
           export PROOFSPEED_GOLF="$RUNNER_TEMP/golf/candidates"
-          python3 bench/rejections.py --work "$RUNNER_TEMP/control"
+          python3 bench/rejections.py --cohort "$COHORT" --work "$RUNNER_TEMP/control"
       - name: Measure one transfer file after the upstream compactor
         if: inputs.mode == 'amo' || inputs.mode == 'binomial' || inputs.mode == 'resolution'
         env:

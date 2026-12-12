@@ -1,0 +1,13 @@
+{
+  "amo": {
+    "Amo.chen_amo": "Iff.intro ((chen n).complete x) (fun hx => Exists.elim hx ((chen n).sound x))",
+    "Amo.chen_len_eq": "(congrArg (fun e : Enc n => e.cls.length) (chen_step n h)).trans (product_len n (chenP n) (chenQ n) (chenQ_pos n h) (chen_cover n h) (chen (chenP n)) (chen (chenQ n)))"
+  },
+  "binomial": {
+    "Tautology.Nat.binom_zero": "_root_.Nat.casesOn (motive := fun m => binom m 0 = 1) n binom_zero_zero binom_succ_zero"
+  },
+  "resolution": {
+    "Resolution.sameSet_mem": "subset_mem ((Bool.and_eq_true _ _).mp h).1 hl",
+    "Resolution.sameSet_mem'": "subset_mem ((Bool.and_eq_true _ _).mp h).2 hl"
+  }
+}

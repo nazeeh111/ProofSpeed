@@ -19,9 +19,16 @@ from proofspeed_cli.project import Project
 from proofspeed_cli.run import Rejected, read, save, sha
 
 
+def refactors(case):
+    return ROOT / "bench" / ("transfer-refactors.json" if case in COHORT["transfer"] else "refactors.json")
+
+
 def failed(case):
     for kind in ("model", "tryAtEachStep", "golf"):
-        folder = "golf" if kind == "golf" else "first-run"
+        if case in COHORT["transfer"]:
+            folder = "transfer-layout" if kind == "golf" else "transfer"
+        else:
+            folder = "golf" if kind == "golf" else "first-run"
         data = read(ROOT / "results" / folder / f"proofspeed-{case}.json")
         block = data["data"]["blocks"][kind]
         control = block["measurements"]
@@ -75,9 +82,9 @@ def trial(p, base, profile, case, kind, root):
     return data
 
 
-def reproduce(work):
+def reproduce(work, cohort):
     work.mkdir(parents=True, exist_ok=False)
-    for case in COHORT["held_out"]:
+    for case in COHORT[cohort]:
         path, _ = prepare(case, work / case)
         p = Project(path, CASES[case]["module"], 3600)
         with tempfile.TemporaryDirectory(dir=work) as temp:
@@ -86,7 +93,7 @@ def reproduce(work):
             profile = inspect_source(p, base)["profile"]
             report = {"case": case, "input_sha256": sha(p.file),
                       "workflow": os.environ["GITHUB_RUN_ID"], "commit": os.environ["GITHUB_SHA"],
-                      "refactors_sha256": sha(ROOT / "bench/refactors.json"), "trials": {}}
+                      "refactors_sha256": sha(refactors(case)), "trials": {}}
             for kind, source, old in failed(case):
                 row = trial(p, base, profile, case, kind, root)
                 row.update(original_run=source, original_stage=old["stage"])
@@ -98,7 +105,7 @@ def reproduce(work):
 def validate(report):
     case = report["case"]
     need(report["input_sha256"] == CASES[case]["sha256"]
-         and report["refactors_sha256"] == sha(ROOT / "bench/refactors.json"), "different inputs")
+         and report["refactors_sha256"] == sha(refactors(case)), "different inputs")
     cases = list(failed(case))
     need(set(report["trials"]) == {k for k, _, _ in cases}, "incomplete diagnostic set")
     for kind, run, expected in cases:
@@ -109,17 +116,18 @@ def validate(report):
             need(row["source_sha256"] == expected["layout"]["candidate"], "layout source drift")
 
 
-def collect(run):
+def collect(run, cohort):
     meta = api(f"actions/runs/{run}")
     need(meta["path"] == ".github/workflows/golf.yml" and meta["event"] == "workflow_dispatch"
          and meta["head_branch"] == "main" and meta["conclusion"] == "success", "unexpected workflow")
     [(job, messages)] = list(fetch(run, ROOT / ".work/records"))
-    for case in COHORT["held_out"]:
+    for case in COHORT[cohort]:
         report = messages["recheck." + case]
         need(str(run) == report["workflow"] and report["commit"] == job["ref"] == meta["head_sha"]
              and report["case"] == case, "wrong diagnostic identity")
         validate(report)
-        out = ROOT / "results/diagnostics" / f"{case}.json"
+        folder = "transfer-diagnostics" if cohort == "transfer" else "diagnostics"
+        out = ROOT / "results" / folder / f"{case}.json"
         need(not out.exists() or read(out) == report, "conflicting diagnostic")
         save(out, report)
         for key, item in report["trials"].items():
@@ -131,8 +139,9 @@ if __name__ == "__main__":
     mode = cli.add_mutually_exclusive_group(required=True)
     mode.add_argument("--work", type=Path)
     mode.add_argument("--collect", type=int)
+    cli.add_argument("--cohort", choices=["held_out", "transfer"], default="held_out")
     a = cli.parse_args()
     if a.collect:
-        collect(a.collect)
+        collect(a.collect, a.cohort)
     else:
-        reproduce(a.work.resolve())
+        reproduce(a.work.resolve(), a.cohort)

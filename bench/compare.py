@@ -33,6 +33,8 @@ def compact(source):
 def manual(case, source, profile):
     if case == "arrangements":
         replacements = read(HERE / "arrangements-refactor.json")
+    elif case in COHORT["transfer"]:
+        replacements = read(HERE / "transfer-refactors.json")[case]
     else:
         replacements = read(HERE / "refactors.json")[case]
     by_name = {d["name"]: d["span"] for d in profile["declarations"]}

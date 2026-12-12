@@ -1,0 +1,148 @@
+{
+  "data": {
+    "blocks": {
+      "golf": {
+        "measurements": {
+          "case": "amo",
+          "failed_process": {
+            "exit_code": 1,
+            "peak_rss_bytes": 105541632,
+            "system_ns": 22898000,
+            "user_ns": 65731000,
+            "wall_ns": 88123124
+          },
+          "kind": "golf",
+          "layout": {
+            "candidate": "53d0fa3efd1e67a95e81c28df7cc03a8b58f36133db5ae33b77839f54564e40c",
+            "lean_parser": "4.35.0",
+            "lines": 91,
+            "normalized_parse": true,
+            "original": "db2e3b1bce143026b2f722048831a5234172e14cae562a424faa8717dc35994e",
+            "pack": "aggressive",
+            "pin": {
+              "rev": "18efe4cdfb90f3a4d895aca766377f3c61f831dc",
+              "url": "https://github.com/user8485720/grh-golf-entry.git"
+            },
+            "size": 13564
+          },
+          "original": {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "closure_count": 2297,
+            "compile": {
+              "exit_code": 0,
+              "peak_rss_bytes": 546156544,
+              "system_ns": 103854000,
+              "user_ns": 1696629000,
+              "wall_ns": 1785569993
+            },
+            "consumer": {
+              "process": {
+                "exit_code": 0,
+                "peak_rss_bytes": 485072896,
+                "system_ns": 53387000,
+                "user_ns": 122891000,
+                "wall_ns": 176387787
+              },
+              "sha256": "2afae099bf04fd0199b5839afef23ed6cb91c8d5f5c1193443c859773ba2d257"
+            },
+            "declarations": 204,
+            "frontend": {
+              "elaboration_ns": 1586923542,
+              "header_ns": 773684,
+              "load_ns": 102452909,
+              "process": {
+                "exit_code": 0,
+                "peak_rss_bytes": 544907264,
+                "system_ns": 89034000,
+                "user_ns": 1746804000,
+                "wall_ns": 1826932287
+              }
+            },
+            "source": {
+              "bytes": 17310,
+              "lines": 440,
+              "olean_bytes": 1362592,
+              "sha256": "db2e3b1bce143026b2f722048831a5234172e14cae562a424faa8717dc35994e"
+            },
+            "theorem_nodes": 57012,
+            "theorems": 151,
+            "type_nodes": 9002,
+            "unfolds": 117136,
+            "value_nodes": 59534
+          },
+          "stage": "contract",
+          "status": "rejected"
+        },
+        "sha256": "860274dd4044458958887e0ee63cd09486fd3bb8762a4268680a7588a991f1d4"
+      }
+    },
+    "environment": {
+      "cache": {
+        "checkpoint": "not used for acceptance",
+        "imports": "prebuilt",
+        "page_cache": "uncontrolled",
+        "process": "fresh",
+        "threads": 1
+      },
+      "case": "amo",
+      "commit": "db919e640e4c466e39f5146968f3ab7906111619",
+      "compiler_passes": [
+        "share",
+        "symmetry",
+        "lemma",
+        "decide",
+        "certificate",
+        "ext",
+        "lift"
+      ],
+      "engine_sha256": {
+        "lean4lean": "acbcb1573597b5b14adcd1c61ac77f7e58dde750de5a684768b426260f1509fb",
+        "leanchecker": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+        "nanoda": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8"
+      },
+      "host": {
+        "cpu_count": 4,
+        "machine": "x86_64",
+        "python": "3.12.3",
+        "system": "Linux"
+      },
+      "input": {
+        "adapter": "standalone",
+        "license": "Apache-2.0",
+        "module": "Bound.Amo",
+        "repo": "jascal/thr2-monotone-lower-bound",
+        "rev": "4c3ea3478b1b79bea3e31b34aa489d9246fa5bad",
+        "sha256": "db2e3b1bce143026b2f722048831a5234172e14cae562a424faa8717dc35994e",
+        "source": "Bound/Amo.lean",
+        "upstream_lean": "4.36.0"
+      },
+      "kernel": "7.0.0-1020-azure",
+      "lean": "4.36.0",
+      "measurement_sha256": "ed857d6f1ee012e553861e372ceff260c4099c69069802bd9e2759e9cb324807",
+      "module": "Bound.Amo",
+      "performance_guard": "median-and-paired-v1",
+      "pins": {
+        "lake-manifest.json": "29d73cd2fe5e5aaade284b6af9a1d5fce615e824bcc2147df98799aa377337b6",
+        "lakefile.toml": "2ed0b0cdb24d78ef9764e2d2d30dacbd2c547a5f6b3c2c9b4ad0db4fd962a1f9",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      },
+      "proofspeed": "0.1.0",
+      "schema": 1,
+      "workflow_run": "49028709460"
+    }
+  },
+  "job": {
+    "conclusion": "success",
+    "id": 150809122479,
+    "name": "proofspeed-amo",
+    "ref": "6becc2dbd61f8eb9bcfda19a822755e078a6c9d9"
+  },
+  "reader_run": 49029216680,
+  "repository": "nazeeh111/ProofSpeed",
+  "schema": 1,
+  "source_run": 49028709460
+}

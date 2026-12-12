@@ -1,0 +1,130 @@
+{
+  "case": "amo",
+  "decision_sha256": "3e24b77814ce4bb79f26e6e4e30e1e37760aca2cb79f0590705977648a8ed99c",
+  "profile": {
+    "accepted": false,
+    "affected": 0,
+    "declarations": 204,
+    "diagnosed": 151,
+    "module": "Bound.Amo",
+    "most_allocations": [
+      {
+        "allocations": 208636,
+        "helper": true,
+        "line": 179,
+        "most_unfolded": [
+          [
+            "List.rec",
+            504
+          ],
+          [
+            "Int.casesOn",
+            469
+          ],
+          [
+            "Int.rec",
+            414
+          ]
+        ],
+        "name": "Amo.seqCounter_len._proof_1_4",
+        "unfolds": 7208,
+        "value_nodes": 2427
+      },
+      {
+        "allocations": 167564,
+        "helper": true,
+        "line": 231,
+        "most_unfolded": [
+          [
+            "List.rec",
+            656
+          ],
+          [
+            "List.casesOn",
+            423
+          ],
+          [
+            "Int.casesOn",
+            213
+          ]
+        ],
+        "name": "_private.Bound.Amo.0.Amo.grid_bound._proof_1_2",
+        "unfolds": 4960,
+        "value_nodes": 1201
+      },
+      {
+        "allocations": 157982,
+        "helper": true,
+        "line": 231,
+        "most_unfolded": [
+          [
+            "List.rec",
+            621
+          ],
+          [
+            "List.casesOn",
+            411
+          ],
+          [
+            "Int.casesOn",
+            193
+          ]
+        ],
+        "name": "_private.Bound.Amo.0.Amo.grid_bound._proof_1_3",
+        "unfolds": 4584,
+        "value_nodes": 1202
+      },
+      {
+        "allocations": 126358,
+        "helper": true,
+        "line": 128,
+        "most_unfolded": [
+          [
+            "List.rec",
+            332
+          ],
+          [
+            "Int.casesOn",
+            224
+          ],
+          [
+            "List.casesOn",
+            215
+          ]
+        ],
+        "name": "_private.Bound.Amo.0.Amo.propagate._proof_1_2",
+        "unfolds": 4184,
+        "value_nodes": 1399
+      },
+      {
+        "allocations": 120341,
+        "helper": true,
+        "line": 231,
+        "most_unfolded": [
+          [
+            "List.rec",
+            455
+          ],
+          [
+            "List.casesOn",
+            294
+          ],
+          [
+            "Int.casesOn",
+            179
+          ]
+        ],
+        "name": "_private.Bound.Amo.0.Amo.grid_bound._proof_1_5",
+        "unfolds": 3447,
+        "value_nodes": 1139
+      }
+    ],
+    "sites": [],
+    "source_sha256": "db2e3b1bce143026b2f722048831a5234172e14cae562a424faa8717dc35994e",
+    "unfolds": 117136
+  },
+  "reader_commit": "6becc2dbd61f8eb9bcfda19a822755e078a6c9d9",
+  "reader_run": "49029324772",
+  "report_sha256": "97d850f680436f195e8af80cbf92878c0ef4bd6e62df850318d748b0302e0e89",
+  "source_run": "49028710271"
+}
