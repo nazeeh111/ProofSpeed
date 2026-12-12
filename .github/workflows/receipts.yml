@@ -1,0 +1,56 @@
+name: Read benchmark receipts
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: ProofSpeed GRH or comparison run number (Actions run ID)
+        type: string
+        required: true
+permissions:
+  actions: read
+  contents: read
+jobs:
+  select:
+    runs-on: ubuntu-24.04
+    outputs:
+      names: ${{ steps.source.outputs.names }}
+    steps:
+      - id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.run }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
+          base="repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN"
+          gh api "$base" --jq '[.path,.event,.head_branch]' | jq -e '
+            (.[0] == ".github/workflows/grh.yml" or .[0] == ".github/workflows/compare.yml") and
+            .[1] == "workflow_dispatch" and .[2] == "main"'
+          names=$(gh api "$base/artifacts" --jq '[.artifacts[].name | select(test("^(grh(-compact)?-(sample|full)|proofspeed-(counts|raft|fin|cantor|landauer|stones))$"))]' | jq -c .)
+          test "$names" != '[]'
+          echo "names=$names" >> "$GITHUB_OUTPUT"
+  read:
+    needs: select
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        name: ${{ fromJSON(needs.select.outputs.names) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Retrieve data from the public benchmark
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.run }}
+          DATASET: ${{ matrix.name }}
+        run: gh run download "$SOURCE_RUN" -R "$GITHUB_REPOSITORY" -n "$DATASET" -D "$RUNNER_TEMP/data"
+      - run: python3 bench/receipts.py "$RUNNER_TEMP/data" info
+      - run: python3 bench/receipts.py "$RUNNER_TEMP/data" original
+      - run: python3 bench/receipts.py "$RUNNER_TEMP/data" candidate
+      - run: python3 bench/receipts.py "$RUNNER_TEMP/data" compact
+      - run: python3 bench/receipts.py "$RUNNER_TEMP/data" model
+      - run: python3 bench/receipts.py "$RUNNER_TEMP/data" tryAtEachStep
+      - run: python3 bench/receipts.py "$RUNNER_TEMP/data" grh
