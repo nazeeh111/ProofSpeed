@@ -1,0 +1,39 @@
+# ProofSpeed changed the pullback proofs in this patch.
+--- a/grh-compact/src/Lib/General/Geometry/ProjectiveSpace.lean
++++ b/grh-compact/src/Lib/General/Geometry/ProjectiveSpace.lean
+@@ -22,9 +22,9 @@
+ lemma LineBundle.isUnit_transition {t} : LandsIn t (K.opens i) → LandsIn t (K.opens j) →
+   IsUnit (K.transition i j A t) := by grind [K.5, → K.6]
+ 
+-@[simp] lemma LineBundle.pull_comp : K.pull (q ≫ p) = (K.pull p).pull q := rfl
+-
+-@[simp] lemma LineBundle.pull_id : K.pull (𝟙 X) = K := rfl
++@[simp] lemma LineBundle.pull_comp : K.pull (q ≫ p) = (K.pull p).pull q := by apply _root_.LineBundle.ext <;> (try funext) <;> (first | (simp <;> rfl) | rfl)
++
++@[simp] lemma LineBundle.pull_id : K.pull (𝟙 X) = K := by apply _root_.LineBundle.ext <;> (try funext) <;> (first | (simp <;> rfl) | rfl)
+ 
+ /-- For π: Y → X flat, surjective, quasi-compact, sections s of L and u of π*(M ⊗ L⁻¹), u
+ constant on fibres of π, some section r of M, r_i zero off U_i, has r_i(πt) =
+@@ -116,9 +116,19 @@
+ 
+ @[simp] lemma Pic.pull_picClass : pull p K.picClass = (K.pull p).picClass := rfl
+ 
+-lemma Pic.pull_comp c : pull (q ≫ p) c = pull q (pull p c) := c.out_eq ▸ rfl
+-
+-@[simp] lemma Pic.pull_id c : pull (𝟙 X) c = c := c.out_eq ▸ rfl
++lemma Pic.pull_comp c : pull (q ≫ p) c = pull q (pull p c) := by
++  obtain ⟨_, proofSpeedRep⟩ := c
++  change pull (q ≫ p) (_root_.LineBundle.picClass proofSpeedRep) = pull q (pull p (_root_.LineBundle.picClass proofSpeedRep))
++  repeat rewrite [_root_.Pic.pull_picClass]
++  rewrite [_root_.LineBundle.pull_comp]
++  rfl
++
++@[simp] lemma Pic.pull_id c : pull (𝟙 X) c = c := by
++  obtain ⟨_, proofSpeedRep⟩ := c
++  change pull (𝟙 X) (_root_.LineBundle.picClass proofSpeedRep) = (_root_.LineBundle.picClass proofSpeedRep)
++  repeat rewrite [_root_.Pic.pull_picClass]
++  rewrite [_root_.LineBundle.pull_id]
++  rfl
+ 
+ lemma Pic.eq_zero_of_isLocalRing (c : Pic (Spec A)) [IsLocalRing A] : c = 0 := c.ind' fun _ ↦
+     (exists_landsIn _ (𝟙 _)).elim fun i h ↦

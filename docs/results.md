@@ -19,12 +19,14 @@ measured inside the Lean process. Timing components overlap.
 | --- | --- | ---: | ---: | --- |
 | [GRH GaloisDefs](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 3 | — | Observed |
 | [GRH LineBundles](../results/geometry/grh-ext.json) | ext · Automatic ext | 3 | 2 | Withheld. Nanoda wall time regressed in every pair. Passed the original median test only |
+| [GRH LineBundles](../results/geometry/grh-lift.json) | lift · Automatic ext + lift | 5 | 4 | Accepted |
 | [GRH LineBundles](../results/geometry/grh-pullbacks.json) | pullbacks · Manual hint | 3 | 4 | Accepted |
 | [GRH Main](../results/grh/grh-full.json) · [compact](../results/grh/grh-compact-full.json) | Readable → compact | 1 | — | Observed |
 | [GRH ProjectiveSpace](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 3 | — | Observed |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-combined.json) | combined · Manual hint | 5 | 6 | Accepted |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-ext.json) | ext · Automatic ext | 3 | 1 | Original retained. Kernel replay failed the 5% gain threshold |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | section · Manual hint | 3 | 1 | Withheld. Nanoda wall time regressed in every pair. Passed the original median test only |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-lift.json) | lift · Automatic ext + lift | 5 | 5 | Accepted |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | pullbacks · Manual hint | 3 | 5 | Accepted |
 
 ### Held out
@@ -91,12 +93,14 @@ A failed candidate can have no time even when source compilation was attempted.
 | --- | --- | ---: | ---: | ---: |
 | [GRH GaloisDefs](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 105.04 → 135.41 | 1,970.84 → 3,269.48 | 6,219.90 → 8,936.09 |
 | [GRH LineBundles](../results/geometry/grh-ext.json) | ext · Automatic ext | 4,571.96 → 3,032.50 | 6,463.34 → 4,943.06 | 18,270.91 → 18,066.82 |
+| [GRH LineBundles](../results/geometry/grh-lift.json) | lift · Automatic ext + lift | 4,015.54 → 1,408.36 | 5,727.27 → 3,129.58 | 17,079.98 → 17,091.26 |
 | [GRH LineBundles](../results/geometry/grh-pullbacks.json) | pullbacks · Manual hint | 5,237.66 → 2,165.15 | 8,185.48 → 5,117.33 | 22,975.27 → 23,184.92 |
 | [GRH Main](../results/grh/grh-full.json) · [compact](../results/grh/grh-compact-full.json) | Readable → compact | 0.59 → 0.50 | 3,182.10 → 2,027.71 | 273,001.84 → 235,654.29 |
 | [GRH ProjectiveSpace](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 2,226.27 → 12,587.22 | 4,165.32 → 15,820.14 | 25,740.44 → 27,264.59 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-combined.json) | combined · Manual hint | 7,838.18 → 2,550.54 | 10,558.51 → 5,213.00 | 17,602.13 → 17,514.31 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-ext.json) | ext · Automatic ext | 8,764.63 → 8,625.50 | 10,504.54 → 10,535.03 | 19,498.74 → 19,990.81 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | section · Manual hint | 8,850.85 → 5,941.94 | 10,701.80 → 7,843.50 | 19,514.78 → 19,722.31 |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-lift.json) | lift · Automatic ext + lift | 9,560.15 → 5,980.36 | 11,520.77 → 7,829.86 | 19,925.04 → 20,120.68 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | pullbacks · Manual hint | 7,806.74 → 5,248.85 | 9,486.24 → 6,925.74 | 18,436.57 → 18,451.93 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 1.01 → 1.02 | 132.88 → 132.77 | 335.06 → 333.94 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 1.02 → 0.87 | 137.37 → 134.07 | 336.98 → 337.94 |
@@ -133,12 +137,14 @@ A failed candidate can have no time even when source compilation was attempted.
 | --- | --- | ---: | ---: | ---: |
 | [GRH GaloisDefs](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 3,882.44 → 8,936.63 | 6,699.85 → 9,373.79 | 13,715.11 → 18,081.14 |
 | [GRH LineBundles](../results/geometry/grh-ext.json) | ext · Automatic ext | 4,977.34 → 4,827.79 | 57,521.71 → 60,606.22 | 111,499.66 → 112,533.23 |
+| [GRH LineBundles](../results/geometry/grh-lift.json) | lift · Automatic ext + lift | 4,716.76 → 4,356.97 | 45,826.70 → 44,795.83 | 104,886.42 → 101,108.47 |
 | [GRH LineBundles](../results/geometry/grh-pullbacks.json) | pullbacks · Manual hint | 10,119.37 → 9,769.47 | 62,893.59 → 61,215.60 | 131,819.52 → 127,116.28 |
 | [GRH Main](../results/grh/grh-full.json) · [compact](../results/grh/grh-compact-full.json) | Readable → compact | 9,267.38 → 4,004.72 | 1,859,063.78 → 1,744,922.46 | — |
 | [GRH ProjectiveSpace](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 4,447.35 → 12,832.06 | 102,811.12 → 93,999.60 | 201,774.05 → 194,641.35 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-combined.json) | combined · Manual hint | 9,609.34 → 9,536.67 | 64,008.43 → 57,315.51 | 154,727.26 → 142,734.78 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-ext.json) | ext · Automatic ext | 6,354.28 → 6,296.56 | 63,782.28 → 65,482.21 | 146,256.27 → 141,934.86 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | section · Manual hint | 6,509.73 → 6,442.84 | 63,407.97 → 65,708.08 | 145,104.09 → 139,700.87 |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-lift.json) | lift · Automatic ext + lift | 6,438.55 → 6,209.75 | 66,294.21 → 65,485.89 | 145,094.03 → 143,924.50 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | pullbacks · Manual hint | 6,067.19 → 5,718.74 | 51,732.68 → 51,096.19 | 133,454.88 → 129,432.98 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 314.89 → 313.80 | 3.13 → 3.15 | 38.12 → 38.52 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 315.91 → 316.56 | 3.15 → 4.20 | 38.65 → 40.82 |
@@ -175,12 +181,14 @@ A failed candidate can have no time even when source compilation was attempted.
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | [GRH GaloisDefs](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 6,722.91 → 6,724.56 | 6,343.46 → 6,349.47 | 139.24 → 139.16 | 304.75 → 304.59 | 7,081.58 → 7,084.08 |
 | [GRH LineBundles](../results/geometry/grh-ext.json) | ext · Automatic ext | 6,832.00 → 6,823.64 | 6,357.50 → 6,357.26 | 547.14 → 547.23 | 780.72 → 780.72 | 7,304.13 → 7,304.00 |
+| [GRH LineBundles](../results/geometry/grh-lift.json) | lift · Automatic ext + lift | 6,833.06 → 6,823.50 | 6,357.71 → 6,352.25 | 547.17 → 547.26 | 780.83 → 780.71 | 7,304.06 → 7,299.16 |
 | [GRH LineBundles](../results/geometry/grh-pullbacks.json) | pullbacks · Manual hint | 6,830.29 → 6,816.92 | 6,357.50 → 6,355.32 | 546.98 → 547.09 | 780.81 → 780.75 | 7,304.20 → 7,304.14 |
 | [GRH Main](../results/grh/grh-full.json) · [compact](../results/grh/grh-compact-full.json) | Readable → compact | 8,050.36 → 7,764.89 | 7,651.44 → 7,345.89 | 5,731.86 → 7,036.54 | — | 12,963.78 → 13,727.04 |
 | [GRH ProjectiveSpace](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 6,820.97 → 7,058.46 | 6,353.06 → 6,371.01 | 694.33 → 586.32 | 1,015.96 → 836.77 | 7,444.99 → 7,353.05 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-combined.json) | combined · Manual hint | 7,061.68 → 6,838.65 | 6,368.54 → 6,369.23 | 586.29 → 581.30 | 836.75 → 836.59 | 7,352.81 → 7,354.65 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-ext.json) | ext · Automatic ext | 7,023.90 → 7,045.14 | 6,363.21 → 6,367.12 | 586.55 → 586.34 | 836.81 → 836.74 | 7,342.61 → 7,351.26 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | section · Manual hint | 7,060.74 → 6,841.87 | 6,372.88 → 6,372.34 | 586.49 → 581.38 | 836.73 → 836.78 | 7,354.34 → 7,354.32 |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-lift.json) | lift · Automatic ext + lift | 7,038.48 → 7,038.54 | 6,352.66 → 6,353.11 | 586.38 → 586.46 | 836.77 → 836.79 | 7,335.46 → 7,337.59 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | pullbacks · Manual hint | 7,060.70 → 7,050.75 | 6,364.29 → 6,365.26 | 586.43 → 586.41 | 836.75 → 836.77 | 7,345.39 → 7,347.93 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 434.72 → 434.69 | 420.79 → 421.05 | 22.34 → 22.34 | 110.41 → 110.46 | 726.02 → 726.02 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 434.82 → 435.13 | 420.91 → 420.73 | 22.34 → 22.34 | 110.41 → 110.33 | 726.00 → 726.03 |
@@ -217,12 +225,14 @@ A failed candidate can have no time even when source compilation was attempted.
 | --- | --- | ---: | ---: | ---: | ---: |
 | [GRH GaloisDefs](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 256 → 137 | 12,473 → 6,322 | — | 18,419 → 20,076 |
 | [GRH LineBundles](../results/geometry/grh-ext.json) | ext · Automatic ext | 1,001 → 1,001 | 54,530 → 54,696 | 96,784 → 97,635 | 103,286 → 104,137 |
+| [GRH LineBundles](../results/geometry/grh-lift.json) | lift · Automatic ext + lift | 1,001 → 1,007 | 54,530 → 55,163 | 96,784 → 98,169 | 103,286 → 104,671 |
 | [GRH LineBundles](../results/geometry/grh-pullbacks.json) | pullbacks · Manual hint | 1,001 → 1,015 | 54,530 → 55,480 | 96,784 → 97,541 | 103,286 → 104,043 |
 | [GRH Main](../results/grh/grh-full.json) · [compact](../results/grh/grh-compact-full.json) | Readable → compact | 22 → 13 | 1,141 → 519 | — | 49 → 49 |
 | [GRH ProjectiveSpace](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 866 → 299 | 54,183 → 18,093 | — | 62,867 → 296,878 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-combined.json) | combined · Manual hint | 299 → 337 | 18,093 → 20,373 | 293,889 → 293,882 | 296,878 → 296,871 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-ext.json) | ext · Automatic ext | 299 → 299 | 18,093 → 18,172 | 293,889 → 294,213 | 296,878 → 297,202 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | section · Manual hint | 299 → 319 | 18,093 → 19,395 | 293,889 → 292,983 | 296,878 → 295,972 |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-lift.json) | lift · Automatic ext + lift | 299 → 309 | 18,093 → 18,714 | 293,889 → 295,416 | 296,878 → 298,405 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | pullbacks · Manual hint | 299 → 317 | 18,093 → 19,071 | 293,889 → 294,788 | 296,878 → 297,777 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · ProofSpeed | 75 → — | 3,366 → — | 325 → — | 635 → — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 75 → 55 | 3,366 → 3,346 | 325 → 325 | 635 → 635 |
@@ -271,12 +281,14 @@ A failed candidate can have no time even when source compilation was attempted.
 | --- | --- | ---: | ---: | ---: |
 | [GRH GaloisDefs](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 1,214,424 → 1,197,122 | 12,907 → 11,494 | 123 → 121 |
 | [GRH LineBundles](../results/geometry/grh-ext.json) | ext · Automatic ext | 48,536,185 → 32,697,951 | 1,141,976 → 753,665 | 191 → 191 |
+| [GRH LineBundles](../results/geometry/grh-lift.json) | lift · Automatic ext + lift | 48,536,185 → 16,831,054 | 1,141,976 → 364,883 | 191 → 191 |
 | [GRH LineBundles](../results/geometry/grh-pullbacks.json) | pullbacks · Manual hint | 48,536,185 → 19,923,352 | 1,141,976 → 441,187 | 191 → 191 |
 | [GRH Main](../results/grh/grh-full.json) · [compact](../results/grh/grh-compact-full.json) | Readable → compact | 2,833 → 2,831 | 80 → 80 | 5 → 5 |
 | [GRH ProjectiveSpace](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 24,787,348 → 95,404,175 | 504,402 → 2,163,932 | 104 → 145 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-combined.json) | combined · Manual hint | 95,404,175 → 31,648,588 | 2,163,932 → 703,600 | 145 → 145 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-ext.json) | ext · Automatic ext | 95,404,175 → 87,494,022 | 2,163,932 → 1,971,539 | 145 → 145 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | section · Manual hint | 95,404,175 → 63,548,210 | 2,163,932 → 1,484,295 | 145 → 145 |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-lift.json) | lift · Automatic ext + lift | 95,404,175 → 60,412,300 | 2,163,932 → 1,306,933 | 145 → 145 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | pullbacks · Manual hint | 95,404,175 → 63,504,553 | 2,163,932 → 1,383,237 | 145 → 145 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · ProofSpeed | — | 47 → — | 10 → — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 8,519 → 8,519 | 47 → 47 | 10 → 10 |
@@ -325,12 +337,14 @@ A failed candidate can have no time even when source compilation was attempted.
 | --- | --- | ---: | ---: | ---: | ---: |
 | [GRH GaloisDefs](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 2,579.61 → 4,092.38 | 1,992.69 → 4,302.49 | 0.10 → 0.13 | 1,399.09 → 2,557.62 |
 | [GRH LineBundles](../results/geometry/grh-ext.json) | ext · Automatic ext | 2,667.03 → 2,613.16 | 21,034.41 → 18,941.75 | 0.12 → 0.16 | 1,398.92 → 1,420.06 |
+| [GRH LineBundles](../results/geometry/grh-lift.json) | lift · Automatic ext + lift | 2,419.76 → 2,398.01 | 19,362.39 → 16,539.78 | 0.11 → 0.11 | 1,306.57 → 1,315.25 |
 | [GRH LineBundles](../results/geometry/grh-pullbacks.json) | pullbacks · Manual hint | 3,744.89 → 3,812.17 | 29,903.93 → 26,934.06 | 0.13 → 0.18 | 2,452.78 → 2,425.37 |
 | [GRH Main](../results/grh/grh-full.json) · [compact](../results/grh/grh-compact-full.json) | Readable → compact | 4,224.64 → 2,785.54 | 199.97 → 177.95 | 0.06 → 0.05 | 2,787.78 → 1,522.96 |
 | [GRH ProjectiveSpace](../results/grh/grh-sample.json) · [compact](../results/grh/grh-compact-sample.json) | Readable → compact | 2,632.77 → 4,076.48 | 9,387.28 → 89,139.80 | 0.11 → 0.19 | 1,406.13 → 2,629.36 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-combined.json) | combined · Manual hint | 3,072.37 → 3,029.55 | 44,592.37 → 39,003.94 | 0.18 → 0.17 | 2,057.92 → 2,047.14 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-ext.json) | ext · Automatic ext | 2,531.96 → 2,539.46 | 54,329.14 → 54,437.14 | 0.15 → 0.16 | 1,350.56 → 1,395.14 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | section · Manual hint | 2,442.69 → 2,385.76 | 55,567.45 → 51,358.00 | 0.14 → 0.18 | 1,381.65 → 1,389.09 |
+| [GRH ProjectiveSpace](../results/geometry/grh-compact-lift.json) | lift · Automatic ext + lift | 2,525.88 → 2,513.22 | 55,047.48 → 52,237.71 | 0.15 → 0.15 | 1,429.38 → 1,441.89 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | pullbacks · Manual hint | 2,383.38 → 2,366.62 | 53,140.45 → 50,059.54 | 0.14 → 0.14 | 1,300.83 → 1,300.48 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · ProofSpeed | 81.82 → — | 66.41 → — | — | — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 81.05 → 81.34 | 66.98 → 67.39 | 0.05 → 0.06 | 53.16 → 53.01 |
