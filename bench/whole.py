@@ -102,7 +102,7 @@ def import_main(project, out):
             "lean": {**process, **kernel}, "lean4lean": {**charge, "declarations": count, "sha256": sha(other)}}
 
 
-def run(project, out, case, resume=None, budget=275, *, keep=False, replay=False, kernel=None):
+def run(project, out, case, resume=None, budget=275, *, keep=False, replay=False, kernel=None, reference=None):
     need(project.name in TARGET, "unknown project")
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
     need(head == PIN["rev"], "wrong source revision")
@@ -137,10 +137,13 @@ def run(project, out, case, resume=None, budget=275, *, keep=False, replay=False
     existing = set(built())
     if resume:
         need(len(existing) == current["resumed"], "incomplete checkpoint")
-    if replay or kernel:
+    if replay or kernel or reference:
         need(resume and case != "base" and state["recipe"] == case and state["complete"]
              and len(existing) == len(modules), "a complete matching graph is required for replay")
-        if kernel:
+        if reference:
+            from bench.interfaces import run as compare_builds
+            compare_builds(project, out, state, sha(resume / "state.json"), reference.resolve())
+        elif kernel:
             from bench.kernels import check
             check(project, out, state, sha(resume / "state.json"), kernel)
         else:
@@ -199,10 +202,11 @@ if __name__ == "__main__":
     modes = cli.add_mutually_exclusive_group()
     modes.add_argument("--replay", action="store_true", help="time a completed graph from --resume")
     modes.add_argument("--kernel", choices=["nanoda", "lean4lean"], help="independent graph check")
+    modes.add_argument("--reference", type=Path, help="compare all interfaces with an original build")
     args = cli.parse_args()
     try:
         run(args.project.resolve(), args.out.resolve(), args.case, args.resume,
-            keep=args.keep, replay=args.replay, kernel=args.kernel)
+            keep=args.keep, replay=args.replay, kernel=args.kernel, reference=args.reference)
     except Exception as exc:
         diagnostic("downstream", exc)
         raise

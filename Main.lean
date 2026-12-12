@@ -11,6 +11,7 @@ unsafe def main (args : List String) : IO Unit := do
     | ["profile", file] => replayModule file true
     | ["replay", file] => replayModule file false
     | "tree" :: home :: root :: names => Tree.replay home root.toName names
+    | "inventory" :: old :: new :: names => inventory old new names
     | ["compare", old, new] => do compareModules (← readInput old) (← readInput new)
     | _ => throw (IO.userError "usage: proofspeedProbe profile|replay MODULE.olean | compare OLD.olean NEW.olean | tree LIB_DIR ROOT")
   IO.println result.compress

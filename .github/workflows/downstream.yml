@@ -15,10 +15,14 @@ on:
         type: string
         description: Optional run ID for a build checkpoint from this workflow
         required: false
+      reference:
+        type: string
+        description: Original full build run ID for an interface comparison
+        required: false
       phase:
         type: choice
         description: Build the project, replay its graph or use a separate kernel
-        options: [build, replay, nanoda, lean4lean]
+        options: [build, replay, nanoda, lean4lean, interfaces]
         default: build
 permissions:
   contents: read
@@ -33,6 +37,7 @@ jobs:
       RECIPE: ${{ inputs.recipe }}
       PHASE: ${{ inputs.phase }}
       PREVIOUS: ${{ inputs.previous }}
+      REFERENCE: ${{ inputs.reference }}
       LEAN_NUM_THREADS: "3"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -46,12 +51,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          [[ "$PREVIOUS" =~ ^[0-9]+$ ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREVIOUS" | jq -e '
-            .path == ".github/workflows/downstream.yml" and .event == "workflow_dispatch"
-            and .head_branch == "main" and .conclusion == "success"'
-          gh run download "$PREVIOUS" --name "$EDITION-objects" -D "$RUNNER_TEMP/previous"
-          test "$(jq -r .source_run "$RUNNER_TEMP/previous/state.json")" = "$PREVIOUS"
+          fetch_checkpoint() {
+            local run="$1" folder="$2"
+            [[ "$run" =~ ^[0-9]+$ ]]
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e '
+              .path == ".github/workflows/downstream.yml" and .event == "workflow_dispatch"
+              and .head_branch == "main" and .conclusion == "success"'
+            gh run download "$run" --name "$EDITION-objects" -D "$folder"
+            test "$(jq -r .source_run "$folder/state.json")" = "$run"
+          }
+          fetch_checkpoint "$PREVIOUS" "$RUNNER_TEMP/previous"
+          if [[ "$PHASE" == interfaces ]]; then
+            fetch_checkpoint "$REFERENCE" "$RUNNER_TEMP/reference"
+          fi
       - name: Compile batches or recheck the public results
         run: |
           ulimit -s unlimited
@@ -59,6 +71,7 @@ jobs:
           if [[ -n "$PREVIOUS" ]]; then extra=(--resume "$RUNNER_TEMP/previous"); fi
           case "$PHASE" in
             replay) extra+=(--replay) ;;
+            interfaces) extra+=(--reference "$RUNNER_TEMP/reference") ;;
             nanoda|lean4lean) extra+=(--kernel "$PHASE") ;;
             build) extra+=(--keep) ;;
           esac
@@ -77,6 +90,7 @@ jobs:
             ${{ runner.temp }}/observed/state.json
             ${{ runner.temp }}/observed/graph.json
             ${{ runner.temp }}/observed/independent.json
+            ${{ runner.temp }}/observed/interfaces.json
           if-no-files-found: error
           compression-level: 0
           retention-days: 1

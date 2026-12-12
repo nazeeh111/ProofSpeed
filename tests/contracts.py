@@ -65,12 +65,19 @@ def main():
         success = compare(before, good)
         if success.returncode or json.loads(success.stdout)["changed"] != ["Fixture.value"]:
             raise AssertionError(success)
-        print("PASS valid replacement", flush=True)
+        inventory = subprocess.run([PROBE, "inventory", before.parent, good.parent, "Fixture"],
+                                   text=True, capture_output=True, check=True)
+        assert json.loads(inventory.stdout) == {"Fixture": json.loads(success.stdout)}
+        print("PASS valid replacement and interface inventory", flush=True)
         for name, (source, replacement, reason) in CHANGES.items():
             if BASE.count(source) != 1:
                 raise AssertionError(name)
             bad = lean(BASE.replace(source, replacement), root / name)
             result = compare(before, bad)
+            if name in {"definition", "universe", "weaken", "remove", "rename", "new_import"}:
+                inventory = subprocess.run([PROBE, "inventory", before.parent, bad.parent, "Fixture"],
+                                           text=True, capture_output=True)
+                assert inventory.returncode == 1 and reason in inventory.stderr, (name, inventory)
             log = result.stdout + result.stderr
             if result.returncode != 1 or (reason != "reject" and reason not in log):
                 raise AssertionError((name, result))

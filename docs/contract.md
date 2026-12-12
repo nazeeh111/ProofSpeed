@@ -125,6 +125,25 @@ with the rejection recorded. An invalid original, unavailable trusted baseline,
 unsupported layout or failure to rebuild even the original is a hard error.
 A hard error never authorizes an unverified rewrite.
 
+## Comparing complete builds
+
+For GRH, the [project comparison](../bench/interfaces.py) reads both sets of
+compiled module parts. It compares the exported and full declaration tables
+for *every* local module, including generated names and all definition
+bodies. It collects changed proof names using actual expression equality.
+A changed module then goes through the module checker against the original
+parents. The new proof cannot require an axiom that was absent from the
+corresponding original proof.
+
+This last condition composes in dependency order. For unchanged proofs the
+local expressions and dependency names agree, so any change to their
+transitive axiom sets can only remove an axiom previously used by a parent.
+For changed proofs the check uses the old parents as an upper bound. A
+separate [stock graph replay](../ProofSpeed/Tree.lean) rebuilds the actual
+local environment from the external imports for each alternative. This
+matters because a successful name and type inventory alone would say
+nothing about whether the modified proof terms check.
+
 ## What to trust
 
 Use trusted checkouts, build directories, plugins, hints, consumers, toolchain

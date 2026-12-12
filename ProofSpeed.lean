@@ -158,10 +158,35 @@ private def compareLevel (a b : ModuleData) : IO Unit := do
     if !sameDeclaration x y then
       throw (IO.userError s!"contract mismatch for {x.name} ({kind x})")
 
-/-- Exact kernel expressions, including binder names and binder information. -/
-def compareModules (before after : Input) : IO Json := do
+/-- Compare the mathematical interface at both visibility levels. This
+    inventories proof changes. It does not authorize a replacement. -/
+def compareInterface (before after : Input) : IO Json := do
   compareLevel before.header after.header
   compareLevel before.data after.data
+  let mut changed := #[]
+  for c in before.data.constants do
+    if let .thmInfo x := c then
+      let some (.thmInfo y) := after.constants[c.name]? | throw (IO.userError s!"missing {c.name}")
+      if !x.value.equal y.value then changed := changed.push c.name.toString
+  return Json.mkObj [("checked", toJson before.constants.size), ("changed", toJson changed)]
+
+/-- Inventory differences in a bounded batch of already compiled objects.
+    The caller must replay the graph and check every changed proof group. -/
+def inventory (original candidate : System.FilePath) (modules : List String) : IO Json := do
+  let mut rows := []
+  for label in modules do
+    let name := label.toName
+    let a ← readInput (modToFilePath original name "olean")
+    let b ← readInput (modToFilePath candidate name "olean")
+    try
+      rows := (label, ← compareInterface a b) :: rows
+    catch ex =>
+      throw (IO.userError s!"{label} {ex}")
+  return Json.mkObj rows
+
+/-- Exact kernel expressions, including binder names and binder information. -/
+def compareModules (before after : Input) : IO Json := do
+  let differences ← compareInterface before after
   let parent ← parentEnv before
   checkInput parent before
   checkInput parent after
@@ -169,16 +194,12 @@ def compareModules (before after : Input) : IO Json := do
   let allowed ← closure original (roots before)
   let candidate ← parent.replay after.constants
   let actual ← closure candidate (roots after)
-  let mut changed := #[]
   for c in before.data.constants do
     let n := c.name
     let old := allowed.axioms.getD n {}
     for ax in actual.axioms.getD n {} do
       if !old.contains ax then throw (IO.userError s!"{n} gains axiom {ax}")
-    if let .thmInfo x := c then
-      let some (.thmInfo y) := after.constants[n]? | throw (IO.userError s!"missing {n}")
-      if !x.value.equal y.value then changed := changed.push n.toString
-  return Json.mkObj [("checked", toJson before.constants.size), ("changed", toJson changed)]
+  return differences
 
 /-- Recheck the same theorem, under a fresh name, with stock unfolding counters.
     The timed replay uses the original names and has diagnostics disabled. -/

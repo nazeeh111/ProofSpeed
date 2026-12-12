@@ -1,0 +1,28 @@
+{
+  "archive_sha256": "59993b6267c488cb0d24d04e891660c5d03614ea3f9430b385cce6f31aaa96ff",
+  "commit": "8130e0c2717a93567ec17624b237f9456a90c89b",
+  "downstream": {
+    "contract": {
+      "changed": [],
+      "checked": 104
+    },
+    "module": "Lib.General.Geometry.ProjectiveSpace",
+    "process": {
+      "exit_code": 0,
+      "peak_rss_bytes": 7735648256,
+      "system_ns": 848288000,
+      "user_ns": 10902690000,
+      "wall_ns": 11739665632
+    },
+    "sha256": "08fa15f80521788b2256d28de6eac2214c86a8ee4e33da7dc0cc6754c393c851"
+  },
+  "export_sha256": "e8c21882d1fb8fe4e97ff34b63d9a43dba9868bbbd7ef9183c7ad3d1b467b1e7",
+  "import_run": 48951494254,
+  "lean4lean": 189,
+  "leanchecker": true,
+  "local_modules": 3,
+  "name": "grh-ext",
+  "nanoda": 46097,
+  "roots": 101,
+  "source_sha256": "f577b361e4283108b715db676d81de347096c9d2b2354b3154fb5eb2622077a6"
+}

@@ -161,6 +161,10 @@ def reference(folder, run):
 
 
 def check_link(data, folder):
+    if "interfaces" in data:
+        from bench.interfaces import validate
+        validate(data, reference(folder, data["reference_run"]), reference(folder, data["build_run"]))
+        return
     if "kernel" in data:
         from bench.kernels import validate
         validate(data, reference(folder, data["build_run"]), folder)
@@ -186,7 +190,10 @@ def collect(run, folder):
     jobs = list(fetch(run, ROOT / ".work/records"))
     need(len(jobs) == 1, "unexpected job count")
     job, messages = jobs[0]
-    if "independent" in messages:
+    if "interfaces" in messages:
+        from bench.interfaces import restore as restore_interfaces
+        data = restore_interfaces(messages)
+    elif "independent" in messages:
         data = messages["independent"]["record"]
         need(messages["independent"]["digest"] == digest(data), "independent result digest mismatch")
     else:
