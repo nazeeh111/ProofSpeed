@@ -140,7 +140,9 @@ Single-process attempts on the
 [compact original](https://github.com/nazeeh111/ProofSpeed/actions/runs/48965670101),
 [compact automatic](https://github.com/nazeeh111/ProofSpeed/actions/runs/48965676536)
 and [compact combined](https://github.com/nazeeh111/ProofSpeed/actions/runs/48965682609)
-builds ended with exit 143. The runner notices do not establish a cause.
+builds ended with exit 143. GitHub reported a loss of communication
+with the [readable original runner](https://github.com/nazeeh111/ProofSpeed/actions/runs/48965659197).
+The notices do not establish a cause.
 There is no time or memory estimate from a terminated process. The
 isolated jobs check both originals and all four variants with the same
 per-module protocol.

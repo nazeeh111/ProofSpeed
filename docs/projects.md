@@ -66,15 +66,48 @@ new client and independent replay](project-checks.md#assemble-a-complete-lake-li
 and the [paired slowdown checks](../bench/SPLIT.md#complete-library-follow-up).
 The separate module packages retain their own paired decisions.
 
+## Four pairs on the same host
+
+Each row compares the original with one rewrite. Eight fresh, sequential
+Lean processes alternated the leading version in each pair. The two versions
+use their own fixed local objects and share the external package cache.
+There was no discarded warm-up. The table shows medians. The last column
+counts pairs with a lower whole-process time. Check the individual readings
+before interpreting a difference of a few percent.
+
+| Comparison | All local kernel calls | Kernel in changed modules | Lean process | Peak RSS | Faster processes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Readable · pullbacks](../results/downstream/48963073286.json) | 956.30 → 929.60 s | 61.94 → 30.76 s | 1,049.38 → 1,019.02 s | 9,964.38 → 9,135.93 MiB | 3 / 4 |
+
+Negative changes mean faster checks. The summary compares the two medians.
+The other columns show each pair’s change from its own original, in order.
+
+| Comparison | Kernel medians | Kernel pairs | Process medians | Process pairs |
+| --- | ---: | ---: | ---: | ---: |
+| [Readable · pullbacks](../results/downstream/48963073286.json) | −2.79% | −11.39%, −3.11%, +8.29%, −1.49% | −2.89% | −11.54%, −2.82%, +6.76%, −1.33% |
+
+The changed-module time in the first table is a subtotal. It includes every module with a
+changed proof body, as identified by the interface comparison before
+these paired runs. The full graph also includes all other local modules.
+Each process records the count of allocations for the entire graph and
+a digest of every module's allocation count in replay order. This is a
+follow-up experiment on selected proofs. It does not redetermine which
+modules the compiler accepts. [Reproduction instructions](project-checks.md#alternate-two-complete-graphs-on-one-host).
+
+- Readable · pullbacks. Allocation counts matched the separate graph run in 8 of 8 processes.
+
 ## Single observations on separate runners
 
 Each process starts with a built project. The Lean graph probe reads local
 objects, loads external imports once and replays every local module, then
 audits dependencies. The kernel column sums only the replay calls within
-that process. Its process column includes the additional work. Lean4Lean
-checks the local modules separately against their imports in one invocation.
-A matching count of declaration additions and a complete list of module
-names are required.
+that process. Its process column includes the additional work.
+
+The single-invocation Lean4Lean attempts ended before they reported a
+complete list of modules and declaration additions. The dashes indicate
+missing results. The [independent checks](project-checks.md#measure-fresh-processes)
+also use a second protocol with one fresh invocation per module. The
+process sums from that protocol are reported separately.
 
 Local counts include independently compiled copies of the same theorem.
 The copies column counts additional stock kernel checks in a throwaway
@@ -104,6 +137,20 @@ files can be regenerated using [the reproduction steps](project-checks.md).
 | [Compact · original](../results/downstream/48960551276.json) | 5,173,283,067 | 294.72 s · 13,073 MiB | 209,639 | 1,886.78 s · 7,037 MiB |
 | [Compact · combined](../results/downstream/48959216432.json) | 5,173,338,692 | 356.71 s · 12,980 MiB | 209,641 | 2,117.96 s · 7,037 MiB |
 | [Compact · lift](../results/downstream/48960484572.json) | 5,173,400,764 | 323.40 s · 12,971 MiB | 209,640 | 2,003.35 s · 7,046 MiB |
+
+## A fresh Lean4Lean invocation for each local module
+
+Each individual process had to report the exact module and declaration
+count from the stock replay. Two runners checked disjoint lists. The time
+column adds process times across both runners, including repeated startup
+and import costs. It does not measure elapsed time on a single machine.
+The memory figure is the largest single-process peak. The totals include all
+local declarations irrespective of five-root reachability. See
+[how the partition works](project-checks.md#measure-fresh-processes).
+
+| Build | Processes | Declarations added | Sum of process times | Largest peak RSS |
+| --- | ---: | ---: | ---: | ---: |
+| [Compact · combined](../results/downstream/48970687235.json) | 794 | 51,751 | 4,898.79 s | 7,627.16 MiB |
 
 ## How much work changed downstream?
 

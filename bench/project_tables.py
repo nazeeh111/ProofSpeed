@@ -30,6 +30,25 @@ def title(parts):
     return f"{variant} · {case}"
 
 
+def time_changes(a, b, metric):
+    """Distinguish the change in medians from each individual paired ratio."""
+    def pct(x, y):
+        return f"{(y - x) * 100 / x:+.2f}%".replace("-", "−")
+    x, y = ([metric(r) for r in rows] for rows in (a, b))
+    return pct(median(x), median(y)), ", ".join(pct(m, n) for m, n in zip(x, y, strict=True))
+
+
+def changes_table(labels, comparisons):
+    first, second = labels
+    output = ["", "Negative changes mean faster checks. The summary compares the two medians.",
+              "The other columns show each pair’s change from its own original, in order.", "",
+              f"| Comparison | {first} medians | {first} pairs | {second} medians | {second} pairs |",
+              "| --- | ---: | ---: | ---: | ---: |"]
+    for link, left, right in comparisons:
+        output.append(f"| {link} | {left[0]} | {left[1]} | {right[0]} | {right[1]} |")
+    return output
+
+
 def paired_tables(runs, trials):
     paired = [p for p in trials if "pairs" in p]
     if not paired:
@@ -46,6 +65,7 @@ before interpreting a difference of a few percent.
 
 | Comparison | All local kernel calls | Kernel in changed modules | Lean process | Peak RSS | Faster processes |
 | --- | ---: | ---: | ---: | ---: | ---: |"""]
+    ratios = []
     for item in paired:
         entry = item["pairs"]
         a, b = ([row for row in entry["pairs"] if row["side"] == side]
@@ -62,8 +82,11 @@ before interpreting a difference of a few percent.
         text.append(f"| {link(entry, title(item))} | {pair(lambda r: r['kernel_ns'])} | {pair(focus)} | "
                     f"{pair(wall)} | {pair(lambda r: r['process']['peak_rss_bytes'], memory=True)} | "
                     f"{faster} / {len(a)} |")
+        ratios.append((link(entry, title(item)), time_changes(a, b, lambda r: r["kernel_ns"]),
+                       time_changes(a, b, wall)))
+    text.extend(changes_table(("Kernel", "Process"), ratios))
     text.append("""
-The middle kernel column is a subtotal. It includes every module with a
+The changed-module time in the first table is a subtotal. It includes every module with a
 changed proof body, as identified by the interface comparison before
 these paired runs. The full graph also includes all other local modules.
 Each process records the count of allocations for the entire graph and
@@ -98,6 +121,7 @@ peak RSS. These runs use different machines from the stock graph pairs.
 
 | Comparison | Export seconds | Export MiB | Nanoda seconds | Nanoda MiB | Faster Nanoda checks |
 | --- | ---: | ---: | ---: | ---: | ---: |"""]
+    ratios = []
     for parts in paired:
         rec = parts["export_pairs"]
         a, b = ([row["result"] for row in rec["export_pairs"] if row["side"] == label]
@@ -108,6 +132,9 @@ peak RSS. These runs use different machines from the stock graph pairs.
                 cells.append(" → ".join(f"{median(r[phase][key] for r in side)/scale:,.2f}" for side in (a, b)))
         n = sum(x["nanoda"]["wall_ns"] > y["nanoda"]["wall_ns"] for x, y in zip(a, b, strict=True))
         text.append(f"| {link(rec, title(parts))} | " + " | ".join(cells) + f" | {n} / {len(a)} |")
+        ratios.append((link(rec, title(parts)), time_changes(a, b, lambda r: r["export"]["wall_ns"]),
+                       time_changes(a, b, lambda r: r["nanoda"]["wall_ns"])))
+    text.extend(changes_table(("Export", "Nanoda"), ratios))
     return text
 
 
@@ -165,8 +192,8 @@ Each individual process had to report the exact module and declaration
 count from the stock replay. Two runners checked disjoint lists. The time
 column adds process times across both runners, including repeated startup
 and import costs. It does not measure elapsed time on a single machine.
-The memory figure is the largest single-process peak. Neither column is
-interchangeable with the single-invocation readings above. See
+The memory figure is the largest single-process peak. The totals include all
+local declarations irrespective of five-root reachability. See
 [how the partition works](project-checks.md#measure-fresh-processes).
 
 | Build | Processes | Declarations added | Sum of process times | Largest peak RSS |
@@ -332,10 +359,13 @@ against the original parents with the per-declaration axiom check. See
 Each process starts with a built project. The Lean graph probe reads local
 objects, loads external imports once and replays every local module, then
 audits dependencies. The kernel column sums only the replay calls within
-that process. Its process column includes the additional work. Lean4Lean
-checks the local modules separately against their imports in one invocation.
-A matching count of declaration additions and a complete list of module
-names are required.
+that process. Its process column includes the additional work.
+
+The single-invocation Lean4Lean attempts ended before they reported a
+complete list of modules and declaration additions. The dashes indicate
+missing results. The [independent checks](project-checks.md#measure-fresh-processes)
+also use a second protocol with one fresh invocation per module. The
+process sums from that protocol are reported separately.
 
 Local counts include independently compiled copies of the same theorem.
 The copies column counts additional stock kernel checks in a throwaway

@@ -8,6 +8,13 @@ from bench.tables import render as comparisons
 
 
 class PublicEvidence(unittest.TestCase):
+    def test_paired_changes_are_not_averaged_ratios(self):
+        from bench.project_tables import time_changes
+        result = time_changes([20, 100, 200, 100], [10, 120, 100, 90], lambda x: x)
+        self.assertEqual(result, ("−5.00%", "−50.00%, +20.00%, −50.00%, −10.00%"))
+        with self.assertRaises(ValueError):
+            time_changes([1, 2], [3], lambda x: x)
+
     def test_live_comparisons(self):
         self.assertEqual((ROOT / "docs/results.md").read_text(), comparisons())
 

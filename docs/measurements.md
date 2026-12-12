@@ -182,6 +182,25 @@ To reproduce just these decisions, run the
 [harness](../bench/rejections.py) uses the same input pins and refactors
 and reports aggregate declaration changes without copying the proof files.
 
+### Separate large-file comparison
+
+The [additional selection](../bench/SPLIT.md#separate-large-file-follow-up)
+uses the complete 7,909-line [Haridis arrangements file](https://github.com/sntntHb/form-20619-haridis-arrangements/blob/d2d76ee28405a79016d5dd455bcf5eeba27a6409/FORM20619Arrangements.lean).
+Its author, repository and local declarations are separate from the
+development projects and first three held-out modules. The pin and rules
+were [committed before measurement](https://github.com/nazeeh111/ProofSpeed/commit/10bc1a1315b6a3735527b2a0b0922cb3e911b225).
+The earlier source inventory included this file. This selection deliberately
+tests a larger single module with no explicit imports.
+
+The comparison runs all seven passes automatically and uses a
+[typed consumer](../bench/consumers/arrangements.lean) of the incidence
+bound and classification theorem. The separately
+[frozen refactoring](https://github.com/nazeeh111/ProofSpeed/blob/2d7adbb/bench/refactors.json)
+uses transitivity and commutativity to reuse two cancellation laws.
+The same two [proof terms](../bench/arrangements-refactor.json) are stored
+separately to preserve the first three controls' original input checksum.
+The other controls use the previous layout and tactic tools.
+
 ### Additional arithmetic proofs
 
 Four [additional arithmetic files](../results/exploratory/) from one OEIS
