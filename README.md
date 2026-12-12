@@ -18,11 +18,12 @@ The source grew by 38 lines. The kernel checked the same 145 declarations,
 and the unchanged [downstream importer](results/imports/grh-compact-combined.json)
 compiled with all 43 declarations intact, including their proof bodies.
 
-Without proof hints, the compiler rewrote two field equalities in readable
-[GRH LineBundles](results/geometry/grh-ext.json) and three proofs in
+Without proof hints, ProofSpeed rewrote three proofs in
 [Raft log continuity](checked/Raft/). In the [Raft recheck](results/recheck/proofspeed-raft.json),
 kernel time fell 45.1% and total Lean replay time fell 3.8%.
-These are module measurements on development inputs. The frozen compiler
+A [readable GRH trial](results/geometry/grh-ext.json) made Lean faster
+but was withheld because Nanoda took longer in every pair. These are module
+measurements on development inputs. The frozen compiler
 kept the originals on **all three held-out projects**. See the
 [protocol and limits](docs/measurements.md) for the comparison tools,
 independent checker regressions and coverage.

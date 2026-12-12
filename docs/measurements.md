@@ -40,8 +40,23 @@ Compare medians of each side. Require more than 5% lower kernel time and
 strictly fewer replay allocations. Reject a median wall-time increase larger
 than the greater of 10% and 5 ms, or a peak RSS increase larger than the
 greater of 5% and 1 MiB, for **any** replay, export or selected checker.
-Small increases can pass those noise floors. They remain visible in the
-records. There is no threshold on source length or on one-off frontend times.
+The release compiler also rejects an increase in **every pair** for any one
+of these processes when all the increases exceed both 1% and the applicable
+absolute floor of 5 ms or 1 MiB. A smaller or inconsistent increase within
+the median limits can pass. It remains visible in the records. There is
+no threshold on source length or on one-off frontend times.
+
+We added the every-pair check after inspecting GRH. It can only veto a
+previous approval. This policy determines what ships and provides no
+independent statistical evidence. Original run decisions remain unchanged. In
+particular, [readable fields](../results/geometry/grh-ext.json) and
+[compact coordinates](../results/geometry/grh-compact-geometry.json) passed
+the earlier median test. Nanoda was slower in all three pairs on each.
+The compiler now retains the originals under these readings. Neither
+standalone archive is included in the release. The separately measured
+five-term combination passed both tests. Its export peak RSS rose by
+1.84 MiB on a baseline of 7,352.81 MiB, about 0.025%.
+
 The release driver requires at least three fresh pairs. The predefined small
 project comparison uses five. This is a practical selection rule with small
 samples, without a statistical significance or universal speedup claim.
@@ -210,6 +225,36 @@ recheck unfolded constants 687,980 times, including `Membership.mem`
 diagnostic unfolds respectively. See [the manual proof experiments](../bench/geometry/)
 for the distinct question of replacing a proof inside one fixed edition.
 
+### Five-root exports from complete upstream builds
+
+Both editions built through `Main` in the [original full run](https://github.com/nazeeh111/ProofSpeed/actions/runs/48936320918).
+Each column below is one fresh observation on a separate runner. Lean's
+module replay and Lean4Lean cover only the five declarations in `Main` with
+imports already available. The export and Nanoda cover all declarations
+reachable in the five-root export, including imported dependencies. Peak
+memory is process RSS in MiB. The time unit switches to seconds for the
+longer phases.
+
+| Scope | [Readable](../results/grh/grh-full.json) | [Compact](../results/grh/grh-compact-full.json) |
+| --- | ---: | ---: |
+| Frontend load | 4,224.64 ms | 2,785.54 ms |
+| Elaboration of the five commands | 199.97 ms | 177.95 ms |
+| Lean kernel, five declarations | 0.59 ms | 0.50 ms |
+| Lean replay process | 3.18 s · 8,050.36 MiB | 2.03 s · 7,764.89 MiB |
+| Lean4Lean | 9.27 s · 7,651.44 MiB | 4.00 s · 7,345.89 MiB |
+| Export process | 273.00 s · 12,963.78 MiB | 235.65 s · 13,727.04 MiB |
+| Export bytes | 4,486,595,522 | 5,173,283,067 |
+| Exported theorems | 177,375 | 165,588 |
+| Nanoda declarations | 222,117 | 209,639 |
+| Nanoda | 1,859.06 s · 5,731.86 MiB | 1,744.92 s · 7,036.54 MiB |
+
+Both runs reported successful type checking and a Nanoda printer warning
+with the first adapter. They predate the stronger printer and axiom checks.
+The much shorter compact sources produced a larger five-root export. The
+module's own reachable-constant count and the exporter's declaration count
+are separate measurements. Neither elapsed time for the five wrappers
+measures the cost of replaying the complete local project.
+
 ## Replaying the checked libraries
 
 The [4.36.0 packages](../checked/) contain a copy of the original source,
@@ -222,10 +267,11 @@ bytes, rolls back a disposable copy and imports the two packages into a
 separate Lake client.
 
 The [4.35.0 package records](../results/packages/) bind the GRH trials
-to their release archives. The [downstream receipts](../results/imports/)
+to tested archives, including historical checks for the two withheld
+variants. The release manifest lists the actual uploaded subset. The [downstream receipts](../results/imports/)
 compare an actual upstream importing file against its old compiled form,
-including every proof body. The compact coordinate, pullback and combined
-packages overlap, as do the readable alternatives. Install one version of
+including every proof body. The variants of each edition
+share module names. Install one version of
 a module at a time. See [the GRH case study](grh.md) for commands and
 per-trial outcomes.
 

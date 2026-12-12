@@ -50,11 +50,11 @@ See [all metrics](results.md) for export, memory and frontend costs.
 
 | Edition and method | Pairs | Lean kernel | Lean process | Lean4Lean | Nanoda | Outcome |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| [Readable, automatic fields](../results/geometry/grh-ext.json) | 3 | 4.57 → 3.03 | 6.46 → 4.94 | 4.98 → 4.83 | 57.52 → 60.61 | Accepted |
+| [Readable, automatic fields](../results/geometry/grh-ext.json) | 3 | 4.57 → 3.03 | 6.46 → 4.94 | 4.98 → 4.83 | 57.52 → 60.61 | Withheld |
 | [Compact, automatic fields](../results/geometry/grh-compact-ext.json) | 3 | 8.76 → 8.63 | 10.50 → 10.54 | 6.35 → 6.30 | 63.78 → 65.48 | Original retained |
 | [Readable, supplied pullbacks](../results/geometry/grh-pullbacks.json) | 3 | 5.24 → 2.17 | 8.19 → 5.12 | 10.12 → 9.77 | 62.89 → 61.22 | Accepted |
 | [Compact, supplied pullbacks](../results/geometry/grh-compact-pullbacks.json) | 3 | 7.81 → 5.25 | 9.49 → 6.93 | 6.07 → 5.72 | 51.73 → 51.10 | Accepted |
-| [Compact, supplied coordinates](../results/geometry/grh-compact-geometry.json) | 3 | 8.85 → 5.94 | 10.70 → 7.84 | 6.51 → 6.44 | 63.41 → 65.71 | Accepted |
+| [Compact, supplied coordinates](../results/geometry/grh-compact-geometry.json) | 3 | 8.85 → 5.94 | 10.70 → 7.84 | 6.51 → 6.44 | 63.41 → 65.71 | Withheld |
 | [Compact, supplied combination](../results/geometry/grh-compact-combined.json) | 5 | 7.84 → 2.55 | 10.56 → 5.21 | 9.61 → 9.54 | 64.01 → 57.32 | Accepted |
 
 The combined trial reduces median kernel time by 67.5% and whole Lean replay
@@ -63,9 +63,11 @@ Nanoda checks 49,247 declarations in the resulting closure. Lean4Lean reports
 143 kernel additions. Their counts reflect different scopes.
 
 The compact automatic fields trial gained just 1.6% in kernel time, below
-the 5% threshold. Two accepted trials had slower Nanoda medians, by 5.4%
-for readable automatic fields and 3.6% for compact coordinates. These are
-within the [declared tolerances](measurements.md). All GRH experiments are
+the 5% threshold. Nanoda took longer in every pair for readable automatic
+fields and compact coordinates alone, with median increases of 5.4% and
+3.6%. These variants passed the early median rule but are withheld by the
+[stricter release guard](measurements.md). The combination was measured
+independently. Its paired results passed. All GRH experiments are
 development results. Individual module savings do not establish a speedup
 for the whole mathematical project.
 
@@ -109,8 +111,9 @@ python3 bench/fetch.py grh-compact .work/grh-source --lean 4.35.0
 python3 bench/geometry/pullbacks.py .work/grh-source/grh-compact .work/combined combined
 ```
 
-For automatic field proofs, fetch the readable edition and select only the
-`ext` pass. No theorem name or proof hint is supplied to the optimizer.
+To reproduce the automatic field experiment, fetch the readable edition and
+select only the `ext` pass. No theorem name or proof hint is supplied to the
+optimizer. This example can emit the original if a checker slows down.
 
 ```sh
 python3 bench/fetch.py grh .work/grh-readable --lean 4.35.0
@@ -139,7 +142,8 @@ python3 bench/geometry/rebuild.py grh-compact-combined .work/grh-source/grh-comp
   .work/rechecked --package .work/fresh/ProofSpeed
 ```
 
-The [receipt directory](../results/packages/) supplies archive SHA-256
-values. Command-line reproduction can choose the original if current
+The [receipt directory](../results/packages/) includes the earlier
+withheld builds for audit. The release manifest identifies which archives
+were actually shipped. Command-line reproduction can choose the original if current
 measurements fail. Release verification checks the recorded decision and
 rebuilds the published proofs without trying to repeat the same wall times.

@@ -114,7 +114,7 @@ Default compilation requires Nanoda and Lean from export. Explicit
 `--engine` options replace those defaults and must include Nanoda or
 Lean4Lean. Selecting only Lean4Lean also runs Lean from export so that a
 checker reads the distributed bytes. Release checks use all three adapters. Timings must pass the
-[measured gate](measurements.md). A new Lake build then checks the candidate
+[median and paired performance tests](measurements.md). A new Lake build then checks the candidate
 and runs the consumer outside the input build path. The compiler compares
 each staged module to its measured or unchanged counterpart. External
 dependencies can be reused from the pinned package store. No cache symlinks

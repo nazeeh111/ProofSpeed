@@ -205,7 +205,7 @@ def check_changed_export(samples):
         raise Rejected("export", "candidate and original closure exports are identical")
 
 
-def regression(before, after):
+def median_regression(before, after):
     """Reject insufficient kernel gains and material time or RSS regressions.
 
     Each guard uses a declared relative and absolute floor for scheduler noise.
@@ -248,4 +248,25 @@ def regression(before, after):
         a, b = pair("peak_rss_bytes")
         if b > a + max(1 << 20, 0.05 * a):
             reasons.append(f"{name} peak RSS regressed")
+    return reasons
+
+
+def regression(before, after):
+    """Keep the median test and also reject consistent paired regressions.
+
+    Three or more fresh pairs must be available. A 1% margin and the
+    absolute floors exclude tiny changes such as a handful of RSS pages.
+    Preserve the exact historical rule above to audit old observations.
+    """
+    reasons = median_regression(before, after)
+    if reasons or len(before) < 3:
+        return reasons
+    for phase in before[0]:
+        if phase in {"round", "position"}:
+            continue
+        for metric, floor, label in (("wall_ns", 5_000_000, "wall time"),
+                                     ("peak_rss_bytes", 1 << 20, "peak RSS")):
+            readings = ((x[phase][metric], y[phase][metric]) for x, y in zip(before, after))
+            if all((b - a) > floor and (b - a) * 100 > a for a, b in readings):
+                reasons.append(f"{phase} {label} regressed in every pair")
     return reasons

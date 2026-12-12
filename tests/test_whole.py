@@ -3,7 +3,7 @@ import unittest
 
 from bench.whole import plan, TARGET, STATEMENTS, PIN
 from bench.geometry.rebuild import recipe
-from bench.geometry.archives import registered, validate_import
+from bench.geometry.archives import recorded, registered, validate_import, withheld
 from proofspeed_cli.run import read, Rejected
 from bench.corpus import closure
 from bench.figure import figure
@@ -30,9 +30,14 @@ class PublicResults(unittest.TestCase):
             self.assertEqual(len(samples["candidate"]), 3)
         self.assertTrue(registered())
 
+    def test_final_guard(self):
+        self.assertTrue({"grh-ext", "grh-compact-geometry"} <= set(withheld()))
+        self.assertFalse(set(withheld()) & {r["package"] for r in registered().values()})
+        self.assertIn("grh-compact-combined.tar.gz", registered())
+
     def test_grh_importer(self):
         from copy import deepcopy
-        index = registered()
+        index = recorded()
         base = Path(__file__).resolve().parents[1] / "results/imports"
         for file in base.glob("*.json"):
             receipt = read(file)

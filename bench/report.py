@@ -11,7 +11,8 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.cases import CASES, COHORT, HERE, ROOT
 from bench.collect import digest
-from proofspeed_cli.check import regression
+from bench.projects import comparisons
+from proofspeed_cli.check import median_regression, regression
 from proofspeed_cli.run import read
 
 BASE = ROOT / "results"
@@ -46,6 +47,10 @@ SPECS = {
     "dump": ("bytes", "Export bytes", "export", "bytes"),
     "decl": ("count", "Local declarations", "", "declarations"),
     "reachable": ("count", "Reachable constants", "", "closure_count"),
+    "modules": ("count", "Replayed modules", "", "module_count"),
+    "exported": ("count", "Export declarations", "", "export_count"),
+    "audit": ("ns", "Audit after graph replay", "lean", "audit_ns"),
+    "printer_errors": ("count", "Nanoda printer errors", "nanoda", "pretty_printer_errors"),
 }
 
 
@@ -225,17 +230,22 @@ def geometry():
         for b in blocks.values():
             if digest(b["measurements"]) != b["sha256"]:
                 raise ValueError("invalid geometry measurement")
+        reasons = list(rec["reasons"])
+        status = "Accepted" if rec["accepted"] else "Original retained"
         if rec["accepted"]:
             a, b = (blocks[k]["measurements"] for k in ["original", "candidate"])
-            if len(a) < 3 or regression(a, b):
+            if len(a) < 3 or median_regression(a, b):
                 raise ValueError("invalid geometry acceptance")
+            if veto := regression(a, b):
+                status = "Withheld"
+                reasons = veto + ["Passed the original median test only"]
         yield {**ref(path, obj), "case": "GRH " + data["screen"]["module"].split(".")[-1],
                "module": data["screen"]["module"],
                "version": "4.35.0",
                "method": {"ext": "Automatic ext", "lift": "Automatic ext + lift"}.get(
                    rec["selected"], "Manual hint"),
                "group": "GRH", "revision": rec["selected"],
-               "status": "Accepted" if rec["accepted"] else "Original retained", "reasons": rec["reasons"],
+               "status": status, "reasons": reasons,
                "left": "Readable" if data["screen"]["edition"] == "grh" else "Compact",
                "right": "Candidate", "changes": (rec.get("contract") or {}).get("changed", []),
                "A": values(rec["original"], blocks.get("original", {}).get("measurements", [])),
@@ -252,6 +262,8 @@ def catalog():
     out.extend(editions("sample"))
     out.extend(editions("full"))
     out.extend(geometry())
+    for item, a, b in comparisons():
+        out.append({**item, "A": values(*a), "B": values(*b)})
     keys = {(d["case"], d["revision"], d["method"]) for d in out}
     if len(keys) != len(out):
         raise ValueError("ambiguous report row")
@@ -273,7 +285,7 @@ def write_csv(records, target):
                     return [label, len(vals), measure(vals), min(vals, default=None), max(vals, default=None)]
                 writer.writerow([d[k] for k in ("case", "group", "module", "method", "revision", "version", "status")]
                                 + [" | ".join(d["reasons"]), k, unit, *fields(d["left"], a), *fields(d["right"], b),
-                                   d["record"], d.get("other")])
+                                   d["record"], d.get("other", d.get("second"))])
 
 
 def main():

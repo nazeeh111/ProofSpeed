@@ -24,7 +24,8 @@ def describe(project):
                 host=dict(system=platform.system(), machine=platform.machine(),
                           cpu_count=os.cpu_count(), python=platform.python_version()),
                 cache=dict(imports="prebuilt", process="fresh", page_cache="uncontrolled",
-                           threads=1, checkpoint="not used for acceptance"))
+                           threads=1, checkpoint="not used for acceptance"),
+                performance_guard="median-and-paired-v1")
 
 
 def inspect_source(project, build):

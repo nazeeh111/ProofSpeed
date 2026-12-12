@@ -19,6 +19,7 @@ from bench.cases import ROOT
 from bench.collect import REPO, api
 from bench.evidence import need
 from bench.geometry.rebuild import CASES, check_distribution, footer, recipe
+from proofspeed_cli.check import regression
 from proofspeed_cli.run import digest, read, save, sha
 
 FOLDER = ROOT / "results/packages"
@@ -74,13 +75,31 @@ def collect(run):
     print(file.name, info["archive_sha256"], flush=True)
 
 
-def registered():
+def recorded():
     result = {}
     for path in sorted(FOLDER.glob("*.json")):
         info = binding(read(path))
         need(path.stem == info["package"], "incorrect package filename")
         result[info["archive"]] = info
     return result
+
+
+def withheld():
+    """Retain every original trial but exclude a consistently slower variant."""
+    result = {}
+    for path in sorted((ROOT / "results/geometry").glob("*.json")):
+        if not (read(path)["data"].get("decision") or {}).get("accepted"):
+            continue
+        _, _, samples, _ = recipe(path.stem)
+        reasons = regression(samples["original"], samples["candidate"])
+        if reasons:
+            result[path.stem] = reasons
+    return result
+
+
+def registered():
+    excluded = withheld()
+    return {key: item for key, item in recorded().items() if item["package"] not in excluded}
 
 
 def validate_import(info, record):
@@ -103,7 +122,7 @@ def validate_import(info, record):
 
 def collect_import(run):
     commit, record = package_job(run)
-    info = registered()[record["name"] + ".tar.gz"]
+    info = recorded()[record["name"] + ".tar.gz"]
     record.update(commit=commit, import_run=run, archive_sha256=info["archive_sha256"])
     validate_import(info, record)
     path = ROOT / "results/imports" / (info["package"] + ".json")

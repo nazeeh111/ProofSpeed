@@ -20,7 +20,7 @@ from bench.compare import ENGINES, announce
 from bench.evidence import accepted, need
 from bench.geometry.pullbacks import attribute
 from bench.grh import PIN, diagnostic
-from proofspeed_cli.check import check_changed_export, paired, public_roots, tools
+from proofspeed_cli.check import check_changed_export, paired, public_roots, regression, tools
 from proofspeed_cli.compiler import declaration_map, describe, inspect_source
 from proofspeed_cli.optimize import affected, apply, check_hint_ranges, hinted, proposals
 from proofspeed_cli.package import emit
@@ -49,7 +49,8 @@ def recipe(name):
     file = ROOT / "results/geometry" / (name + ".json")
     doc = read(file)
     info = doc["data"]
-    samples = accepted(info, 5 if name.endswith(("-combined", "-lift")) else 3)
+    # Read historical decisions without ever using the older rule for a new package.
+    samples = accepted(info, 5 if name.endswith(("-combined", "-lift")) else 3, historical=True)
     screen, decision = info["screen"], info["decision"]
     need(screen["edition"] == name.rsplit("-", 1)[0] and screen["rev"] == PIN["rev"], "wrong edition")
     need(screen["input"] == decision["original"]["source"]["sha256"], "wrong original")
@@ -107,6 +108,7 @@ def check_binaries(data, samples):
 
 
 def distribute(p, name, out, work, receipt, doc, samples, hints, consumer):
+    need(not regression(samples["original"], samples["candidate"]), "withheld by release performance guard")
     decision = doc["data"]["decision"]
     raw = p.file.read_bytes()
     need(digest(raw) == decision["original"]["source"]["sha256"], "unmeasured original")

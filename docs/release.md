@@ -8,9 +8,10 @@ The full Lean replay process fell from 10.56 to 5.21 seconds and Nanoda from
 64.01 to 57.32 seconds. All 145 declarations retained their mathematical
 interfaces. An unchanged upstream importer rebuilt with 43 declarations intact.
 
-Without proof hints, the field-equality pass reduced kernel time in readable
-GRH `LineBundles` from 4.57 to 3.03 seconds. Nanoda took 5.4% longer on that
-variant. The automatic Raft rewrite reduced kernel time from 10.42 to 5.72 ms
+The readable field-only trial and the compact coordinate-only trial were
+withheld because Nanoda was slower in every pair. The release guard checks
+consistent slowdowns as well as medians. The automatic Raft rewrite reduced
+kernel time from 10.42 to 5.72 ms
 and total Lean replay time from 144.23 to 138.72 ms. These are module trials
 on development inputs. The frozen compiler kept the original proofs on
 all three held-out projects.
@@ -24,7 +25,7 @@ all three held-out projects.
 
 - **ProofSpeed-v0.1.0-source.tar.gz** includes the CLI, Lean integration, checked examples, tests and reproduction scripts.
 - **ProofSpeed-v0.1.0-libraries.tar.gz** contains the Raft log-continuity source port and the Counts calibration package for Lean 4.36.0. **raft.ndjson.gz** and **counts.ndjson.gz** are their independently checked theorem closures.
-- **grh-compact-combined.tar.gz** contains the five supplied edits for Lean 4.35.0 with the pinned Mathlib. **grh-compact-geometry.tar.gz** and **grh-compact-pullbacks.tar.gz** isolate the two parts. **grh-ext.tar.gz** and **grh-pullbacks.tar.gz** are alternative rewrites of the readable module. Use one GRH archive at a time. The packages reuse module names and require the external dependencies.
+- **grh-compact-combined.tar.gz** contains the five supplied edits for Lean 4.35.0 with the pinned Mathlib. **grh-compact-pullbacks.tar.gz** and **grh-pullbacks.tar.gz** contain the four supplied pullback edits in the compact and readable editions respectively. Use one GRH archive at a time. The packages reuse module names and require the external dependencies.
 - Open **ProofSpeed.html** locally to compare time, peak RSS and proof sizes. **measurements.csv** gives the same data in native units. **ProofSpeed-v0.1.0-evidence.tar.gz** contains the records, inputs and analysis scripts.
 - **release.json** binds the source commit, toolchains, check results and asset digests. **SHA256SUMS** covers every other uploaded file.
 

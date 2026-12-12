@@ -31,6 +31,9 @@ def records():
 
 def link(row):
     suffix = " · [compact](../" + row["other"] + ")" if "other" in row else ""
+    if row.get("whole"):
+        return (f"[{row['case']} · {row['left'].lower()}](../{row['record']})"
+                f" · [{row['right'].lower()}](../{row['second']})")
     return f"[{row['case']}](../{row['record']}){suffix}"
 
 
@@ -66,7 +69,8 @@ measured inside the Lean process. Timing components overlap.
                 continue
             a, b = (len(row[x].get("kernel", [])) for x in "AB")
             n = f"{a} / {b}" if a != b else str(a) if a else "—"
-            changed = len(row["changes"]) if "decl" in row["B"] and not row.get("other") else "—"
+            changed = (len(row["changes"]) if "decl" in row["B"] and
+                       row["method"] != "Upstream editions" else "—")
             reason = ". ".join(r[:1].upper() + r[1:] for r in row["reasons"])
             verdict = row["status"] + (". " + reason if reason else "")
             text.append(f"| {link(row)} | {title(row)} | {n} | {changed} | {verdict} |")

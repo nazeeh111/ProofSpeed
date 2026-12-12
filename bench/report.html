@@ -155,7 +155,9 @@ const fmt=(d,side,k)=>display(val(d,side,k),k);
 const clip=xs=>xs.map(x=>'<li>'+token(x)+'</li>').join("");
 const blob="https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/";
 function explain(d){
- const guard=d.reasons.length?d.reasons.map(t=>t.charAt(0).toUpperCase()+t.slice(1)).join(". ")+".":d.status==="Accepted"?"The candidate passed the contract and the performance checks.":d.status==="Observed"?"These upstream measurements do not establish an interface-preserving rewrite.":"This comparison did not publish a replacement.";
+ let guard=d.reasons.length?d.reasons.map(t=>t.charAt(0).toUpperCase()+t.slice(1)).join(". ")+".":d.status==="Accepted"?"The candidate passed the contract and the performance checks.":d.status==="Observed"?"These upstream measurements do not establish an interface-preserving rewrite.":"This comparison did not publish a replacement.";
+ if(d.whole)guard="Whole builds ran on separate runners. Each column contains one observation per available checker. These measurements alone cannot establish a speedup.";
+ if([d.A,d.B].some(x=>x.printer_errors?.some(v=>v>0)))guard+=" The historical Nanoda adapter reported a printer error after type checking.";
  let result='<article><h2>'+token(d.status)+'</h2><p>'+token(guard)+'</p>';
  if(d.changes?.length)result+='<p>Changed proof bodies in the trial</p><ul>'+clip(d.changes.slice(0,6).map(n=>n.startsWith(d.module+".")?n.slice(d.module.length+1):n))+'</ul>';
  if(d.sites!=null)result+='<p class="meta">'+d.sites+' tactic sites inspected · '+d.proposals+' proposed edits</p>';
@@ -163,9 +165,16 @@ function explain(d){
  if(d.hot?.length){const h=d.hot[0];result+='<p>Most diagnostic allocations in the compact module</p><ul>'+clip([h.name+' · line '+(h.line??"unknown"),h.unfolds.toLocaleString("en-US")+' unfolds',...h.top.slice(0,3).map(x=>x.constant+' × '+x.count.toLocaleString("en-US"))])+'</ul>'}
  result+='</article><article><h2>Evidence</h2><p>Lean '+token(d.version)+' · '+token(d.group)+'</p>';
  if(d.run)result+='<a href="https://github.com/nazeeh111/ProofSpeed/actions/runs/'+Number(d.run)+'">Run '+Number(d.run)+'</a>';
- result+='<a href="'+blob+token(d.record)+'">'+(d.other?"Readable JSON":"Raw JSON")+'</a>';
+ result+='<a href="'+blob+token(d.record)+'">'+(d.whole?token(d.left)+" graph":d.other?"Readable JSON":"Raw JSON")+'</a>';
  if(d.other)result+='<a href="'+blob+token(d.other)+'">Compact JSON</a>';
- result+='</article><article><h2>Reading the times</h2><p>Lean process time includes startup, loading and replay. Lean4Lean checks the module against its imports. Nanoda and Lean from export check the exported theorem closure.</p></article>';
+ if(d.whole){
+  result+='<a href="'+blob+token(d.second)+'">'+token(d.right)+' graph</a>';
+  for(const key of ["A","B"])for(const [label,path] of Object.entries(d.extra[key])){
+   result+='<a href="'+blob+token(path)+'">'+token(key==="A"?d.left:d.right)+' · '+token(label)+'</a>';
+  }
+ }
+ if(d.whole)result+='</article><article><h2>Scope</h2><p>The Lean process loads external imports once and replays every local module. Lean4Lean loads imports per module. Nanoda checks the five-root export, including reachable imports.</p></article>';
+ else result+='</article><article><h2>Reading the times</h2><p>Lean process time includes startup, loading and replay. Lean4Lean checks the module against its imports. Nanoda and Lean from export check the exported theorem closure.</p></article>';
  el("evidence").innerHTML=result
 }
 function render(){
@@ -180,6 +189,8 @@ function render(){
  if(d.other){
   el("finding").textContent="Separate upstream workloads. The readable edition has "+d.roots[0]+" public roots and the compact edition has "+d.roots[1]+".";
  }
+ if(d.whole)el("finding").textContent="All local modules · "+d.left+" "+d.modules[0]+" / "+d.right+" "+d.modules[1]+". One observation per checker and build.";
+ if(d.module==="Main")el("finding").textContent="Lean and Lean4Lean replay the five final declarations only. Nanoda checks their exported dependency closure.";
  const keys=Object.keys(fields).filter(k=>{const u=fields[k][0];return tab==="time"?u==="ns":tab==="memory"?u==="bytes_rss":["bytes","count"].includes(u)});
  const n=d.A.kernel?.length||0, m=d.B.kernel?.length||0;
  const units=tab==="time"?"ms":tab==="memory"?"MiB":"counts and bytes";
@@ -189,19 +200,19 @@ function render(){
  let body="",raw=[];
  for(const k of keys){
   const x=val(d,"A",k),y=val(d,"B",k),p=diff(x,y),label=fields[k][1],bars=bar(x,y);
-  if(x==null&&y==null&&tab==="size")continue;
-  const tone=d.method==="Upstream editions"||tab==="size"||p==null||Math.abs(p)<5?"":signal(p);
+  if(x==null&&y==null&&(tab==="size"||d.whole||k==="audit"))continue;
+  const tone=d.whole||d.method==="Upstream editions"||tab==="size"||p==null||Math.abs(p)<5?"":signal(p);
   body+='<tr><td>'+token(label)+bars+'</td><td class="plot">'+bars+'</td><td>'+display(x,k)+'</td><td>'+display(y,k)+'</td><td class="'+tone+'">'+delta(p)+'</td></tr>';
   if(x!=null||y!=null)raw.push(label+"\n"+["A","B"].map(s=>"  "+(s==="A"?d.left:d.right)+"  "+(d[s][k]?.map(n=>display(n,k)).join("   ")||"—")).join("\n"))
  }
  el("metrics").innerHTML=body;el("raw").textContent=raw.join("\n\n")||"No readings in this block.";
  el("roundNote").textContent="Recorded order within each side, in "+units+".";
- const counts=n===m&&n>0?n+(d.other?" measurements per edition.":" fresh pairs."):n+" original readings and "+m+" trial readings.";
+ const counts=n===m&&n>0?(d.whole||d.other&&n===1?"One observation per side.":n+(d.other?" measurements per edition.":" fresh pairs.")):n+" original readings and "+m+" trial readings.";
  el("context").textContent=(tab==="size"?"Term nodes count shared expressions once per value. Source length and export size use separate units.":counts+" Medians are shown. ¹ Single observation outside the replay loop. Each subprocess is measured separately.");
  explain(d);
  el("other").querySelectorAll("th")[2].textContent=d.other?"Readable kernel":"Original kernel";
  el("other").querySelectorAll("th")[3].textContent=d.other?"Compact kernel":"Trial kernel";
- if(family.some(r=>r.other)&&family.length>1){
+ if(family.some(r=>r.other||r.whole)&&family.length>1){
   el("other").querySelectorAll("th")[2].textContent="Baseline kernel";
   el("other").querySelectorAll("th")[3].textContent="Comparison kernel";
  }

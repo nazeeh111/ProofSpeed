@@ -23,6 +23,16 @@ class Guards(unittest.TestCase):
                     row(100, 300, wall=180000000), row(100, 300, rss=80000000)]:
             self.assertTrue(regression([row(300, 600)], [bad]))
 
+    def test_every_pair_veto(self):
+        baseline = [row(300, 600, wall=1_000_000_000, rss=200_000_000) for _ in range(3)]
+        trial = [row(180, 260, wall=1_020_000_000, rss=203_000_000) for _ in range(3)]
+        self.assertEqual(regression(baseline, trial),
+                         ["lean wall time regressed in every pair", "lean peak RSS regressed in every pair"])
+        trial[0] = row(180, 260, wall=1_000_000_000, rss=200_000_000)
+        self.assertFalse(regression(baseline, trial))
+        small = [row(180, 260, wall=1_009_999_999, rss=202_000_000) for _ in range(3)]
+        self.assertFalse(regression(baseline, small))
+
     def test_zero_status_needs_receipt(self):
         for log in ["", "checked 0 declarations", "checked 1 declarations\nlean4lean found a problem in T"]:
             with self.assertRaises(Rejected):

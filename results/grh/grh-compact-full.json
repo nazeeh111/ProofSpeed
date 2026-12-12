@@ -1,0 +1,221 @@
+{
+  "data": {
+    "Main": {
+      "hot": [
+        {
+          "allocations": 1042,
+          "line": 4,
+          "name": "riemannHypothesis",
+          "top": [
+            {
+              "constant": "Neg.neg",
+              "count": 8
+            },
+            {
+              "constant": "OfNat.ofNat",
+              "count": 6
+            },
+            {
+              "constant": "Complex.im",
+              "count": 4
+            },
+            {
+              "constant": "Complex.re",
+              "count": 4
+            }
+          ],
+          "unfolds": 39
+        },
+        {
+          "allocations": 1038,
+          "line": 6,
+          "name": "riemannZeta_eq_zero_re",
+          "top": [
+            {
+              "constant": "Neg.neg",
+              "count": 8
+            },
+            {
+              "constant": "OfNat.ofNat",
+              "count": 6
+            },
+            {
+              "constant": "Complex.im",
+              "count": 4
+            },
+            {
+              "constant": "Complex.re",
+              "count": 4
+            }
+          ],
+          "unfolds": 39
+        },
+        {
+          "allocations": 497,
+          "line": 12,
+          "name": "LFunction_eq_zero_re_of_isPrimitive",
+          "top": [
+            {
+              "constant": "PrimitiveDirichletLZerosOnLine",
+              "count": 1
+            },
+            {
+              "constant": "DirichletLZerosOnLine",
+              "count": 1
+            }
+          ],
+          "unfolds": 2
+        },
+        {
+          "allocations": 20,
+          "line": 10,
+          "name": "LFunction_eq_zero_re",
+          "top": [],
+          "unfolds": 0
+        },
+        {
+          "allocations": 15,
+          "line": 8,
+          "name": "LFunction_ne_zero_of_half_lt_re",
+          "top": [],
+          "unfolds": 0
+        }
+      ],
+      "samples": [
+        {
+          "closure": {
+            "export": {
+              "bytes": 5173283067,
+              "exit_code": 0,
+              "format": "3.1.0",
+              "peak_rss_bytes": 14393839616,
+              "sha256": "e4e38359ab72d85b9ac058c768ca98c20b0538c9c99e23998e8748fa64b8297a",
+              "system_ns": 7492013000,
+              "theorem_count": 165588,
+              "user_ns": 227229924000,
+              "wall_ns": 235654286689
+            },
+            "nanoda": {
+              "accepted": true,
+              "declarations": 209639,
+              "exit_code": 0,
+              "peak_rss_bytes": 7378350080,
+              "pretty_printer_errors": 1,
+              "system_ns": 39482381000,
+              "user_ns": 1703210603000,
+              "wall_ns": 1744922458611
+            }
+          },
+          "lean": {
+            "count": 5,
+            "exit_code": 0,
+            "import_ns": 1522964408,
+            "kernel_allocations": 2831,
+            "kernel_ns": 499904,
+            "peak_rss_bytes": 8142073856,
+            "read_ns": 45803,
+            "replayed": 5,
+            "system_ns": 864568000,
+            "user_ns": 1162973000,
+            "wall_ns": 2027707905
+          },
+          "lean4lean": {
+            "checked": 5,
+            "exit_code": 0,
+            "peak_rss_bytes": 7702724608,
+            "sha256": "5d08e8240720df3833d940d04b76aee14bdbef2f26a8aeedcdd453b9e712ba58",
+            "system_ns": 2484190000,
+            "user_ns": 1508118000,
+            "wall_ns": 4004717013
+          },
+          "round": 1
+        }
+      ],
+      "summary": {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "cache": {
+          "build": "pinned Mathlib and local import objects present",
+          "checkpoint": "not used for acceptance",
+          "imports": "prebuilt",
+          "page_cache": "uncontrolled",
+          "process": "fresh",
+          "threads": 1
+        },
+        "closure_count": 207763,
+        "compile": {
+          "exit_code": 0,
+          "peak_rss_bytes": 8653459456,
+          "system_ns": 905099000,
+          "user_ns": 2080259000,
+          "wall_ns": 2985578070
+        },
+        "consumer": {
+          "exit_code": 0,
+          "peak_rss_bytes": 8643256320,
+          "system_ns": 910691000,
+          "user_ns": 2102303000,
+          "wall_ns": 3013726803
+        },
+        "count": 5,
+        "edition": "grh-compact",
+        "frontend": {
+          "elaboration_ns": 177948816,
+          "header_ns": 654412,
+          "load_ns": 2785537896,
+          "process": {
+            "exit_code": 0,
+            "peak_rss_bytes": 8673005568,
+            "system_ns": 895977000,
+            "user_ns": 2478928000,
+            "wall_ns": 3386377762
+          }
+        },
+        "frontend_failure": null,
+        "host": {
+          "cpu_count": 4,
+          "machine": "x86_64",
+          "python": "3.12.3",
+          "system": "Linux"
+        },
+        "lean": "4.35.0",
+        "measurement_sha256": "90c1074ef0edf5eec472fafad63dd0bd8729f13118977f3cd0d628dc3ed81c78",
+        "module": "Main",
+        "pins": {
+          "lake-manifest.json": "1390a02c1729c30db51ee0b19ea7199a129ed899ac571a48956da719573590ae",
+          "lakefile.toml": "f36c58efd8ff5e936868990c4ce23598d84dd3c2acf0cd1c64423fcd888c6010",
+          "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c"
+        },
+        "profile_failure": null,
+        "proposals": 0,
+        "repeats": 1,
+        "root_count": 5,
+        "source": "e831c518e29e2f1bc06965cda6fed7a8ea77740915c64fdbb96639126ff1c013",
+        "source_stats": {
+          "bytes": 519,
+          "lines": 13,
+          "olean_bytes": 8736,
+          "sha256": "e831c518e29e2f1bc06965cda6fed7a8ea77740915c64fdbb96639126ff1c013"
+        },
+        "theorems": 5,
+        "type_nodes": 5,
+        "unfolds": 80,
+        "upstream": "72fead102f663d5c7a407964a13dc0cf9d977207",
+        "value_nodes": 49
+      }
+    }
+  },
+  "job": {
+    "conclusion": "success",
+    "id": 150566987289,
+    "name": "grh-compact-full",
+    "ref": "3d30c83755da9e1b495c7bf591b8fe423142ec0c"
+  },
+  "reader_run": 48953794733,
+  "repository": "nazeeh111/ProofSpeed",
+  "schema": 1,
+  "source_run": 48936320918
+}

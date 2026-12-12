@@ -5,7 +5,7 @@ import re
 
 from bench.cases import CASES, ROOT
 from bench.collect import digest as serialized_digest
-from proofspeed_cli.check import check_changed_export, regression
+from proofspeed_cli.check import check_changed_export, median_regression, regression
 from proofspeed_cli.optimize import Edit, apply
 from proofspeed_cli.run import Rejected, digest, read, sha
 
@@ -22,15 +22,15 @@ def positive(row, key):
     return type(row.get(key)) is int and row[key] > 0
 
 
-def accepted(data, expected_pairs, *, clean_printer=False):
+def accepted(data, expected_pairs, *, clean_printer=False, historical=False):
     """Recompute the recorded decision. Byte equality alone does not establish a gain."""
     try:
-        return _accepted(data, expected_pairs, clean_printer)
+        return _accepted(data, expected_pairs, clean_printer, historical)
     except (KeyError, IndexError, TypeError, ValueError, AttributeError) as exc:
         raise Rejected("evidence", "incomplete release receipt") from exc
 
 
-def _accepted(data, expected_pairs, clean_printer):
+def _accepted(data, expected_pairs, clean_printer, historical):
     d = data["decision"]
     need(d["accepted"] is True and d["reasons"] == [] and not d.get("failure"), "unaccepted trial")
     need(d["output_sha256"] == d["candidate"]["source"]["sha256"], "unmeasured output")
@@ -68,7 +68,8 @@ def _accepted(data, expected_pairs, clean_printer):
             need(re.fullmatch("[a-f0-9]{64}", row["export"]["sha256"]) and
                  row["export"]["sha256"] == first["export"]["sha256"], "changed closure digest")
     check_changed_export(samples)
-    need(not regression(samples["original"], samples["candidate"]), "recorded performance failed")
+    gate = median_regression if historical else regression
+    need(not gate(samples["original"], samples["candidate"]), "recorded performance failed")
     return samples
 
 
