@@ -7,28 +7,48 @@ import shutil
 import tempfile
 
 from .check import public_roots, required_checkers, sample, tools
+from .optimize import annotate
 from .package import package_files
 from .project import Build, Project, module_path, safe_file
 from .run import Rejected, read, sha
 
 
-def check_map(rows, profile, changed, restored):
-    """Check the part of the declaration map observable from the reloaded output."""
-    if not isinstance(rows, list):
+def check_map(rows, original, profile, changed, restored, module):
+    """Recompute the reference and output sides, including a rolled-back installation."""
+    if not isinstance(rows, list) or any(not isinstance(r, dict) for r in rows):
         raise Rejected("verify", "expected a module map, use verify-tree for a complete graph")
-    decls = profile["declarations"]
-    lookup = {row["name"]: row for row in rows}
-    if len(lookup) != len(rows) or set(lookup) != {d["name"] for d in decls}:
+    before, after = ({d["name"]: d for d in obj["declarations"]} for obj in (original, profile))
+    if (not all(isinstance(r.get("name"), str) for r in rows) or len(rows) != len(before)
+            or {r["name"] for r in rows} != before.keys() or before.keys() != after.keys()):
         raise Rejected("verify", "declaration map coverage differs from the built module")
-    for d in decls:
-        name = d["name"]
-        row = lookup[name]
-        if (row["output"] != name or any(row[k] != d[k] for k in
-                ["kind", "universes", "type_hash", "kernel_replayed"]) or
-                row["axioms_before" if restored else "axioms_after"] != d["axioms"] or
-                row["dependencies_before" if restored else "dependencies_after"] != d["local_dependencies"] or
-                (not restored and row["changed"] != (name in changed))):
+    if restored and changed:
+        raise Rejected("verify", "rollback changed a proof in the original module")
+    for row in rows:
+        name = row["name"]
+        old, new = before[name], after[name]
+        expected = dict(output=name, module=module, original_nodes=old["value_nodes"],
+                        axioms_before=old["axioms"], dependencies_before=old["local_dependencies"],
+                        source=old["span"], owners=old["owners"])
+        for k in ("kind", "universes", "type_hash", "kernel_replayed"):
+            if old[k] != new[k]:
+                raise Rejected("verify", f"declaration identity mismatch for {name}")
+            expected[k] = old[k]
+        if restored:
+            # The map remains a history of the transformation. Only the original is present.
+            observed = (new["value_nodes"], new["axioms"], new["local_dependencies"], new["span"], new["owners"])
+            if observed != (old["value_nodes"], old["axioms"], old["local_dependencies"], old["span"], old["owners"]):
+                raise Rejected("verify", f"rollback differs from the original for {name}")
+        else:
+            expected.update(emitted_nodes=new["value_nodes"], axioms_after=new["axioms"],
+                            dependencies_after=new["local_dependencies"], emitted_source=new["span"],
+                            changed=name in changed)
+        if any(k not in row or type(row[k]) is not type(v) or row[k] != v for k, v in expected.items()):
             raise Rejected("verify", f"declaration map mismatch for {name}")
+
+
+def map_profile(project, build):
+    frontend, _ = project.source_profile(build.source)
+    return annotate(project.profile(build), frontend)
 
 
 def write_export(file, target):
@@ -79,10 +99,13 @@ def verify(project: Project, package: Path, work: Path, engines,
     with tempfile.TemporaryDirectory(dir=work, ignore_cleanup_errors=True) as tmp:
         build = Build(Path(tmp), emitted.file, emitted.cached_olean, emitted.env, {})
         emitted.require_resolution(project.module, build.olean, build.env, build.home)
-        profile = emitted.profile(build)
+        baseline = Build(Path(tmp), project.file, project.cached_olean, project.env, {})
+        project.require_resolution(project.module, baseline.olean, baseline.env, baseline.home)
+        reference = map_profile(project, baseline)
+        profile = map_profile(emitted, build)
         restored = sha(emitted.file) == state["original"] != state["emitted"]
-        check_map(read(safe_file(root, Path("proofspeed/declarations.json"))), profile,
-                  set(local_counts[project.module]["changed"]), restored)
+        check_map(read(safe_file(root, Path("proofspeed/declarations.json"))), reference, profile,
+                  set(local_counts[project.module]["changed"]), restored, project.module)
         roots = public_roots(profile)
         checks = sample(emitted, build, roots, paths, validate=True)
         smoke = consumer or safe_file(root, Path("proofspeed/Check.lean"))

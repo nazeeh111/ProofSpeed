@@ -150,9 +150,14 @@ before sharing that distribution. The CLI does not publish user projects.
 ## Verify or roll back
 
 Supply a separately trusted original. The verifier replays the contracts,
-checks the map against the built module, exports the theorem roots, runs the
-requested engines and checks the consumer. It does not rerun a performance
-decision. `--export` writes the validated closure to a new file, compressed
+reconstructs both sides of the declaration map, exports the theorem roots,
+runs the requested engines and checks the consumer. For each entry it
+compares names, module, kind, universes, type lookup hash, proof-change
+status, kernel replay eligibility, source spans, helper owners, value sizes,
+local dependencies and transitive axiom sets. Structural expression checks
+establish the interface independently of the map. The rule label describes
+the compiler's proposal. Verification does not repeat discovery or the
+performance decision. `--export` writes the validated closure to a new file, compressed
 when the filename ends in `.gz`.
 
 ```sh
@@ -165,7 +170,9 @@ bin/proofspeed rollback .work/my-counts
 
 Rollback is idempotent. It refuses changed backups and source edits made
 since emission. The diff, decision and map remain a record of the original
-compilation. Verification detects that the restored module is the original.
+compilation. After rollback, verification checks the original side of
+the map and requires the original proof bodies. It cannot audit a former
+replacement that is no longer installed.
 
 ## Compare two complete projects
 

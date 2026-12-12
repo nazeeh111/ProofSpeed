@@ -37,6 +37,8 @@ jobs:
             exit 1
           fi
           cat "$RUNNER_TEMP/verify-tree.log"
+      - name: Reject forged original metadata and recheck a rolled-back package
+        run: python3 tests/verify_module.py
       - name: Reject altered statements and unapproved axioms
         run: python3 tests/contracts.py
       - name: Test import graphs and checkpoint reuse

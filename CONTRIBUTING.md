@@ -25,6 +25,7 @@ appropriate test for the change.
 | Command | What it exercises |
 | --- | --- |
 | `python3 tests/contracts.py` | Admissions, altered types, universes, definitions and axiom dependencies |
+| `python3 tests/verify_module.py` | Detecting altered axiom allowances and verifying a restored module |
 | `python3 tests/fallback.py` | Rebuilding the original after a rejected trial |
 | `python3 tests/layout.py` | Multiple source roots, import resolution and incremental profiles |
 | `python3 tests/duplicates.py` | Independent copies of a theorem, including a hidden admission |
