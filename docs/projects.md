@@ -60,6 +60,7 @@ environment. These are already included in the kernel time.
 | [Readable · pullbacks](../results/downstream/48956989280.json) | 64,741 | 285 | 1,072.46 s | 1,181.56 s · 9,096 MiB | — |
 | [Compact · original](../results/downstream/48960677717.json) | 52,272 | 468 | 1,243.53 s | 1,416.96 s · 9,976 MiB | — |
 | [Compact · combined](../results/downstream/48960681275.json) | 52,272 | 468 | 1,182.29 s | 1,353.63 s · 9,984 MiB | — |
+| [Compact · lift](../results/downstream/48960674614.json) | 52,272 | 468 | 1,511.84 s | 1,739.28 s · 9,923 MiB | — |
 
 The next two processes work on all declarations required for the five
 public results, including reachable dependencies in Mathlib. The checked
@@ -73,6 +74,7 @@ files can be regenerated using [the reproduction steps](project-checks.md).
 | [Readable · original](../results/downstream/48955913224.json) | 4,486,595,522 | 227.80 s · 12,376 MiB | 222,117 | 1,598.02 s · 5,732 MiB |
 | [Readable · lift](../results/downstream/48959953730.json) | 4,486,718,478 | 225.84 s · 12,375 MiB | 222,120 | 1,431.25 s · 5,732 MiB |
 | [Readable · pullbacks](../results/downstream/48955838938.json) | 4,486,699,108 | 227.59 s · 12,382 MiB | 222,121 | 1,509.07 s · 5,732 MiB |
+| [Compact · combined](../results/downstream/48959216432.json) | 5,173,338,692 | 356.71 s · 12,980 MiB | 209,641 | 2,117.96 s · 7,037 MiB |
 
 ## How much work changed downstream?
 
@@ -87,6 +89,7 @@ different compiled proofs. The last contains all other local modules.
 | [Readable · lift](../results/downstream/48959947648.json) | 48.54 → 16.83 | 663.79 → 376.02 | 10,207.85 → 10,207.85 | 10,920.18 → 10,600.70 |
 | [Readable · pullbacks](../results/downstream/48956989280.json) | 48.54 → 19.92 | 663.79 → 376.02 | 10,207.85 → 10,207.85 | 10,920.18 → 10,603.79 |
 | [Compact · combined](../results/downstream/48960681275.json) | 95.40 → 31.65 | 320.20 → 201.68 | 11,729.43 → 11,729.43 | 12,145.03 → 11,962.76 |
+| [Compact · lift](../results/downstream/48960674614.json) | 95.40 → 60.41 | 320.20 → 201.68 | 11,729.43 → 11,729.43 | 12,145.03 → 11,991.52 |
 
 ### Changes by module
 
@@ -133,6 +136,19 @@ every module with a changed proof or allocation count, even if it regressed.
 | `Lib.Shimura.IntegralModel.UniversalPoints` | 1 | -7,986,587 |
 | `Lib.Shimura.ThetaGroup.SectionLifts` | 3 | -6,447,960 |
 
+#### Compact · lift
+
+| Module | Changed proofs | Allocation change |
+| --- | ---: | ---: |
+| `Lib.Shimura.Uniformisation.LiftedIsogenies` | 2 | -63,795,651 |
+| `Lib.General.Geometry.ProjectiveSpace` | 5 | -34,991,875 |
+| `Lib.Shimura.ThetaModuli.FamilyFromPoints` | 1 | -16,008,207 |
+| `Lib.General.Geometry.SeparatingPoints` | 1 | -8,278,392 |
+| `Lib.Shimura.ThetaGroup.ComplexComparison` | 1 | -8,002,041 |
+| `Lib.Shimura.ThetaGroup.ThetaStructure` | 1 | -7,996,612 |
+| `Lib.Shimura.IntegralModel.UniversalPoints` | 1 | -7,986,587 |
+| `Lib.Shimura.ThetaGroup.SectionLifts` | 3 | -6,447,960 |
+
 
 ## Which final results use the edits?
 
@@ -171,6 +187,14 @@ declarations.
 - `Pic.pull_comp` — All five
 - `Pic.pull_id` — All five
 - `ProjSpace.exists_isHomogCoords` — All five
+
+### Compact · lift
+
+- `LineBundle.exists_picClass_eq_pull_hyperplane` — All five
+- `LineBundle.pull_comp` — All five
+- `LineBundle.pull_id` — All five
+- `Pic.pull_comp` — All five
+- `Pic.pull_id` — All five
 
 ## Largest local kernel replay times
 

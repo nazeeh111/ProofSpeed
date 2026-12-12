@@ -31,6 +31,7 @@ measured inside the Lean process. Timing components overlap.
 | [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | 1 | — | Partial. Missing nanoda measurement. Missing lean4lean measurement |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 1 | 13 | Partial. Missing lean4lean measurement |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | 1 | 13 | Partial. Missing lean4lean measurement |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 1 | 15 | Partial. Missing nanoda measurement. Missing lean4lean measurement |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 1 | 16 | Partial. Missing nanoda measurement. Missing lean4lean measurement |
 
 ### Held out
@@ -109,7 +110,8 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | 1,123,759.42 → 1,243,529.42 | 1,268,667.03 → 1,416,959.12 | 227,801.61 → — |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 1,123,759.42 → 1,072,463.12 | 1,268,667.03 → 1,181,560.14 | 227,801.61 → 227,588.61 |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | 1,123,759.42 → 948,297.11 | 1,268,667.03 → 1,052,158.84 | 227,801.61 → 225,843.75 |
-| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 1,243,529.42 → 1,182,286.75 | 1,416,959.12 → 1,353,625.09 | — |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 1,243,529.42 → 1,511,841.75 | 1,416,959.12 → 1,739,283.33 | — |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 1,243,529.42 → 1,182,286.75 | 1,416,959.12 → 1,353,625.09 | — → 356,712.49 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 1.01 → 1.02 | 132.88 → 132.77 | 335.06 → 333.94 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 1.02 → 0.87 | 137.37 → 134.07 | 336.98 → 337.94 |
 | [Cantor](../results/validation/proofspeed-cantor.json) | Validation · ProofSpeed | 1.06 → — | 181.46 → — | 380.53 → — |
@@ -157,6 +159,7 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | — | 1,598,020.17 → — | — |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | — | 1,598,020.17 → 1,509,072.41 | — |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | — | 1,598,020.17 → 1,431,247.71 | — |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | — | — → 2,117,957.98 | — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 314.89 → 313.80 | 3.13 → 3.15 | 38.12 → 38.52 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 315.91 → 316.56 | 3.15 → 4.20 | 38.65 → 40.82 |
 | [Cantor](../results/validation/proofspeed-cantor.json) | Validation · ProofSpeed | 510.25 → — | 3.60 → — | 41.57 → — |
@@ -204,7 +207,8 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | 9,734.14 → 9,976.18 | — | 5,731.68 → — | — | 12,376.43 → — |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 9,734.14 → 9,096.36 | — | 5,731.68 → 5,731.84 | — | 12,376.43 → 12,381.67 |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | 9,734.14 → 9,087.64 | — | 5,731.68 → 5,731.92 | — | 12,376.43 → 12,374.57 |
-| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 9,976.18 → 9,983.59 | — | — | — | — |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 9,976.18 → 9,923.00 | — | — | — | — |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 9,976.18 → 9,983.59 | — | — → 7,036.60 | — | — → 12,980.38 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 434.72 → 434.69 | 420.79 → 421.05 | 22.34 → 22.34 | 110.41 → 110.46 | 726.02 → 726.02 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 434.82 → 435.13 | 420.91 → 420.73 | 22.34 → 22.34 | 110.41 → 110.33 | 726.00 → 726.03 |
 | [Cantor](../results/validation/proofspeed-cantor.json) | Validation · ProofSpeed | 435.17 → — | 421.04 → — | 22.93 → — | 110.35 → — | 725.98 → — |
@@ -252,6 +256,7 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | 477,124 → 112,827 | 30,050,271 → 7,420,187 | — | — |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 477,124 → 477,138 | 30,050,271 → 30,051,221 | — | — |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | 477,124 → 477,130 | 30,050,271 → 30,050,904 | — | — |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 112,827 → 112,837 | 7,420,187 → 7,420,808 | — | — |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 112,827 → 112,865 | 7,420,187 → 7,422,467 | — | — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · ProofSpeed | 75 → — | 3,366 → — | 325 → — | 635 → — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 75 → 55 | 3,366 → 3,346 | 325 → 325 | 635 → 635 |
@@ -312,6 +317,7 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | 10,920,176,004 → 12,145,030,972 | — | 64,741 → 52,272 |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 10,920,176,004 → 10,603,790,561 | — | 64,741 → 64,741 |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | 10,920,176,004 → 10,600,698,263 | — | 64,741 → 64,741 |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 12,145,030,972 → 11,991,523,647 | — | 52,272 → 52,272 |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 12,145,030,972 → 11,962,759,935 | — | 52,272 → 52,272 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · ProofSpeed | — | 47 → — | 10 → — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 8,519 → 8,519 | 47 → 47 | 10 → 10 |
@@ -372,6 +378,7 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | — | — | 145.69 → 77.91 | 29,775.93 → 12,913.39 |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | — | — | 145.69 → 92.94 | 29,775.93 → 11,880.28 |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | — | — | 145.69 → 94.26 | 29,775.93 → 12,245.02 |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | — | — | 77.91 → 153.09 | 12,913.39 → 28,406.77 |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | — | — | 77.91 → 78.59 | 12,913.39 → 12,618.93 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · ProofSpeed | 81.82 → — | 66.41 → — | — | — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 81.05 → 81.34 | 66.98 → 67.39 | 0.05 → 0.06 | 53.16 → 53.01 |
