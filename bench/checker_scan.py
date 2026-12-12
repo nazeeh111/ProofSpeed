@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 import time
@@ -18,26 +19,43 @@ MAX_RSS = 10 * 2**30
 SECONDS = 150
 
 
-def resident(status):
-    match = re.search(r"^VmRSS:\s+(\d+) kB$", status, re.M)
+def field(status, name):
+    match = re.search(rf"^{name}:\s+(\d+) kB$", status, re.M)
     return int(match[1]) * 1024 if match else 0
 
 
-def observe(project, binary, module, count, directory):
-    start, maximum, stop = time.monotonic(), 0, None
+def progress(output):
+    visible = re.findall(r"^adding ([^\r\n]+)", output, re.M)
+    return {"last_logged_addition": visible[-1][:240] if visible else None,
+            "logged_additions": len(visible)}
+
+
+def observe(project, binary, module, count, directory, *, focus=False):
+    start, maximum, swapped, stop = time.monotonic(), 0, 0, None
+    command = [binary, "--verbose", module]
+    if focus and shutil.which("stdbuf"):
+        command = ["stdbuf", "-oL", *command]
+    next_update = 120
     with tempfile.TemporaryFile(dir=directory) as log:
-        with subprocess.Popen([binary, "--verbose", module], cwd=project.path, env=project.env,
+        with subprocess.Popen(command, cwd=project.path, env=project.env,
                               stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT) as process:
             status = Path("/proc", str(process.pid), "status")
             try:
                 while process.poll() is None:
                     try:
-                        maximum = max(maximum, resident(status.read_text()))
+                        stats = status.read_text()
+                        maximum = max(maximum, field(stats, "VmRSS"), field(stats, "VmHWM"))
+                        swapped = max(swapped, field(stats, "VmSwap"))
                     except (FileNotFoundError, ProcessLookupError):
                         pass
-                    if maximum > MAX_RSS:
+                    elapsed = time.monotonic() - start
+                    if focus and elapsed >= next_update:
+                        logged = os.pread(log.fileno(), 2**21, 0).decode("utf-8", "replace")
+                        notice(f"memory.{next_update}", {"rss": maximum, "swap": swapped, **progress(logged)})
+                        next_update *= 2
+                    if not focus and maximum > MAX_RSS:
                         stop = "RSS limit"
-                    elif time.monotonic() - start > SECONDS:
+                    elif elapsed > (1800 if focus else SECONDS):
                         stop = "timeout"
                     if stop:
                         break
@@ -58,10 +76,8 @@ def observe(project, binary, module, count, directory):
             stop = "coverage mismatch"
     elif not stop:
         stop = "nonzero exit"
-    visible = re.findall(r"^adding (\S+)", output, re.M)
-    return {"module": module, "stop": stop, "exit": process.returncode,
-            "last_logged_addition": visible[-1][:200] if visible else None,
-            "logged_additions": len(visible), "sampled_rss_bytes": maximum,
+    return {"module": module, "stop": stop, "exit": process.returncode, **progress(output),
+            "sampled_swap_bytes": swapped, "sampled_rss_bytes": maximum,
             "seconds": round(time.monotonic() - start, 2)}
 
 
@@ -69,10 +85,19 @@ def scan(target, binary, graph, record, out):
     need(Path("/proc/self/status").is_file(), "checker scan requires Linux process accounting")
     part = int(os.environ.get("PROOFSPEED_SCAN_PART", 2))
     modules = assignment(record["edition"], part, 4)
+    focus = os.environ.get("PROOFSPEED_SCAN_MODULE")
+    if focus:
+        need(focus in modules, "module not in diagnostic partition")
+        modules = [focus]
+        mem = Path("/proc/meminfo").read_text()
+        notice("memory", {k: field(mem, k) for k in ("MemTotal", "MemAvailable", "SwapTotal", "SwapFree")})
     expected = {m["module"]: m["replay_commands"] for m in graph["tree"]["modules"]}
-    failures = []
+    failures, observed = [], []
     for index, name in enumerate(modules):
-        item = observe(target, binary, name, expected[name], out)
+        item = observe(target, binary, name, expected[name], out, focus=bool(focus))
+        observed.append(item)
+        if focus:
+            notice("focused-check", item)
         if item["stop"]:
             failures.append(item)
             if len(failures) <= 7:
@@ -81,6 +106,7 @@ def scan(target, binary, graph, record, out):
             print("Scanned", index+1, "of", len(modules), flush=True)
     target.check_stable()
     summary = {**record, "scope": "diagnostic", "part": part, "invocations": len(modules),
-               "max_rss_bytes": MAX_RSS, "timeout_seconds": SECONDS, "failed": len(failures)}
-    save(out / "diagnostic.json", {**summary, "failures": failures})
+               "max_rss_bytes": None if focus else MAX_RSS, "timeout_seconds": 1800 if focus else SECONDS,
+               "failed": len(failures), "focus": focus}
+    save(out / "diagnostic.json", {**summary, "failures": failures, "observations": observed})
     notice("checker-scan", summary)

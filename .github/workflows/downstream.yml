@@ -24,6 +24,10 @@ on:
         description: Quarter of the sorted module list for a diagnostic scan only
         options: ["0", "1", "2", "3"]
         default: "2"
+      scan_module:
+        type: string
+        description: Optional module in the chosen diagnostic partition, with extra swap
+        required: false
       phase:
         type: choice
         description: Build the project, replay its graph or use a separate kernel
@@ -46,6 +50,7 @@ jobs:
       RECIPE: ${{ inputs.recipe }}
       PHASE: ${{ inputs.phase }}
       PROOFSPEED_SCAN_PART: ${{ inputs.scan_part }}
+      PROOFSPEED_SCAN_MODULE: ${{ inputs.scan_module }}
       PROOFSPEED_PARTS: ${{ inputs.edition == 'grh' && '4' || '2' }}
       PROOFSPEED_PART: ${{ matrix.part }}
       PREVIOUS: ${{ inputs.previous }}
@@ -76,6 +81,9 @@ jobs:
           if [[ "$PHASE" == interfaces || "$PHASE" == pairs || "$PHASE" == effects || "$PHASE" == library || "$PHASE" == exports || "$PHASE" == checker-pairs ]]; then
             fetch_checkpoint "$REFERENCE" "$RUNNER_TEMP/reference"
           fi
+      - name: Allow more virtual memory on the disposable diagnostic runner
+        if: inputs.phase == 'lean4lean-scan' && inputs.scan_module != ''
+        run: bash bench/runner-memory.sh
       - name: Compile batches or recheck the public results
         run: |
           ulimit -s unlimited
