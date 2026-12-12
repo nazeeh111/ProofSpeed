@@ -26,6 +26,8 @@ def project_runs(folder=BASE):
         if "build_run" not in record:
             continue
         part = next((k for k in ("pairs", "effects", "library", "export_pairs", "interfaces") if k in record), record.get("kernel", "graph"))
+        if record.get("scope") == "per-module":
+            part = "lean4lean_files"
         case = result[record["build_run"]]
         need(part not in case, "ambiguous repetition of a full project experiment")
         case[part] = record
@@ -92,6 +94,8 @@ def observation(parts, sizes=None):
     sample = {"lean": {**graph["process"], **tree}}
     if "lean4lean" in parts:
         sample["lean4lean"] = parts["lean4lean"]["result"]
+    if "lean4lean_files" in parts:
+        sample["lean4lean_files"] = parts["lean4lean_files"]["result"]
     if "nanoda" in parts:
         sample.update(parts["nanoda"]["result"])
         info["export_count"] = sample["nanoda"]["declarations"]
@@ -122,9 +126,10 @@ def comparisons():
         right = b["build"]
         changed = b.get("interfaces", {}).get("interfaces", {}).get("changes", {})
         issues = []
-        for engine in ("nanoda", "lean4lean"):
-            if engine not in a or engine not in b:
-                issues.append(f"Missing {engine} measurement")
+        if "nanoda" not in a or "nanoda" not in b:
+            issues.append("Missing Nanoda measurement")
+        if not ({"lean4lean", "lean4lean_files"} & a.keys() & b.keys()):
+            issues.append("Missing comparable Lean4Lean measurement")
         ed = "Compact" if left["edition"] == "grh-compact" else "Readable"
         extra = {side: {label: path(r) for label, r in parts.items() if label != "graph"}
                  for side, parts in [("A", a), ("B", b)]}

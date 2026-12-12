@@ -101,6 +101,7 @@ td.plot,th.plot{display:none}td:first-child .trace{margin-top:4px;max-width:96px
 #cols th:nth-child(3){text-align:left}#cols th:nth-child(4){text-align:center}
 #other tbody td{font-size:13px}
 }
+@media(max-width:380px){#metrics td:not(:first-child){font-size:11px;letter-spacing:-.025em}}
 @media(min-width:621px){td:first-child .trace{display:none}}
 @media print{.tools,.tabs,header a,footer a{display:none}main,.bar{width:100%}body{font-size:11pt}aside{break-inside:avoid}.trace{print-color-adjust:exact}a{text-decoration:none}}
 </style>
@@ -145,7 +146,13 @@ const med=xs=>{if(!xs?.length)return null;const a=xs.slice().sort((x,y)=>x-y),m=
 const diff=(a,b)=>a==null||a===0||b==null?null:(b-a)*100/a;
 const display=(n,k,seconds=records[index].whole)=>{if(n===null)return "—";const u=fields[k][0];const digits=k==="read"?3:u==="ns"||u==="bytes_rss"?2:0;
 return (n/(u==="ns"?(seconds?1e9:1e6):u==="bytes_rss"?1048576:1)).toLocaleString("en-US",{minimumFractionDigits:digits,maximumFractionDigits:digits})};
-const delta=p=>p==null?"—":p===0?"0%":(p<0?"−":"+")+(Math.abs(p)<.0005?"&lt;0.001":Math.abs(p).toFixed(Math.abs(p)<.05?3:1))+"%";
+const delta=p=>{
+ if(p==null)return "—";
+ if(p===0)return "0%";
+ const m=Math.abs(p);
+ if(m<.00005)return "≈0%";
+ return (p<0?"−":"+")+m.toFixed(m<.001?4:m<.05?3:1)+"%";
+};
 const signal=p=>p==null||Math.abs(p)<.05?"":p<0?"good":"bad";
 const bar=(a,b)=>{let m=Math.max(a??0,b??0,1);return '<div aria-hidden="true" class="trace"><i style="width:'+100*(a??0)/m+'%"></i><i style="width:'+100*(b??0)/m+'%"></i></div>'};
 const set=(id,items,current)=>{let s=el(id);s.replaceChildren(...uniq(items).map(text=>new Option(text,text,false,text===current)));s.disabled=s.length<=1};
@@ -156,10 +163,11 @@ const clip=xs=>xs.map(x=>'<li>'+token(x)+'</li>').join("");
 const blob="https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/";
 function explain(d){
  let guard=d.reasons.length?d.reasons.map(t=>t.charAt(0).toUpperCase()+t.slice(1)).join(". ")+".":d.status==="Accepted"?"The candidate passed the contract and the performance checks.":d.status==="Observed"?"These upstream measurements do not establish an interface-preserving rewrite.":"This comparison did not publish a replacement.";
- if(d.whole)guard="Whole builds ran on separate runners. Each column contains one observation per available checker. These measurements alone cannot establish a speedup."+(d.reasons.length?" "+guard:"");
+ if(d.whole)guard="Complete builds ran on separate runners. Single readings and sums across processes cannot establish a speedup."+(d.reasons.length?" "+guard:"");
  if(d.same_host)guard="Four pairs ran on the same host. The leading version alternated. These follow-up measurements cover fixed objects from the full builds. They are separate from module selection.";
  if(d.independent_pairs)guard="Three pairs of fresh exports and Nanoda checks ran on one host, with alternating order. Each export had to match its reference digest.";
  if((d.same_host||d.independent_pairs)&&d.reasons.length)guard+=" "+d.reasons.join(". ")+".";
+ if([d.A,d.B].some(x=>x.lean4lean_files))guard+=" The Lean4Lean process sum includes one invocation per local module. The largest peak belongs to one process.";
  if([d.A,d.B].some(x=>x.printer_errors?.some(v=>v>0)))guard+=" The historical Nanoda adapter reported a printer error after type checking.";
  let result='<article><h2>'+token(d.status)+'</h2><p>'+token(guard)+'</p>';
  if(d.changes?.length){
@@ -198,7 +206,7 @@ function render(){
  if(d.other){
   el("finding").textContent="Separate upstream workloads. The readable edition has "+d.roots[0]+" public roots and the compact edition has "+d.roots[1]+".";
  }
- if(d.whole)el("finding").textContent="All local modules · "+d.left+" "+d.modules[0]+" / "+d.right+" "+d.modules[1]+". One observation per checker and build.";
+ if(d.whole)el("finding").textContent="All local modules · "+d.left+" "+d.modules[0]+" / "+d.right+" "+d.modules[1]+". Separate runners for each build.";
  if(d.same_host)el("finding").textContent="All "+d.modules[0]+" local modules · median kernel replay "+relative(diff(a,b))+" across four pairs. Whole Lean process time "+relative(percent(d,"lean"))+".";
  if(d.independent_pairs)el("finding").textContent="Five public roots · Nanoda time "+relative(percent(d,"nanoda"))+" across three pairs. Export time "+relative(percent(d,"export"))+".";
  if(d.module==="Main")el("finding").textContent="Lean and Lean4Lean replay the five final declarations only. Nanoda checks their exported dependency closure.";
@@ -212,7 +220,7 @@ function render(){
  let body="",raw=[];
  for(const k of keys){
   const x=val(d,"A",k),y=val(d,"B",k),p=diff(x,y),label=fields[k][1],bars=bar(x,y);
-  if(x==null&&y==null&&(tab==="size"||d.whole||k==="audit"||k==="changed_kernel"))continue;
+  if(x==null&&y==null&&(tab==="size"||d.whole||k==="audit"||k==="changed_kernel"||k==="lean4lean_files"||k==="lean4lean_files_rss"))continue;
   const tone=d.whole||d.method==="Upstream editions"||tab==="size"||p==null||Math.abs(p)<5?"":signal(p);
   body+='<tr><td>'+token(label)+bars+'</td><td class="plot">'+bars+'</td><td>'+display(x,k)+'</td><td>'+display(y,k)+'</td><td class="'+tone+'">'+delta(p)+'</td></tr>';
   if(x!=null||y!=null)raw.push(label+"\n"+["A","B"].map(s=>"  "+(s==="A"?d.left:d.right)+"  "+(d[s][k]?.map(n=>display(n,k)).join("   ")||"—")).join("\n"))

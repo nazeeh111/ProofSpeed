@@ -24,7 +24,7 @@ PRETTY = {"counts": "Counts", "raft": "Raft", "fin": "Batteries Fin", "landauer"
 COMPARISONS = {"compiler": "ProofSpeed", "compact": "Layout only",
                "model": "Same-model refactor", "tryAtEachStep": "tryAtEachStep", "golf": "GRH layout tools"}
 CHECKERS = {"lean": "Lean process", "export": "Lean export", "lean4lean": "Lean4Lean",
-            "nanoda": "Nanoda", "leanchecker": "Lean from export"}
+            "nanoda": "Nanoda", "leanchecker": "Lean from export", "lean4lean_files": "Lean4Lean by module"}
 SPECS = {
     "kernel": ("ns", "Kernel replay", "lean", "kernel_ns"),
     "changed_kernel": ("ns", "Changed modules only", "lean", "changed_kernel_ns"),
@@ -54,6 +54,10 @@ SPECS = {
     "audit": ("ns", "Audit after graph replay", "lean", "audit_ns"),
     "printer_errors": ("count", "Nanoda printer errors", "nanoda", "pretty_printer_errors"),
 }
+
+
+SPECS["lean4lean_files"] = ("ns", "Lean4Lean · process sum", "lean4lean_files", "wall_ns")
+SPECS["lean4lean_files_rss"] = ("bytes_rss", "Lean4Lean · largest peak", "lean4lean_files", "peak_rss_bytes")
 
 
 def values(info, samples):

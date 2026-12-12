@@ -28,11 +28,11 @@ measured inside the Lean process. Timing components overlap.
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | Coordinates · Supplied terms | 3 | 1 | Withheld. Nanoda wall time regressed in every pair. Passed the original median test only |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-lift.json) | Fields and quotients · Automatic | 5 | 5 | Accepted |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | Pullbacks · Supplied terms | 3 | 5 | Accepted |
-| [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | 1 | — | Partial. Missing lean4lean measurement |
-| [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 1 | 13 | Partial. Missing lean4lean measurement |
-| [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | 1 | 13 | Partial. Missing lean4lean measurement |
-| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 1 | 15 | Partial. Missing lean4lean measurement |
-| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 1 | 16 | Partial. Missing lean4lean measurement |
+| [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | 1 | — | Partial. Missing comparable Lean4Lean measurement |
+| [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 1 | 13 | Partial. Missing comparable Lean4Lean measurement |
+| [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | 1 | 13 | Partial. Missing comparable Lean4Lean measurement |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 1 | 15 | Partial. Missing comparable Lean4Lean measurement |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 1 | 16 | Partial. Missing comparable Lean4Lean measurement |
 
 ### Held out
 

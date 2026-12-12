@@ -38,6 +38,10 @@ const document = {
 };
 const context = vm.createContext({document, Option});
 vm.runInContext(script, context);
+assert.equal(vm.runInContext("delta(diff(209639, 209640))", context), "+0.0005%");
+assert.equal(vm.runInContext("delta(diff(1000000000, 999999999))", context), "≈0%");
+assert.equal(vm.runInContext("delta(diff(0, 100))", context), "—");
+assert.equal(vm.runInContext("delta(diff(400, 100))", context), "−75.0%");
 const rows = vm.runInContext("records", context);
 for (const [n, row] of rows.entries()) {
   const click = {target: {closest: () => ({dataset:{id:n}})}};

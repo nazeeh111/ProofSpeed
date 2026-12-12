@@ -234,6 +234,24 @@ independent checkers and replay work that changes after recompilation.
 pairs on the same host and diagnostic rechecks of the changed proofs.
 These checks have a different scope from timing only the final wrappers.
 
+The single-run tables use separate hosts. To assess a complete package,
+the [paired protocol](../bench/SPLIT.md) compares two builds of the same
+edition on one runner per experiment. The stock comparison alternates the
+order over four pairs and records both kernel and whole-process time.
+The independent comparison runs three pairs of fresh exports and Nanoda
+checks. Each export must match the recorded digest for that exact build.
+The full-package decision can veto an accepted module. A whole-project
+gain of 5% is not required. The edited module already had to clear that
+threshold. A timing from another host cannot override the paired checks.
+
+Lean4Lean has two distinct modes in the graph records. A single invocation
+can cover multiple local modules. The isolated mode starts a fresh process
+per module and verifies its declaration count against the stock replay.
+For that mode the report gives the sum of process times and the highest
+individual peak RSS. Repeated imports contribute to the sum. Processes
+on different hosts can overlap. [The reproduction guide](project-checks.md#measure-fresh-processes)
+explains how to run both modes. A failed invocation supplies no timing.
+
 ### Five-root exports from complete upstream builds
 
 Both editions built through `Main` in the [original full run](https://github.com/nazeeh111/ProofSpeed/actions/runs/48936320918).
@@ -259,6 +277,9 @@ longer phases.
 
 Both runs reported successful type checking and a Nanoda printer warning
 with the first adapter. They predate the stronger printer and axiom checks.
+The [subsequent exports](projects.md#single-observations-on-separate-runners)
+of both original editions and four variants passed the stricter checks
+with zero printer errors.
 The much shorter compact sources produced a larger five-root export. The
 module's own reachable-constant count and the exporter's declaration count
 are separate measurements. Neither elapsed time for the five wrappers

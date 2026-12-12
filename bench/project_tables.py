@@ -150,6 +150,31 @@ The separate module packages retain their own paired decisions.""")
     return text
 
 
+def process_tables(trials):
+    ready = [item for item in trials if "lean4lean_files" in item]
+    if not ready:
+        return []
+    text = ["""
+## A fresh Lean4Lean invocation for each local module
+
+Each individual process had to report the exact module and declaration
+count from the stock replay. Two runners checked disjoint lists. The time
+column adds process times across both runners, including repeated startup
+and import costs. It does not measure elapsed time on a single machine.
+The memory figure is the largest single-process peak. Neither column is
+interchangeable with the single-invocation readings above. See
+[how the partition works](project-checks.md#measure-fresh-processes).
+
+| Build | Processes | Declarations added | Sum of process times | Largest peak RSS |
+| --- | ---: | ---: | ---: | ---: |"""]
+    for item in ready:
+        report = item["lean4lean_files"]
+        row = report["result"]
+        text.append(f"| {link(report, title(item))} | {row['modules']} | {row['declarations']:,} | "
+                    f"{row['wall_ns']/1e9:,.2f} s | {row['peak_rss_bytes']/2**20:,.2f} MiB |")
+    return text
+
+
 def work_tables(runs, trials):
     ready = [p for p in trials if "graph" in p and "interfaces" in p
              and "graph" in runs[p["interfaces"]["reference_run"]]]
@@ -341,6 +366,7 @@ files can be regenerated using [the reproduction steps](project-checks.md).
         text.append(f"| {link(rec, title(item))} | {export['bytes']:,} | {display(export)} | "
                     f"{nano['declarations']:,} | {display(nano)} |")
 
+    text.extend(process_tables(trials))
     text.extend(work_tables(runs, trials))
     text.extend(diagnostic_tables(trials))
     text.append("""
