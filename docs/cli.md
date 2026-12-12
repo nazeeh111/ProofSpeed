@@ -5,6 +5,37 @@ with Lake, leanexport, leanchecker and nanoda_bin. The Python driver uses
 only the standard library. Run commands from the checkout root unless a
 command changes directories.
 
+## Check the release downloads
+
+For a local build from Git, skip this step. To check a downloaded release,
+place exactly the published assets in an empty directory. Leave out
+GitHub's two automatically generated source links. Run the following from
+a trusted checkout at the tagged commit, with the downloads in
+`.work/downloads`. This step uses only Python and Git.
+
+```sh
+python3 -I bench/release.py .work/downloads --verify "$(git rev-parse 'v0.1.0^{commit}')" --git-tree
+```
+
+This checks the manifest, checksums, archive inventories, source headers,
+library decisions, proof exports and complete maps. It compares the paths,
+file contents and executable bits of the source, library and evidence
+archives to Git. It also regenerates the tables, figures, HTML and CSV from
+the evidence. These checks do not run Lean. For a fresh proof check, follow
+the [verification instructions](#verify-or-roll-back).
+
+For an end-to-end check, build the compiler and matching Lean4Lean
+as described below, then run
+`python3 bench/recheck.py --work .work/fresh --assets .work/downloads`.
+This fetches the pinned Raft source. The checker compares the downloaded
+closures with fresh exports. A separate client imports both packages and
+prints the axioms of all six changed declarations, including two generated
+helpers, plus the public gap and overlap theorems. Disposable copies are
+rolled back, rebuilt and checked against the original axiom lists. The
+fresh results must agree with `release.json`.
+
+## Build the compiler
+
 ```sh
 lake build proofspeedProbe ProofSpeed.Command
 bin/proofspeed --version
@@ -283,7 +314,10 @@ Lean 4.35.0 and 4.36.0. The [four clean jobs](https://github.com/nazeeh111/Proof
 built the Lean extension, rechecked the original and rewritten
 expressions, used the downstream examples and ran Lean4Lean, Lean from
 export and Nanoda. They also verified rollback. For each Lean release,
-the uncompressed export digest agreed across both systems.
+the uncompressed export digest agreed across both systems. A
+[second build](https://github.com/nazeeh111/ProofSpeed/actions/runs/49031944913)
+with source locations for recursive declarations reproduced all eight
+export digests.
 
 | Lean | Counts export | Raft export | Axioms of `ICE4_gap_false` before and after |
 | --- | ---: | ---: | --- |

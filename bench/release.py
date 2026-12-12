@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import io
 import os
 from pathlib import Path, PurePosixPath
 import shutil
@@ -21,7 +22,7 @@ from bench.cases import ROOT
 from bench.bundles import verify_archive
 from bench.fullcheck import selection as complete_libraries
 from bench.projects import project_runs, run_index
-from bench.recheck import require
+from bench.recheck import entries as proof_entries, require
 from bench.evidence import distribution
 from bench.geometry.archives import downstream_checks, registered, validate, withheld
 from bench.geometry.standalone import installations
@@ -67,15 +68,49 @@ def manifest(root):
             if f.name not in {"release.json", "SHA256SUMS"}}
 
 
-def inspect_arc(path):
+def git_tree(ref):
+    """Read the committed blobs directly, independently of the working tree and tar writer."""
+    require(git("rev-parse", "HEAD").decode().strip() == ref, "different Git checkout")
+    entries = {}
+    for line in git("ls-tree", "-r", "-z", ref).split(b"\0")[:-1]:
+        info, path = line.split(b"\t", 1)
+        mode, kind, oid = info.split()
+        name = "ProofSpeed/" + path.decode()
+        require(kind == b"blob" and mode in (b"100644", b"100755") and allowed(name),
+                f"unexpected committed file {name}")
+        entries[name] = (oid, mode == b"100755")
+    # One batch instead of starting a Git process for each tracked file.
+    raw = subprocess.check_output(["git", "cat-file", "--batch"], cwd=ROOT,
+                                  input=b"".join(oid + b"\n" for oid, _ in entries.values()))
+    stream = io.BytesIO(raw)
+    tree = {}
+    for name, (oid, executable) in entries.items():
+        got, kind, size = stream.readline().split()
+        body = stream.read(int(size))
+        require((got, kind) == (oid, b"blob") and len(body) == int(size) and stream.read(1) == b"\n",
+                f"wrong committed object for {name}")
+        tree[name] = (digest(body), executable)
+    require(tree and not stream.read(1), "incomplete Git inventory")
+    return tree
+
+
+def inspect_arc(path, ref, tree=None, paths=()):
     names = set()
     with tarfile.open(path, "r:gz") as tar:
+        require(tar.pax_headers.get("comment") == ref, f"wrong Git revision in {path.name}")
         for item in tar:
             require((item.isdir() or item.isfile()) and allowed(item.name) and
-                    item.name.split("/")[0] == "ProofSpeed", f"unexpected archive entry {item.name}")
+                    not item.mode & 0o7000 and item.name.split("/")[0] == "ProofSpeed",
+                    f"unexpected archive entry {item.name}")
             if item.isfile():
                 require(item.name not in names, "duplicate archive entry")
                 names.add(item.name)
+                if tree is not None:
+                    actual = digest(tar.extractfile(item).read()), bool(item.mode & 0o100)
+                    require(tree.get(item.name) == actual, f"file differs from Git at {item.name}")
+    if tree is not None:
+        expected = {k for k in tree if not paths or k.split("/")[1] in paths}
+        require(names == expected, f"file set differs from Git in {path.name}")
     return names
 
 
@@ -108,7 +143,27 @@ def reproduce_reports(out):
         print("Reproduced both tables, all three figures, HTML and CSV from isolated evidence", flush=True)
 
 
-def verify(out, ref):
+def check_replay(name, proof, client):
+    """Tie the public client and both axiom checks to the distributed declaration map."""
+    package = ROOT / "checked" / name.capitalize() / "proofspeed"
+    rows = proof_entries(name)
+    changed = sorted(row["name"] for row in rows if row["changed"])
+    sample = read(package / "report.json")["verification"]["candidate"][0]
+    exported = sample["export"]
+    require(changed and proof["changed"] == changed == proof["rollback_axioms_checked"]
+            and proof["rollback_rebuilt"] is True and set(changed) <= set(client["axioms_checked"]),
+            f"incomplete change, client or rollback checks for {name}")
+    require(proof["checked"] == len(rows) and proof["roots"] == len(exported["roots"])
+            and proof["source_sha256"] == read(package / "state.json")["emitted"]
+            and proof["export_sha256"] == exported["sha256"]
+            and proof["axioms"] == exported["axioms"] and proof["leanchecker"] is True
+            and proof["lean4lean"] == sample["lean4lean"]["declarations"]
+            and proof["nanoda"] == {"declarations": exported["declaration_count"],
+                                    "axioms": exported["axioms"], "pretty_printer_errors": 0},
+            f"replay differs from the checked {name} library")
+
+
+def verify(out, ref, *, compare_git=False):
     packages = registered()
     runs = project_runs()
     complete, vetoes = complete_libraries(runs)
@@ -136,7 +191,10 @@ def verify(out, ref):
         validate(out / name, info, record["grh_installs"][name])
     sums = "".join(f"{sha(out / name)}  {name}\n" for name in sorted(files - {"SHA256SUMS"}))
     require(sums == (out / "SHA256SUMS").read_text(), "checksum file mismatch")
-    entries = {k: inspect_arc(out / arc_name(k)) for k in ARCS}
+    tree = git_tree(ref) if compare_git else None
+    entries = {k: inspect_arc(out / arc_name(k), ref, tree, paths) for k, paths in ARCS.items()}
+    if tree is not None:
+        print(f"Compared all {len(tree)} tracked files and both subsets to Git {ref}", flush=True)
     require({"ProofSpeed/bin/proofspeed", "ProofSpeed/ProofSpeed.lean", "ProofSpeed/lean-toolchain"}
             <= entries["source"], "incomplete source archive")
     require(entries["libraries"] | entries["evidence"] <= entries["source"], "archive set mismatch")
@@ -150,9 +208,10 @@ def verify(out, ref):
                  ("declarations.json", "state.json", "report.json", "Check.lean", "change.diff", "original.txt")}
                 <= entries["libraries"], "incomplete library archive")
         proof = record["replay"][name]
+        check_replay(name, proof, record["replay"]["client"])
         require(digest(gzip.decompress((out / (name + ".ndjson.gz")).read_bytes())) ==
                 proof["export_sha256"], "closure digest mismatch")
-    require(record["replay"]["client"]["built"], "client receipt missing")
+    require(record["replay"]["client"]["built"] is True, "client receipt missing")
     print(f"Verified {len(files)} assets for {VERSION} at {ref}", flush=True)
     print("SHA256SUMS", sha(out / "SHA256SUMS"), flush=True)
 
@@ -198,13 +257,15 @@ def build(out, work, grh=None):
             "grh_complete": complete, "grh_complete_withheld": vetoes,
             "withheld": withheld()})
     (out / "SHA256SUMS").write_text("".join(f"{sha(p)}  {p.name}\n" for p in sorted(out.iterdir())))
-    verify(out, ref)
+    verify(out, ref, compare_git=True)
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser()
     cli.add_argument("out", type=Path)
     cli.add_argument("--grh", type=Path, help="directory of hash-pinned GRH packages")
+    cli.add_argument("--git-tree", action="store_true",
+                     help="require the current checkout and match every Git archive member to its blob")
     mode = cli.add_mutually_exclusive_group(required=True)
     mode.add_argument("--build", type=Path, help="recheck output directory")
     mode.add_argument("--verify", metavar="SHA", help="expected source commit")
@@ -212,4 +273,4 @@ if __name__ == "__main__":
     if args.build:
         build(args.out.resolve(), args.build.resolve(), args.grh)
     else:
-        verify(args.out.resolve(), args.verify)
+        verify(args.out.resolve(), args.verify, compare_git=args.git_tree)

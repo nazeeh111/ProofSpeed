@@ -30,6 +30,8 @@ kernel time from 10.42 to 5.72 ms
 and total Lean replay time from 144.23 to 138.72 ms. GRH and Raft are development inputs. The frozen compiler kept the original proofs on
 all three held-out projects. A separate 7,909-line file also retained the
 original after the compiler rejected six proposals under the proof contract.
+The frozen compiler found no replacement on three additional repositories.
+All three fallback packages passed their downstream checks.
 
 [Getting started](https://github.com/nazeeh111/ProofSpeed/tree/v0.1.0) ·
 [GRH instructions](https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/docs/grh.md) ·
@@ -41,6 +43,7 @@ original after the compiler rejected six proposals under the proof contract.
 
 - **ProofSpeed-v0.1.0-source.tar.gz** includes the CLI, Lean integration, checked examples, tests and reproduction scripts.
 - **ProofSpeed-v0.1.0-libraries.tar.gz** contains the Raft log-continuity source port and the Counts calibration package for Lean 4.36.0. **raft.ndjson.gz** and **counts.ndjson.gz** are their independently checked theorem closures.
+- **grh-compact-full.tar.gz** contains all 794 local modules in the compact import graph, with the four automatic edits. Rebuild with Lean 4.35.0 and [import Main](https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/docs/grh.md#import-the-complete-compact-edition) for all five public results.
 - **grh-lift.tar.gz** and **grh-compact-lift.tar.gz** contain the automatically selected field and quotient rewrites in their respective GRH editions.
 - **grh-compact-combined.tar.gz** contains the five supplied edits for Lean 4.35.0 with the pinned Mathlib. **grh-compact-pullbacks.tar.gz** and **grh-pullbacks.tar.gz** contain the four supplied pullback edits in the compact and readable editions respectively. Use one GRH archive at a time. The packages reuse module names and require the external dependencies.
 - Open **ProofSpeed.html** locally to compare time, peak RSS and proof sizes. **measurements.csv** gives the same data in native units. **ProofSpeed-v0.1.0-evidence.tar.gz** contains the records, inputs and analysis scripts.
@@ -49,7 +52,11 @@ original after the compiler rejected six proposals under the proof contract.
 
 ## Verify a proof
 
-Download all assets into a new directory for the checksum step. On macOS,
+Download the named assets into a new directory for the checksum step.
+Skip GitHub's automatic ZIP and tar.gz source links. To check the assets
+against a separate Git checkout, follow the
+[archive verification instructions](https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/docs/cli.md#check-the-release-downloads).
+On macOS,
 use `shasum -a 256 -c SHA256SUMS`. For the example below, install the
 pinned Lean 4.36.0 release and Python 3.11 or newer.
 

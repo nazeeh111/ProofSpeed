@@ -71,7 +71,7 @@ def measure(project, out, repeats, full_export):
                 log, cost = p.run("consumer", [p.bin / "lean", "-j1", consumer], env=build.env)
                 if any(bad in log for bad in ["sorryAx", "trustCompiler", "nativeDecide"]):
                     raise ValueError("unapproved axiom")
-                r["consumer"] = {"process": cost, "axiom_log": [l for l in log.splitlines() if "axiom" in l]}
+                r["consumer"] = {"process": cost, "axiom_log": [line for line in log.splitlines() if "axiom" in line]}
             save(file, r)
             samples = []
             r["samples"] = samples

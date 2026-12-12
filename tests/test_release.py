@@ -18,6 +18,55 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class Release(unittest.TestCase):
+    def test_replay_covers_the_changed_helpers_and_their_originals(self):
+        from bench.release import check_replay
+        from bench.recheck import entries
+        package = ROOT / "checked/Raft/proofspeed"
+        changed = sorted(row["name"] for row in entries("raft") if row["changed"])
+        self.assertEqual(len(changed), 3)
+        client = {"axioms_checked": changed}
+        proof = dict(checked=18, changed=changed, roots=9, leanchecker=True, lean4lean=18,
+                     rollback_axioms_checked=changed, rollback_rebuilt=True,
+                     axioms=["Classical.choice", "Quot.sound", "propext"],
+                     source_sha256=read(package / "state.json")["emitted"],
+                     export_sha256=read(package / "report.json")["verification"]["candidate"][0]["export"]["sha256"])
+        proof["nanoda"] = {"declarations": 1041, "axioms": proof["axioms"], "pretty_printer_errors": 0}
+        check_replay("raft", proof, client)
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            check_replay("raft", proof, {"axioms_checked": changed[:1]})
+        for mismatch in [{"rollback_axioms_checked": changed[:2]}, {"axioms": ["propext"]},
+                         {"lean4lean": 17}, {"export_sha256": "0" * 64},
+                         {"nanoda": {**proof["nanoda"], "declarations": 1040}}]:
+            with self.subTest(mismatch=mismatch), self.assertRaises(ValueError):
+                check_replay("raft", {**proof, **mismatch}, client)
+
+    def test_committed_member_bytes_modes_names_and_revision(self):
+        import tarfile
+        from bench.release import digest as sha256, inspect_arc
+        ref = "f" * 40
+        name = "ProofSpeed/bin/proofspeed"
+        tree = {name: (sha256(b"compiler"), True), "ProofSpeed/LICENSE": (sha256(b"terms"), False)}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "source.tar.gz"
+
+            def make(*, data=b"compiler", mode=0o755, revision=ref, member=name):
+                with tarfile.open(path, "w:gz", pax_headers={"comment": revision}) as archive:
+                    item = tarfile.TarInfo(member)
+                    item.mode = mode
+                    item.size = len(data)
+                    archive.addfile(item, io.BytesIO(data))
+
+            make()
+            self.assertEqual(inspect_arc(path, ref, tree, ["bin"]), {name})
+            with self.assertRaisesRegex(ValueError, "file set differs"):
+                inspect_arc(path, ref, tree)
+            for mutation in [{"data": b"other"}, {"mode": 0o644}, {"mode": 0o4755},
+                             {"revision": "0" * 40}, {"member": "ProofSpeed/bin/other"}]:
+                with self.subTest(change=mutation):
+                    make(**mutation)
+                    with self.assertRaises(ValueError):
+                        inspect_arc(path, ref, tree, ["bin"])
+
     def test_report_code_must_match_trusted_source_before_execution(self):
         import tarfile
         from bench.release import arc_name, reproduce_reports

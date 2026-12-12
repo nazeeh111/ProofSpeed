@@ -131,6 +131,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Match the public tag to the checked commit
+        run: |
+          set -euo pipefail
+          ref="refs/tags/$TAG"
+          remote="https://github.com/$GITHUB_REPOSITORY.git"
+          tags="$(git ls-remote --exit-code --tags "$remote" "$ref" "$ref^{}")"
+          actual="$(awk -v ref="$ref" '$2 == ref {tag=$1} $2 == ref "^{}" {commit=$1} END {print (commit ? commit : tag)}' <<< "$tags")"
+          test "$actual" = "$GITHUB_SHA"
       - name: Fetch the public release without a token
         env:
           SUMS: ${{ needs.build.outputs.digest }}
@@ -150,6 +161,7 @@ jobs:
           if [[ -n "$SUMS" ]]; then echo "$SUMS  SHA256SUMS" | sha256sum --check -; fi
           sha256sum --check SHA256SUMS
           test "$(jq -r .commit release.json)" = "$GITHUB_SHA"
+          python3 -I "$GITHUB_WORKSPACE/bench/release.py" "$PWD" --verify "$GITHUB_SHA" --git-tree
           tar -xzf "ProofSpeed-$TAG-source.tar.gz" -C "$RUNNER_TEMP/tree"
           tar -xzf "ProofSpeed-$TAG-libraries.tar.gz" -C "$RUNNER_TEMP/packages"
           diff -rq "$RUNNER_TEMP/packages/ProofSpeed/checked" "$RUNNER_TEMP/tree/ProofSpeed/checked"

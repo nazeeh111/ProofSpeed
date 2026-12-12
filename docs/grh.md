@@ -150,6 +150,57 @@ The archives contain ordinary Lean sources, a pinned Lake manifest, local import
 map, a diff, a consumer and rollback data. They depend on the pinned
 external packages. They contain no built Mathlib cache.
 
+### Import the complete compact edition
+
+`grh-compact-full.tar.gz` contains the automatic rewrite and all 794
+local modules reachable from `Main`. Use Lean 4.35.0. The build can take
+hours and needs space for Mathlib. Verify the release checksums before
+extracting it.
+
+```sh
+mkdir -p .work/grh-complete
+tar -xzf grh-compact-full.tar.gz -C .work/grh-complete
+(
+  cd .work/grh-complete/ProofSpeed
+  lake exe cache get
+  lake build
+  lake env lean proofspeed/Check.lean
+)
+```
+
+To import the results from another project with the same pins, add a
+local Lake dependency named `GRH` on the extracted `ProofSpeed` directory
+and write `import Main`. The [consumer](../bench/bundles.py) checks the
+types of the five public results and prints their axioms. The unrelated
+upstream challenge template is excluded because it contains an admission.
+
+To verify the entire archive against a separately fetched original, use the
+[Lean 4.35.0 probe](cli.md#toolchain-and-project-limits) and start at the
+ProofSpeed repository root. The verifier imports `Main` itself. Pass it the
+rest of the consumer and the complete declaration map.
+
+```sh
+python3 bench/fetch.py grh-compact .work/reference --lean 4.35.0
+original=.work/reference/grh-compact
+library=.work/grh-complete/ProofSpeed
+(cd "$original" && lake exe cache get)
+sed '1d' "$library/proofspeed/Check.lean" > .work/CompleteClient.lean
+bin/proofspeed verify-tree "$original" Main "$library" \
+  --check .work/CompleteClient.lean --map "$library/proofspeed/declarations.json" \
+  --timeout 18000 --json .work/verified-grh.json
+```
+
+This checks both compiled local graphs and sends the rewritten five-root
+closure to Nanoda. The [complete measurements](projects.md) give the
+individual checker scopes. To reverse the edits, run
+`bin/proofspeed rollback "$library"` on a disposable copy and rebuild it.
+
+### Import a geometry module
+
+For a smaller build, choose an automatic `-lift` or supplied `-pullbacks`
+archive from either edition, or the compact `-combined` archive. These
+packages include local dependencies of the selected module.
+
 ```sh
 mkdir -p .work/grh-example
 tar -xzf grh-compact-combined.tar.gz -C .work/grh-example

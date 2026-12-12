@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.cases import CASES, HERE, ROOT, prepare
 from bench.compare import ENGINES
 from bench.evidence import distribution
+from bench.geometry.standalone import check_roots
 from proofspeed_cli.check import nanoda_config, nanoda_receipt, validate_log, verify_export
 from proofspeed_cli.package import rollback
 from proofspeed_cli.run import digest, read, save, sha
@@ -28,6 +29,14 @@ def run(cwd, *argv):
     return subprocess.check_output(argv, text=True, cwd=cwd, stderr=subprocess.STDOUT,
                                    env={k: v for k, v in os.environ.items()
                                         if k not in {"LEAN_PATH", "LEAN_SRC_PATH", "LEAN_OPTS", "LEAN_SYSROOT"}})
+
+
+def entries(case):
+    return read(ROOT / "checked" / case.capitalize() / "proofspeed/declarations.json")
+
+
+def print_axioms(names):
+    return "".join(f"#print axioms {name}\n" for name in sorted(names))
 
 
 def verify_one(case, work, checkout, assets=None):
@@ -74,11 +83,16 @@ def verify_one(case, work, checkout, assets=None):
     require(sha(copy / state["file"]) == state["original"], "rollback did not restore upstream bytes")
     run(copy, "lake", "build")
     run(copy, "lake", "env", "lean", "proofspeed/Check.lean")
+    restored = copy / "Restored.lean"
+    restored.write_text(f"import {module}\n" + print_axioms(changed))
+    text = run(copy, "lake", "env", "lean", "-j1", restored.name)
+    before = [{"name": row["name"], "axioms_after": row["axioms_before"]} for row in entries(case)]
+    require(check_roots(text, restored, before) == changed, "incomplete restored axiom check")
     return {"checked": data["contract"][module]["checked"], "changed": changed, "roots": len(roots),
             "axioms": sorted(set(a for axioms in data["axioms"].values() for a in axioms)),
             "source_sha256": data["emitted"], "export_sha256": meta["sha256"],
             "nanoda": nanoda, "lean4lean": data["checks"]["lean4lean"]["declarations"],
-            "leanchecker": True, "rollback_rebuilt": True}
+            "leanchecker": True, "rollback_rebuilt": True, "rollback_axioms_checked": changed}
 
 
 def external(work):
@@ -91,28 +105,32 @@ def external(work):
         lines += ["", "[[require]]", f'name = "{name}"', f'path = {json.dumps(str(path))}']
     lines += ["", "[[lean_lib]]", 'name = "Client"']
     (app / "lakefile.toml").write_text("\n".join(lines) + "\n")
+    rows = entries("counts") + entries("raft")
+    changed = {r["name"] for r in rows if r["changed"]}
+    anchors = {"FVSquad.IsContinuousEnts.ICE4_gap_false", "FVSquad.IsContinuousEnts.ICE5_overlap_false"}
     src = """import Bench.Counts
 import FVSquad.IsContinuousEnts
 import ProofSpeed.Command
 
 example : Counts.pairs 768 = 294528 := Counts.handshakes
 open FVSquad.IsContinuousEnts
+example (es : List Nat) : isContinuousEnts [] es = true := ICE1_empty_msg_true es
 example : isContinuousEnts [5] [9] = false := ICE4_gap_false 5 9 (by decide)
 example : isContinuousEnts [5] [4] = false := ICE5_overlap_false 5 4 (by decide)
 #proofspeed FVSquad.IsContinuousEnts.ICE4_gap_false
-#print axioms FVSquad.IsContinuousEnts.ICE4_gap_false
-#print axioms Counts.handshakes
-"""
+""" + print_axioms(changed | anchors)
     (app / "Client.lean").write_text(src)
     run(app, "lake", "resolve-deps")
     run(app, "lake", "build")
     text = run(app, "lake", "env", "lean", "-j1", "Client.lean")
+    checked = check_roots(text, app / "Client.lean", rows)
+    require(checked == sorted(changed | anchors), "missing downstream axiom checks")
     require("does not depend on any axioms" in text and "depends on axioms" in text and
             "diagnostic" in text and not any(x in text for x in ["sorryAx", "trustCompiler", "nativeDecide"]),
             "expected downstream axiom statements and diagnostic")
     ax = [line for line in text.splitlines() if "axioms" in line and "{" not in line]
     print("\n".join(ax), flush=True)
-    return {"built": True, "source_sha256": digest(src.encode()), "axiom_log": ax}
+    return {"built": True, "source_sha256": digest(src.encode()), "axioms_checked": checked, "axiom_log": ax}
 
 
 def recheck(work, checkout=None, assets=None):
@@ -123,6 +141,9 @@ def recheck(work, checkout=None, assets=None):
         save(work / "recheck.json", result)
     result["client"] = external(work)
     save(work / "recheck.json", result)
+    if assets:
+        require(result == read(assets / "release.json")["replay"],
+                "fresh export, downstream or rollback result differs from the release")
     print("ProofSpeed clean recheck passed", flush=True)
     if os.environ.get("GITHUB_ACTIONS") == "true":
         print("::notice title=ProofSpeed clean recheck::" + json.dumps(result, separators=(",", ":")))
