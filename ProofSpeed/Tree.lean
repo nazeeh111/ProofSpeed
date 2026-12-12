@@ -32,11 +32,37 @@ private partial def visit (home : System.FilePath) (entry : Import) (idx : Index
     idx ← visit home dep idx
   return {idx with pending := idx.pending.erase name, localFiles := idx.localFiles.push (name, input)}
 
-/-- Follow both types and values. The external environment has already
-    been checked to contain no local modules, so no edge through it can
-    lead back into the local graph. -/
+/-- A generated theorem can be present in several sibling modules.
+    Its proof can refer to different private helpers. Retain the common
+    edges and all possible edges so queries are independent of which
+    proof Lean selects when importing the siblings. -/
+private structure Edges where
+  common : NameSet
+  possible : NameSet
+
+private abbrev Variants := Std.HashMap Name Edges
+
+private def reachable (env : Kernel.Environment) (allowed : Std.HashSet Name)
+    (variants : Variants) (upper : Bool) (root : Name) : IO (Std.HashSet Name) := do
+  let mut pending := #[root]
+  let mut seen : Std.HashSet Name := {}
+  while let some name := pending.back? do
+    pending := pending.pop
+    if seen.contains name then continue
+    seen := seen.insert name
+    let some child := env.find? name | throw (IO.userError s!"missing checked value {name}")
+    let deps := match variants[name]? with
+      | some edges => if upper then edges.possible else edges.common
+      | none => child.getUsedConstantsAsSet
+    for dep in deps do
+      if allowed.contains dep then pending := pending.push dep
+  return seen
+
+/-- External modules have been checked to contain no local modules.
+    Both bounds include types and values. A requested edge is reported
+    only if it is present in every resolution of repeated proofs. -/
 private def traceUses (env : Kernel.Environment) (locals : Array Name)
-    (root : Input) (requested : List String) : IO Json := do
+    (root : Input) (requested : List String) (variants : Variants) : IO Json := do
   if requested.isEmpty then return Json.mkObj []
   let allowed : Std.HashSet Name := .ofArray locals
   let mut found : Std.HashMap Name NameSet := {}
@@ -47,28 +73,25 @@ private def traceUses (env : Kernel.Environment) (locals : Array Name)
     found := found.insert name {}
   for ci in root.data.constants do
     if !ci.isTheorem || isPrivateName ci.name || ci.name.isInternal then continue
-    let mut pending := #[ci.name]
-    let mut seen : Std.HashSet Name := {}
-    while let some name := pending.back? do
-      pending := pending.pop
-      if seen.contains name then continue
-      seen := seen.insert name
-      if let some names := found[name]? then
-        found := found.insert name (names.insert ci.name)
-      let some child := env.find? name | throw (IO.userError s!"missing checked value {name}")
-      for dep in child.getUsedConstantsAsSet do
-        if allowed.contains dep then pending := pending.push dep
+    let lower ← reachable env allowed variants false ci.name
+    let upper ← if variants.isEmpty then pure lower else reachable env allowed variants true ci.name
+    for key in requested do
+      let name := key.toName
+      unless lower.contains name == upper.contains name do
+        throw (IO.userError s!"ambiguous dependency of {ci.name} on {name} through repeated proofs")
+      if lower.contains name then
+        found := found.insert name ((found.getD name {}).insert ci.name)
   return Json.mkObj (found.toList.map fun (n, uses) => (n.toString, namesJson uses))
 
-/-- Sibling modules may independently generate the same theorem (for
-    example a congruence lemma). Lean's standard replay can reuse a
-    previous theorem of the same type. Check the additional proof too.
-    Reject shadowing of definitions and ambiguity in local dependency
-    tracing. This never changes the environment used for later modules. -/
+/-- Stock replay can reuse a previous theorem of the same type. Check
+    the additional proof too. Track the dependencies of every copy for
+    the axiom audit, including edges that occur in only one body. -/
 private def repeatedProofs (env : Kernel.Environment) (input : Input)
-    (locals : Std.HashSet Name) : IO (Array TheoremVal × Array Name) := do
+    (locals : Std.HashSet Name) (variants : Variants) :
+    IO (Array TheoremVal × Array Name × Variants) := do
   let mut copies := #[]
   let mut dependencies := #[]
+  let mut groups := variants
   for ci in input.data.constants do
     let some prior := env.find? ci.name | continue
     let .thmInfo value := ci | throw (IO.userError s!"duplicate non-theorem {ci.name}")
@@ -78,15 +101,19 @@ private def repeatedProofs (env : Kernel.Environment) (input : Input)
     let deps := ci.getUsedConstantsAsSet
     if deps.contains ci.name then
       throw (IO.userError s!"recursive repeated theorem {ci.name}")
+    let previous := groups.getD ci.name ⟨old, old⟩
+    let mut common : NameSet := {}
+    let mut different := groups.contains ci.name
+    for dep in previous.common do
+      if deps.contains dep then common := common.insert dep
+      else if locals.contains dep then different := true
     for dep in deps do
-      if locals.contains dep && !old.contains dep then
-        throw (IO.userError s!"ambiguous dependency of {ci.name} on {dep}")
+      if locals.contains dep && !previous.possible.contains dep then different := true
       dependencies := dependencies.push dep
-    for dep in old do
-      if locals.contains dep && !deps.contains dep then
-        throw (IO.userError s!"ambiguous dependency of {ci.name} on {dep}")
+    if different then
+      groups := groups.insert ci.name ⟨common, previous.possible ++ deps⟩
     copies := copies.push value
-  return (copies, dependencies)
+  return (copies, dependencies, groups)
 
 private def checkCopies (env : Kernel.Environment) (copies : Array TheoremVal) : IO Unit := do
   for value in copies do
@@ -114,6 +141,7 @@ def replay (home : System.FilePath) (root : Name) (requested : List String) : IO
   let mut allRoots := #[]
   let locals : Std.HashSet Name := .ofArray (idx.localFiles.flatMap fun pair => pair.2.data.constNames)
   let mut copiesChecked := 0
+  let mut variants : Variants := {}
   let mut extraDeps := #[]
   let mut kernel := 0
   let mut work := 0
@@ -122,7 +150,8 @@ def replay (home : System.FilePath) (root : Name) (requested : List String) : IO
     if imported.contains name then
       throw (IO.userError s!"local module {name} was loaded with external imports")
     checkInput base.toKernelEnv input
-    let (copies, extra) ← repeatedProofs env input locals
+    let (copies, extra, groups) ← repeatedProofs env input locals variants
+    variants := groups
     extraDeps := extraDeps ++ extra
     copiesChecked := copiesChecked + copies.size
     let start ← IO.monoNanosNow
@@ -143,7 +172,7 @@ def replay (home : System.FilePath) (root : Name) (requested : List String) : IO
   let t₃ ← IO.monoNanosNow
   let auditRoots := allRoots ++ extraDeps
   let graph ← closure env auditRoots
-  let uses ← traceUses env allRoots rootInput requested
+  let uses ← traceUses env allRoots rootInput requested variants
   let mut used : NameSet := {}
   for n in auditRoots do
     for ax in graph.axioms.getD n {} do used := used.insert ax

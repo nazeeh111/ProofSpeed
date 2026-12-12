@@ -20,7 +20,9 @@ identifies its build and parent checkpoint.
 | [Readable · original](../results/downstream/48951708709.json) | 803 | 519 | 284 | 477,124 | Classical.choice, Quot.sound, propext |
 | [Readable · lift](../results/downstream/48955618747.json) | 803 | 519 | 284 | 477,130 | Classical.choice, Quot.sound, propext |
 | [Readable · pullbacks](../results/downstream/48951713929.json) | 803 | 519 | 284 | 477,138 | Classical.choice, Quot.sound, propext |
+| [Compact · original](../results/downstream/48956654754.json) | 794 | 675 | 119 | 112,827 | Classical.choice, Quot.sound, propext |
 | [Compact · combined](../results/downstream/48956666481.json) | 794 | 675 | 119 | 112,865 | Classical.choice, Quot.sound, propext |
+| [Compact · lift](../results/downstream/48956660623.json) | 794 | 675 | 119 | 112,837 | Classical.choice, Quot.sound, propext |
 
 ## Interface comparison
 

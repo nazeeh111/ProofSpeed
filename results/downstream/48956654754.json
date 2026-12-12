@@ -1,0 +1,91 @@
+{
+  "base": 675,
+  "built": 794,
+  "commit": "a12a4e9999e791c73153121386cc3317bb1a357c",
+  "complete": true,
+  "contract": {
+    "main_sha256": "e831c518e29e2f1bc06965cda6fed7a8ea77740915c64fdbb96639126ff1c013",
+    "statements_sha256": "79ef7ca776e42abe1f46caee13ea09bd19f1e2d0b1620d8d5d200258f33b47bf",
+    "theorems": {
+      "LFunction_eq_zero_re": "DirichletLZerosOnLine",
+      "LFunction_eq_zero_re_of_isPrimitive": "PrimitiveDirichletLZerosOnLine",
+      "LFunction_ne_zero_of_half_lt_re": "DirichletLNonvanishingRightOfHalf",
+      "riemannHypothesis": "RiemannHypothesis",
+      "riemannZeta_eq_zero_re": "RiemannZetaZerosOnLine"
+    }
+  },
+  "downstream_including_target": 119,
+  "edition": "grh-compact",
+  "main": {
+    "axioms": {
+      "LFunction_eq_zero_re": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "LFunction_eq_zero_re_of_isPrimitive": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "LFunction_ne_zero_of_half_lt_re": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "riemannHypothesis": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "riemannZeta_eq_zero_re": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    "consumer": {
+      "exit_code": 0,
+      "peak_rss_bytes": 8031399936,
+      "system_ns": 2019428000,
+      "user_ns": 2459521000,
+      "wall_ns": 4480189700
+    },
+    "lean": {
+      "count": 5,
+      "exit_code": 0,
+      "import_ns": 2677561073,
+      "kernel_allocations": 2831,
+      "kernel_ns": 585811,
+      "peak_rss_bytes": 7501008896,
+      "read_ns": 62097,
+      "replay_commands": 5,
+      "replayed": 5,
+      "system_ns": 1951033000,
+      "user_ns": 1413452000,
+      "wall_ns": 3367098690
+    },
+    "lean4lean": {
+      "declarations": 5,
+      "exit_code": 0,
+      "peak_rss_bytes": 7061008384,
+      "sha256": "5d08e8240720df3833d940d04b76aee14bdbef2f26a8aeedcdd453b9e712ba58",
+      "system_ns": 7186681000,
+      "user_ns": 1804250000,
+      "wall_ns": 9280939473
+    },
+    "source_sha256": "550a103f369c022ad0eb057cb3eb4cc8c59a65f662ea713350fcb3443abf4a25"
+  },
+  "objects_bytes": 1125522745,
+  "objects_sha256": "fb6a9f379d8ee9d2fd9f8971f66121a39f7f0ab8a21457d0cdfe44383f64da7d",
+  "previous_run": "48946178929",
+  "recipe": "original",
+  "resumed": 675,
+  "source_run": "48956654754",
+  "state_sha256": "ea9ea04ecef796493c1e0770b6f6a1026339b42c9ffe26054101ea8c1715a1d4",
+  "target": "Lib.General.Geometry.ProjectiveSpace",
+  "total": 794,
+  "transformation": null,
+  "upstream": "72fead102f663d5c7a407964a13dc0cf9d977207",
+  "wall_seconds": 2287.64
+}

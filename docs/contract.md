@@ -151,12 +151,18 @@ Ordinary replay may reuse the first theorem. Whole-project replay checks
 an additional copy against the same type under a fresh name in a throwaway
 kernel environment. It counts that check and includes dependencies of the
 additional body in the axiom audit. The temporary name cannot appear in any
-subsequent module. Mismatched interfaces, conflicting local references,
-recursive copies and duplicate non-theorems are rejected. This handling is
-specific to replay of sibling modules. The compiler still rejects a local
-declaration shadowing a direct or transitive import.
-[The regression fixture](../tests/duplicates.py) also puts an admission
-only in the second copy and requires rejection.
+subsequent module. Mismatched interfaces, recursive copies and duplicate
+non-theorems are rejected. Some copies depend on different private helpers,
+such as the splitters generated for `compUpTo.eq_def` in compact GRH.
+For a trace, the probe follows the edges common to all copies and,
+separately, the union of their edges. It reports a result only when the
+two reachability bounds agree on the requested declaration. This can
+conservatively reject a trace. The axiom audit always covers the union.
+This rule applies to replay of sibling modules. The compiler still rejects
+a local declaration shadowing a direct or transitive import.
+[The regression fixture](../tests/duplicates.py) checks a shared dependency
+and three copy-specific ones. It also puts an admission only in the second
+copy and requires rejection.
 
 ## What to trust
 
