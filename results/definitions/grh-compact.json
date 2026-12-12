@@ -1,0 +1,94 @@
+{
+  "build_run": "48956654754",
+  "build_state_sha256": "ea9ea04ecef796493c1e0770b6f6a1026339b42c9ffe26054101ea8c1715a1d4",
+  "checked": 36,
+  "commit": "6e8cd8557a2ebf639d349027c208fd5125933266",
+  "definition": {
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "definition_location": {
+      "column": 4,
+      "line": 51,
+      "name": "tiltTheory"
+    },
+    "diagnostic": {
+      "allocations": 2799763,
+      "ns": 354899884,
+      "reductions": [
+        {
+          "constant": "Mul.mul",
+          "count": 6310
+        },
+        {
+          "constant": "HMul.hMul",
+          "count": 6308
+        },
+        {
+          "constant": "Ring.toSemiring",
+          "count": 4097
+        },
+        {
+          "constant": "CommRing.toRing",
+          "count": 3892
+        },
+        {
+          "constant": "PadicTest.commRing",
+          "count": 3739
+        },
+        {
+          "constant": "Semiring.toMonoid",
+          "count": 3689
+        },
+        {
+          "constant": "Monoid.toMul",
+          "count": 3540
+        },
+        {
+          "constant": "NonUnitalNonAssocSemiring.toMul",
+          "count": 3224
+        },
+        {
+          "constant": "Distrib.toMul",
+          "count": 3152
+        },
+        {
+          "constant": "instHMul",
+          "count": 1824
+        },
+        {
+          "constant": "Subtype.val",
+          "count": 1792
+        },
+        {
+          "constant": "Membership.mem",
+          "count": 1732
+        }
+      ],
+      "unfolds": 66379
+    },
+    "kind": "definition",
+    "name": "tiltTheory",
+    "span": null,
+    "value_nodes": 1543
+  },
+  "diagnosed_definitions": 7,
+  "edition": "grh-compact",
+  "lean": "4.35.0",
+  "module": "Lib.PadicComparison.Primitive.TiltedTheory",
+  "module_kernel_allocations": 26926369,
+  "module_kernel_ns": 3275516908,
+  "objects": {
+    "bytes": 2730645616,
+    "modules": 794,
+    "parts": 794,
+    "parts_sha256": "2bfa8e003d6197c4d2998c60a530b72ee5d677d05054e7459d2f3d165c729a22"
+  },
+  "probe_sha256": "a9a148a3b25c47d20652c61d769f04776e5f28c01aa304c029cdaf781321dd7d",
+  "source_run": "49025985190",
+  "source_sha256": "72e6e24b8884191d7403b34b9ed04136bfbab9fbd2b450b01f9f1c5b34604565",
+  "unchanged": true,
+  "upstream": "72fead102f663d5c7a407964a13dc0cf9d977207"
+}

@@ -1,0 +1,90 @@
+{
+  "checker-scan": {
+    "binary_sha256": "5d08e8240720df3833d940d04b76aee14bdbef2f26a8aeedcdd453b9e712ba58",
+    "build_run": "48951708709",
+    "build_state_sha256": "38366b02fd76a54840a6d11b43e3795ec75557437e69a37966c02d602b7a5681",
+    "commit": "517492d18018ee370689553d31865f00d29ca368",
+    "edition": "grh",
+    "failed": 1,
+    "focus": "Lib.PadicComparison.Primitive.PeriodCoefficients",
+    "graph_run": "48956984652",
+    "invocations": 1,
+    "kernel": "lean4lean",
+    "max_rss_bytes": null,
+    "objects": {
+      "bytes": 2364545088,
+      "modules": 803,
+      "parts": 803,
+      "parts_sha256": "ef2f68503705fe6c987a1d9991a5f84bd653de5ee88398501b3f4e1eda397ca6"
+    },
+    "part": 2,
+    "recipe": "original",
+    "scope": "diagnostic",
+    "source_run": "49010812551",
+    "timeout_seconds": 8400,
+    "upstream": "72fead102f663d5c7a407964a13dc0cf9d977207"
+  },
+  "focused-check": {
+    "exit": -9,
+    "last_logged_addition": "defnDecl New.Variety.tiltTheory",
+    "logged_additions": 72,
+    "module": "Lib.PadicComparison.Primitive.PeriodCoefficients",
+    "sampled_rss_bytes": 15082676224,
+    "sampled_swap_bytes": 28440600576,
+    "seconds": 8400.05,
+    "stop": "timeout"
+  },
+  "memory": {
+    "MemAvailable": 15516442624,
+    "MemTotal": 16760320000,
+    "SwapFree": 54760734720,
+    "SwapTotal": 54760820736,
+    "zram_capacity": 25769799680
+  },
+  "memory.120": {
+    "last_logged_addition": "defnDecl New.Variety.tiltTheory",
+    "logged_additions": 72,
+    "rss": 9732845568,
+    "swap": 0
+  },
+  "memory.1920": {
+    "last_logged_addition": "defnDecl New.Variety.tiltTheory",
+    "logged_additions": 72,
+    "rss": 15082676224,
+    "swap": 16747155456
+  },
+  "memory.240": {
+    "last_logged_addition": "defnDecl New.Variety.tiltTheory",
+    "logged_additions": 72,
+    "rss": 13575815168,
+    "swap": 124354560
+  },
+  "memory.3840": {
+    "last_logged_addition": "defnDecl New.Variety.tiltTheory",
+    "logged_additions": 72,
+    "rss": 15082676224,
+    "swap": 21899890688
+  },
+  "memory.480": {
+    "last_logged_addition": "defnDecl New.Variety.tiltTheory",
+    "logged_additions": 72,
+    "rss": 15082676224,
+    "swap": 4000407552
+  },
+  "memory.960": {
+    "last_logged_addition": "defnDecl New.Variety.tiltTheory",
+    "logged_additions": 72,
+    "rss": 15082676224,
+    "swap": 12425457664
+  },
+  "stop.0": {
+    "exit": -9,
+    "last_logged_addition": "defnDecl New.Variety.tiltTheory",
+    "logged_additions": 72,
+    "module": "Lib.PadicComparison.Primitive.PeriodCoefficients",
+    "sampled_rss_bytes": 15082676224,
+    "sampled_swap_bytes": 28440600576,
+    "seconds": 8400.05,
+    "stop": "timeout"
+  }
+}

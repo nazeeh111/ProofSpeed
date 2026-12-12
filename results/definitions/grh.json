@@ -1,0 +1,94 @@
+{
+  "build_run": "48951708709",
+  "build_state_sha256": "38366b02fd76a54840a6d11b43e3795ec75557437e69a37966c02d602b7a5681",
+  "checked": 74,
+  "commit": "6e8cd8557a2ebf639d349027c208fd5125933266",
+  "definition": {
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "definition_location": {
+      "column": 4,
+      "line": 650,
+      "name": "New.Variety.tiltTheory"
+    },
+    "diagnostic": {
+      "allocations": 2711758,
+      "ns": 219255805,
+      "reductions": [
+        {
+          "constant": "Mul.mul",
+          "count": 6354
+        },
+        {
+          "constant": "HMul.hMul",
+          "count": 6352
+        },
+        {
+          "constant": "Ring.toSemiring",
+          "count": 4181
+        },
+        {
+          "constant": "CommRing.toRing",
+          "count": 3906
+        },
+        {
+          "constant": "Semiring.toMonoid",
+          "count": 3776
+        },
+        {
+          "constant": "New.Variety.PadicTest.commRing",
+          "count": 3752
+        },
+        {
+          "constant": "Monoid.toMul",
+          "count": 3611
+        },
+        {
+          "constant": "NonUnitalNonAssocSemiring.toMul",
+          "count": 3259
+        },
+        {
+          "constant": "Distrib.toMul",
+          "count": 3170
+        },
+        {
+          "constant": "instHMul",
+          "count": 1857
+        },
+        {
+          "constant": "Subtype.val",
+          "count": 1792
+        },
+        {
+          "constant": "Membership.mem",
+          "count": 1732
+        }
+      ],
+      "unfolds": 67109
+    },
+    "kind": "definition",
+    "name": "New.Variety.tiltTheory",
+    "span": null,
+    "value_nodes": 1629
+  },
+  "diagnosed_definitions": 12,
+  "edition": "grh",
+  "lean": "4.35.0",
+  "module": "Lib.PadicComparison.Primitive.PeriodCoefficients",
+  "module_kernel_allocations": 157384009,
+  "module_kernel_ns": 16114773528,
+  "objects": {
+    "bytes": 2364545088,
+    "modules": 803,
+    "parts": 803,
+    "parts_sha256": "ef2f68503705fe6c987a1d9991a5f84bd653de5ee88398501b3f4e1eda397ca6"
+  },
+  "probe_sha256": "a9a148a3b25c47d20652c61d769f04776e5f28c01aa304c029cdaf781321dd7d",
+  "source_run": "49025982148",
+  "source_sha256": "7ea6a03207fa727e509a8abf31503a8c74ea90326839715dcc100ed6e4f2bb20",
+  "unchanged": true,
+  "upstream": "72fead102f663d5c7a407964a13dc0cf9d977207"
+}

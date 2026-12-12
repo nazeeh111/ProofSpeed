@@ -167,7 +167,38 @@ was [`New.Variety.tiltTheory`](https://github.com/lsernau/grh-lean/blob/72fead10
 Lean4Lean [prints the name before checking](https://github.com/digama0/lean4lean/blob/b73a4e74c5a6ac59800d64c08f79d3f3b746dd0c/Lean4Lean/Replay.lean#L131-L144).
 Sampled maxima reached 14.33 GiB resident and 7.29 GiB swapped. We
 then increased the diagnostic timeout and enabled compressed swap on
-runners that support it.
+runners that support it. The [140-minute run](../results/checker-scans/49010812551.json)
+had 24 GiB of compressed swap capacity plus disk swap. It also reached
+the time limit. Its peak RSS reading was 14.05 GiB and the largest sampled
+swap reading was 26.49 GiB. The two maxima need not occur together.
+
+A stock Lean diagnostic gives an independent view of the declaration
+named in the log. On the original build of each edition, the profiler
+recompiled the source, compared all entries including definition bodies,
+then rechecked the definition in a temporary kernel environment. The
+object fingerprints match the full-library comparisons. These are
+different definitions in different local modules.
+
+| Original source | Definition | Value nodes | Unfolds | Most frequent reductions |
+| --- | --- | ---: | ---: | --- |
+| [Readable, line 650](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/PadicComparison/Primitive/PeriodCoefficients.lean#L650) | [`New.Variety.tiltTheory`](../results/definitions/grh.json) | 1,629 | 67,109 | `Mul.mul` 6,354, `HMul.hMul` 6,352 |
+| [Compact, line 51](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/PadicComparison/Primitive/TiltedTheory.lean#L51) | [`tiltTheory`](../results/definitions/grh-compact.json) | 1,543 | 66,379 | `Mul.mul` 6,310, `HMul.hMul` 6,308 |
+
+Both values construct a theory from a tensor functor and proofs of its
+laws. Projections from commutative rings to rings and semirings occur
+thousands of times during conversion. These stock counters cannot tell
+us which step consumed memory in the independent checker. The compiler
+keeps both bodies fixed. To repeat the stock diagnostic after a local
+original build, run the following command for either edition.
+
+```sh
+python3 bench/whole.py "$project" .work/definition original --resume .work/before --definitions
+```
+
+The full profile is under `.work/definition/work/profiles`. Use
+`bin/proofspeed explain` with `--source` and `--name` on that file.
+The [definition reader](../bench/definitions.py) checks the summary
+collected from a hosted run.
 
 On Linux use the original checkpoint to repeat the scan.
 
