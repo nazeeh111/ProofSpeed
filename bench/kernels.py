@@ -1,0 +1,112 @@
+"""Strict full-root export and local Lean4Lean checks for an already built project.
+
+These use different process scopes. Nanoda rechecks reachable dependencies
+from the five named statements. Lean4Lean replays each project module with
+its imports available, including statements unused by the five roots.
+"""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+import re
+import tempfile
+
+from bench.collect import digest
+from bench.evidence import need
+from bench.graph import BASE, verify_build, verify_graph
+from bench.receipts import notice
+from bench.whole import PIN, plan
+from proofspeed_cli.check import FOUNDATIONS, independent, lean4lean_count, tools
+from proofspeed_cli.project import Build, Project
+from proofspeed_cli.run import read, save, sha
+
+
+def local_receipt(text, modules, expected):
+    count = lean4lean_count(text, {"replay_commands": expected})
+    seen = re.findall(r"^replaying ([\w.]+)\s*$", text, re.M)
+    need(sorted(seen) == sorted(modules), "Lean4Lean checked a different module set")
+    need(len(re.findall("^adding ", text, re.M)) == count, "incomplete addition log")
+    return {"declarations": count, "modules": len(seen), "modules_sha256": digest(sorted(seen))}
+
+
+def command_count(graph):
+    return sum(row["replay_commands"] for row in graph["tree"]["modules"])
+
+
+def replay_reference(state, state_sha):
+    candidates = []
+    for path in BASE.glob("*.json"):
+        graph = read(path)
+        if "tree" in graph and graph["build_run"] == state["source_run"]:
+            need(graph["build_state_sha256"] == state_sha and graph["recipe"] == state["recipe"]
+                 and graph["edition"] == state["edition"], "different graph input")
+            verify_graph(graph)
+            candidates.append(graph)
+    need(len(candidates) > 0 and len({command_count(r) for r in candidates}) == 1,
+         "record the matching stock graph replay first")
+    return min(candidates, key=lambda g: int(g["source_run"]))
+
+
+def check_time(row):
+    need(row["wall_ns"] > 0 and row["peak_rss_bytes"] > 0 and row["exit_code"] == 0,
+         "missing independent process measurement")
+
+
+def validate(record, state, folder):
+    verify_build(state)
+    need(record["kernel"] in ("nanoda", "lean4lean") and
+         state["complete"] and state["recipe"] != "base", "incomplete kernel experiment")
+    need((record["edition"], record["recipe"], record["upstream"], record["build_run"]) ==
+         (state["edition"], state["recipe"], state["upstream"], state["source_run"]),
+         "unrelated independent replay")
+    need(state["state_sha256"] == record["build_state_sha256"] and
+         re.fullmatch("[0-9a-f]{64}", record["binary_sha256"]), "inconsistent tool or build")
+    data = record["result"]
+    if record["kernel"] == "nanoda":
+        exported, checked = data["export"], data["nanoda"]
+        check_time(exported)
+        check_time(checked)
+        need(checked["accepted"] is True and checked["pretty_printer_errors"] == 0 and
+             checked["axioms"] == exported["axioms"] == sorted(
+                 {a for group in state["main"]["axioms"].values() for a in group}) and
+             set(checked["axioms"]) <= set(FOUNDATIONS), "axiom receipt differs from root consumer")
+        need(exported["roots"] == PIN["roots"] and
+             checked["declarations"] == exported["declaration_count"] >= exported["theorem_count"] >= len(PIN["roots"])
+             and re.fullmatch("[0-9a-f]{64}", exported["sha256"]) and exported["bytes"] > 0,
+             "incomplete rooted export")
+    else:
+        check_time(data)
+        graph = read(folder / (str(record["graph_run"]) + ".json"))
+        verify_graph(graph)
+        modules, _, _ = plan(state["edition"])
+        need(graph["build_state_sha256"] == state["state_sha256"] and
+             graph["build_run"] == state["source_run"] and graph["edition"] == state["edition"] and
+             graph["source_run"] == record["graph_run"] and graph["recipe"] == state["recipe"] and
+             data["declarations"] == command_count(graph) and data["modules"] == len(modules) and
+             data["modules_sha256"] == digest(sorted(modules)), "independent coverage mismatch")
+
+
+def check(project: Path, out, state, state_sha, kernel):
+    pinned = {**state, "state_sha256": state_sha}
+    verify_build(pinned)
+    target = Project(project, "Main", 18000)
+    binary = tools(target, [kernel])[kernel]
+    record = {"upstream": PIN["rev"], "build_run": state["source_run"],
+              "edition": state["edition"], "recipe": state["recipe"], "kernel": kernel,
+              "source_run": os.environ.get("GITHUB_RUN_ID"), "commit": os.environ.get("GITHUB_SHA"),
+              "binary_sha256": sha(binary), "build_state_sha256": state_sha}
+    target.require_resolution("Main", target.cached_olean, target.env, out)
+    if kernel == "nanoda":
+        with tempfile.TemporaryDirectory(dir=out) as tmp:
+            obj = Build(Path(tmp), target.file, target.cached_olean, target.env, {})
+            record["result"] = independent(target, obj, PIN["roots"], {"nanoda": binary})
+    elif kernel == "lean4lean":
+        graph = replay_reference(state, state_sha)
+        record["graph_run"] = graph["source_run"]
+        modules, _, _ = plan(state["edition"])
+        prefixes = sorted({name.split(".")[0] for name in modules})
+        output, process = target.run("lean4lean", [binary, "--verbose", *prefixes])
+        record["result"] = {**process, **local_receipt(output, modules, command_count(graph))}
+    validate(record, pinned, BASE)
+    save(out / "independent.json", record)
+    notice("independent", {"digest": digest(record), "record": record})

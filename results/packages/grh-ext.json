@@ -1,0 +1,32 @@
+{
+  "archive": "grh-ext.tar.gz",
+  "archive_sha256": "59993b6267c488cb0d24d04e891660c5d03614ea3f9430b385cce6f31aaa96ff",
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "contract": {
+    "changed": [
+      "New.LineBundle.pull_id",
+      "New.LineBundle.pull_comp"
+    ],
+    "checked": 191
+  },
+  "export_sha256": "e8c21882d1fb8fe4e97ff34b63d9a43dba9868bbbd7ef9183c7ad3d1b467b1e7",
+  "lean4lean": 189,
+  "leanchecker": true,
+  "local_modules": 3,
+  "measured_sha256": "617aaf7b8761ff64953ac149d3b27cb7d6effd07722e680ae0bae7fdfae327eb",
+  "module": "Lib.General.Geometry.LineBundles",
+  "nanoda": 46097,
+  "nanoda_printer_errors": 0,
+  "notice_bytes": 90,
+  "package": "grh-ext",
+  "package_run": "48949762000",
+  "packager": "43bd95c7d8ff85fe9bab38d6ca3f29cc2e643e31",
+  "received_source": "5e32dc48a4488026e9f41369e0defc4c99efa4c56cc64c36f9f8130ea557aea5",
+  "roots": 101,
+  "source_run": 48945729482,
+  "source_sha256": "f577b361e4283108b715db676d81de347096c9d2b2354b3154fb5eb2622077a6"
+}

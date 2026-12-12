@@ -161,6 +161,10 @@ def reference(folder, run):
 
 
 def check_link(data, folder):
+    if "kernel" in data:
+        from bench.kernels import validate
+        validate(data, reference(folder, data["build_run"]), folder)
+        return
     if "tree" in data:
         verify_graph(data)
         build = reference(folder, data["build_run"])
@@ -182,14 +186,19 @@ def collect(run, folder):
     jobs = list(fetch(run, ROOT / ".work/records"))
     need(len(jobs) == 1, "unexpected job count")
     job, messages = jobs[0]
-    data = restore(messages) if "graph" in messages else messages["downstream"]
+    if "independent" in messages:
+        data = messages["independent"]["record"]
+        need(messages["independent"]["digest"] == digest(data), "independent result digest mismatch")
+    else:
+        data = restore(messages) if "graph" in messages else messages["downstream"]
     need(data["source_run"] == str(run) and data["commit"] == job["ref"] == meta["head_sha"],
          "wrong source identity")
     check_link(data, folder)
     path = folder / f"{run}.json"
     need(not path.exists() or read(path) == data, "another receipt is already recorded")
     save(path, data)
-    print(run, data["edition"], data["recipe"], data.get("built", "replay"), data.get("complete", True))
+    print(run, data["edition"], data["recipe"], data.get("built", data.get("kernel", "replay")),
+          data.get("complete", True))
 
 
 if __name__ == "__main__":
