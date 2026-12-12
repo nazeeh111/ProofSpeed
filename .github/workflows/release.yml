@@ -37,6 +37,14 @@ jobs:
         run: python3 tests/fallback.py
       - name: Reject a faster proof with a larger axiom set
         run: python3 tests/extensional.py
+      - name: Lift a law through an indexed quotient
+        run: |
+          if ! python3 tests/lifting.py > "$RUNNER_TEMP/lift.log" 2>&1; then
+            cat "$RUNNER_TEMP/lift.log"
+            python3 -c 'import pathlib,sys; print("::error title=Quotient law::" + pathlib.Path(sys.argv[1]).read_text()[-2200:].replace("%", "%25").replace("\n", "%0A"))' "$RUNNER_TEMP/lift.log"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/lift.log"
       - name: Validate module counts and exported bytes
         run: |
           if ! python3 tests/checker_scope.py > "$RUNNER_TEMP/scope.log" 2>&1; then
@@ -111,7 +119,7 @@ jobs:
             curl --fail --silent --show-error --location --retry 3 -O "$base/$file"
           done
           while read -r file; do
-            [[ "$file" =~ ^grh(-compact)?-(geometry|pullbacks|combined|ext)\.tar\.gz$ ]]
+            [[ "$file" =~ ^grh(-compact)?-(geometry|pullbacks|combined|ext|lift)\.tar\.gz$ ]]
             curl --fail --silent --show-error --location --retry 3 -O "$base/$file"
           done < <(jq -r '.grh_libraries|keys[]' release.json)
           if [[ -n "$SUMS" ]]; then echo "$SUMS  SHA256SUMS" | sha256sum --check -; fi

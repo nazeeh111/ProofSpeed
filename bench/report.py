@@ -143,10 +143,22 @@ def normal(file):
         reasons = block.get("regressions", [])
         if block.get("stage"):
             reasons = ["Stopped at " + block["stage"]]
+        candidate = block.get("candidate")
+        if key == "golf":
+            info = block["layout"]
+            if info["original"] != block["original"]["source"]["sha256"]:
+                raise ValueError("layout source mismatch")
+            emitted = {"sha256": info["candidate"], "bytes": info["size"], "lines": info["lines"]}
+            if not candidate:
+                # Rejected source still has a known length. No checker or
+                # term measurement is inferred from the normalized parse.
+                candidate = {"source": emitted}
+            elif any(candidate["source"][k] != v for k, v in emitted.items()):
+                raise ValueError("layout output mismatch")
         yield {**common, "method": COMPARISONS[key], "status": block["status"].capitalize(),
                "reasons": reasons, "changes": changed,
                "A": values(block.get("original"), samples.get("original", [])),
-               "B": values(block.get("candidate"), samples.get("candidate", []))}
+               "B": values(candidate, samples.get("candidate", []))}
 
 
 def grh(edition):
@@ -203,7 +215,9 @@ def geometry():
                 raise ValueError("invalid geometry acceptance")
         yield {**ref(path, obj), "case": "GRH " + data["screen"]["module"].split(".")[-1],
                "module": data["screen"]["module"],
-               "version": "4.35.0", "method": "Automatic ext" if rec["selected"] == "ext" else "Manual hint",
+               "version": "4.35.0",
+               "method": {"ext": "Automatic ext", "lift": "Automatic ext + lift"}.get(
+                   rec["selected"], "Manual hint"),
                "group": "GRH", "revision": rec["selected"],
                "status": "Accepted" if rec["accepted"] else "Original retained", "reasons": rec["reasons"],
                "left": "Readable" if data["screen"]["edition"] == "grh" else "Compact",

@@ -41,13 +41,13 @@ measured inside the Lean process. Timing components overlap.
 | [Landauer](../results/first-run/proofspeed-landauer.json) | First run · Same-model refactor | 5 | 2 | Checked. Kernel replay failed the 5% gain threshold |
 | [Landauer](../results/first-run/proofspeed-landauer.json) | First run · tryAtEachStep | — | — | Rejected. Stopped at contract |
 | [Landauer](../results/validation/proofspeed-landauer.json) | Validation · ProofSpeed | 5 / 0 | — | Original retained. No applicable proof-body rewrite |
-| [Landauer](../results/golf/proofspeed-landauer.json) | Source compaction · GRH layout tools | — | — | Rejected. Stopped at contract |
+| [Landauer](../results/golf/proofspeed-landauer.json) | Source compaction · GRH layout tools | — | 0 | Rejected. Stopped at contract |
 | [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · ProofSpeed | 5 | 3 | Original retained. Kernel replay failed the 5% gain threshold |
 | [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · Layout only | 5 | 0 | Checked. Kernel replay failed the 5% gain threshold. Kernel allocations did not decrease |
 | [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · Same-model refactor | — | — | Rejected. Stopped at compile |
 | [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · tryAtEachStep | — | — | Rejected. Stopped at contract |
 | [Stepping Stones](../results/validation/proofspeed-stones.json) | Validation · ProofSpeed | 5 | 3 | Original retained. Kernel replay failed the 5% gain threshold |
-| [Stepping Stones](../results/golf/proofspeed-stones.json) | Source compaction · GRH layout tools | — | — | Rejected. Stopped at contract |
+| [Stepping Stones](../results/golf/proofspeed-stones.json) | Source compaction · GRH layout tools | — | 0 | Rejected. Stopped at contract |
 
 ### Development
 
@@ -230,13 +230,13 @@ A failed candidate can have no time even when source compilation was attempted.
 | [Landauer](../results/first-run/proofspeed-landauer.json) | First run · Same-model refactor | 122 → 120 | 4,675 → 4,629 | 3,449 → 3,412 | 3,792 → 3,755 |
 | [Landauer](../results/first-run/proofspeed-landauer.json) | First run · tryAtEachStep | 122 → — | 4,675 → — | 3,449 → — | 3,792 → — |
 | [Landauer](../results/validation/proofspeed-landauer.json) | Validation · ProofSpeed | 122 → — | 4,675 → — | 3,449 → — | 3,792 → — |
-| [Landauer](../results/golf/proofspeed-landauer.json) | Source compaction · GRH layout tools | 122 → — | 4,675 → — | 3,449 → — | 3,792 → — |
+| [Landauer](../results/golf/proofspeed-landauer.json) | Source compaction · GRH layout tools | 122 → 1 | 4,675 → 2,505 | 3,449 → — | 3,792 → — |
 | [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · ProofSpeed | 722 → 723 | 34,458 → 34,633 | 292,460 → 291,955 | 296,956 → 296,451 |
 | [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · Layout only | 722 → 636 | 34,458 → 34,372 | 292,460 → 292,460 | 296,956 → 296,956 |
 | [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · Same-model refactor | 722 → — | 34,458 → — | 292,460 → — | 296,956 → — |
 | [Stepping Stones](../results/first-run/proofspeed-stones.json) | First run · tryAtEachStep | 722 → — | 34,458 → — | 292,460 → — | 296,956 → — |
 | [Stepping Stones](../results/validation/proofspeed-stones.json) | Validation · ProofSpeed | 722 → 723 | 34,458 → 34,633 | 292,460 → 291,955 | 296,956 → 296,451 |
-| [Stepping Stones](../results/golf/proofspeed-stones.json) | Source compaction · GRH layout tools | 722 → — | 34,458 → — | 292,460 → — | 296,956 → — |
+| [Stepping Stones](../results/golf/proofspeed-stones.json) | Source compaction · GRH layout tools | 722 → 20 | 34,458 → 28,350 | 292,460 → — | 296,956 → — |
 | [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 419 → 419 | 17,169 → 17,110 | 41,360 → 40,998 | 41,726 → 41,364 |
 | [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 419 → 419 | 17,169 → 17,110 | 41,360 → 40,998 | 41,726 → 41,364 |
 | [Batteries Fin](../results/validation/proofspeed-fin.json) | Validation · ProofSpeed | 419 → 419 | 17,169 → 17,110 | 41,360 → 40,998 | 41,726 → 41,364 |

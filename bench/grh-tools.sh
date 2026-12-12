@@ -2,8 +2,8 @@
 # Prepare a clean 4.35.0 probe and pinned external dependencies for an Actions job.
 set -euo pipefail
 case "$1" in
-  grh-compact|grh-compact-geometry|grh-compact-pullbacks|grh-compact-combined|grh-compact-ext) edition=grh-compact ;;
-  grh|grh-pullbacks|grh-ext) edition=grh ;;
+  grh-compact|grh-compact-geometry|grh-compact-pullbacks|grh-compact-combined|grh-compact-ext|grh-compact-lift) edition=grh-compact ;;
+  grh|grh-pullbacks|grh-ext|grh-lift) edition=grh ;;
   *) exit 2 ;;
 esac
 bench/toolchain.sh 4.35.0 "$RUNNER_TEMP/lean"

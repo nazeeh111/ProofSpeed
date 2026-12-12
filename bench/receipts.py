@@ -78,6 +78,8 @@ def describe(path, section):
             if obj["accepted"]:
                 for i in range(0, len(edits), 6):
                     notice(f"edits.{i // 6}", edits[i:i+6])
+        if name == "geometry" and obj.get("selected") == "lift" and "automatic" in obj:
+            notice("automatic", obj.pop("automatic"))
         obj["measurement_sha256"] = digest
         notice(name, obj)
     elif name == section:

@@ -59,6 +59,33 @@ def annotate(profile: dict, source: dict):
     return profile
 
 
+def lifting(body, head, hint):
+    """Commute an operation with a quotient map, then use the representative law."""
+    if not hint or any(not re.fullmatch(r"[\w'.]+", hint[k]) for k in ("injection", "law", "map")):
+        return None
+    # Restrict the template to an existing quotient-elimination proof. The
+    # candidate gets its goal from the original signature. The signature
+    # itself, including its binders, is never a replacement range.
+    m = re.fullmatch(r"([\w']+)\.out_eq\s*▸\s*rfl", body.strip())
+    if not m:
+        m = re.fullmatch(r"by\s+obtain\s+⟨[\w']+⟩\s*:=\s*([\w']+)\s+rfl", body.strip())
+    if not m or not head.rstrip().endswith(":="):
+        return None
+    var = m[1]
+    goal = head.rstrip()[:-2].rpartition(":")[2].strip()
+    if (goal.count("=") != 1 or not re.fullmatch(r"[\w'. ()=≫]+", goal) or
+            "proofSpeedRep" in head or "--" in goal):
+        return None
+    term = f"(_root_.{hint['injection']} proofSpeedRep)"
+    changed, count = re.subn(r"(?<![\w'.])" + re.escape(var) + r"(?![\w'])", term, goal)
+    if not count:
+        return None
+    replacement = (f"by\n  obtain ⟨_, proofSpeedRep⟩ := {var}\n  change {changed}\n"
+                   f"  repeat rewrite [_root_.{hint['map']}]\n"
+                   f"  rewrite [_root_.{hint['law']}]\n  rfl")
+    return "lift", replacement, f"use {hint['map']} to lift {hint['law']} from a representative"
+
+
 def proposals(data: bytes, profile: dict, *, only=None, passes=None):
     """Use names, kernel type buckets and the frontend's exact UTF-8 ranges."""
     rows = [d for d in profile["declarations"] if d["kind"] == "theorem" and d.get("span")
@@ -95,6 +122,8 @@ def proposals(data: bytes, profile: dict, *, only=None, passes=None):
             term = (f"by apply _root_.{ext} <;> (try funext) <;> "
                     "(first | (simp <;> rfl) | rfl)")
             candidate = ("ext", term, f"prove fields separately with {ext} to avoid whole-value conversion")
+        elif passes and "lift" in passes and d.get("lifting") and d["diagnostic"]["unfolds"] >= 10000:
+            candidate = lifting(body, head, d["lifting"])
         elif previous:
             term = ("@_root_." + previous if m else
                     "by apply _root_." + previous + " <;> assumption")

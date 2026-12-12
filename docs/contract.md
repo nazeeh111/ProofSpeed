@@ -62,6 +62,16 @@ observations from successful groups. Timeouts and signals stop retries. For some
 inside `as_aux_lemma` preserves the type and name of the original generated
 helper. The trace and fallback branches exist only in search copies.
 
+Two optional passes address expensive conversions. For a structure equality,
+`ext` looks up an extensionality theorem for the carrier in the kernel type
+and tries proof by fields. For a quotient of a sigma type, `lift` looks for
+a law on representatives and a theorem stating how their operation maps into
+the quotient. Candidate names follow a naming convention. The probe also
+checks the constants used in their types. A match merely proposes a term.
+The [quotient test](../tests/Quotient.lean) uses a different carrier and
+operation from GRH. The [structure test](../tests/extensional.py) exercises
+a failed contract even though the proposed term does less work.
+
 The [planner](../proofspeed_cli/plan.py) bisects failing groups with up to 12
 trials. It rechecks the actual union it will use and rejects changes outside
 the edited owners, their generated theorem helpers and dependent declarations.

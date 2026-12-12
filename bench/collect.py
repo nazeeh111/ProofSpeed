@@ -61,6 +61,10 @@ def digest(obj):
 def cohort(messages):
     if "screen" in messages:
         result = {"screen": messages["screen"], "decision": messages.get("geometry"), "blocks": {}}
+        if "automatic" in messages:
+            if not result["decision"] or "automatic" in result["decision"]:
+                raise ValueError("ambiguous automatic proposal record")
+            result["decision"]["automatic"] = messages["automatic"]
         for key in ["screen", "decision"]:
             if result[key] is not None:
                 data = dict(result[key])
@@ -137,7 +141,7 @@ def grh(messages):
 def collect(run, cache, out, source_run):
     for job, messages in fetch(run, cache):
         dataset = job["name"]
-        if not re.fullmatch(r"(?:grh(?:-compact)?-(?:full|sample|pullbacks|combined|ext)|grh-compact-geometry|proofspeed-[a-z0-9]+)", dataset):
+        if not re.fullmatch(r"(?:grh(?:-compact)?-(?:full|sample|pullbacks|combined|ext|lift)|grh-compact-geometry|proofspeed-[a-z0-9]+)", dataset):
             raise ValueError("unknown receipt job")
         data = cohort(messages) if dataset.startswith("proofspeed-") or "screen" in messages else grh(messages)
         if data.get("environment") and str(data["environment"]["workflow_run"]) != str(source_run):

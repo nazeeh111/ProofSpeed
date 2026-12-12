@@ -231,6 +231,41 @@ def extensionality? (env : Kernel.Environment) (ci : ConstantInfo) : Option Stri
   guard (!isPrivateName ext && !ext.isInternal)
   return ext.toString
 
+/-- Look for a law on representatives and a commuting theorem in the
+    *existing* environment. Names only guide the search. The types must
+    refer to the operations and the same map into the quotient. -/
+def liftHint? (env : Kernel.Environment) (input : Input) (ci : ConstantInfo) : Option Json := do
+  guard ci.isTheorem
+  let target := ci.type.getForallBody
+  guard (target.isAppOfArity ``Eq 3)
+  let .str q law := ci.name | none
+  guard (target.getAppArgs[0]!.getAppFn.isConstOf q)
+  let some (.defnInfo quot) := env.find? q | none
+  let body := quot.value.getLambdaBody
+  guard (body.isAppOfArity ``Quotient 2)
+  let sigma := body.getAppArgs[0]!
+  guard (sigma.isAppOfArity ``Sigma 2)
+  let some rep := sigma.getAppArgs[1]!.getLambdaBody.getAppFn.constName? | none
+  let some (.inductInfo structureInfo) := env.find? rep | none
+  guard (structureInfo.ctors.length == 1)
+  let some (.thmInfo base) := env.find? (.str rep law) | none
+  let op :: _ :: _ := law.splitOn "_" | none
+  let lifted := Name.str q op
+  let original := Name.str rep op
+  guard (ci.type.getUsedConstantsAsSet.contains lifted)
+  guard (base.type.getUsedConstantsAsSet.contains original)
+  for candidate in input.data.constants do
+    let .defnInfo injection := candidate | continue
+    let .str ns field := injection.name | continue
+    if ns != rep || !(injection.type.getForallBody.getAppFn.isConstOf q) ||
+        !(injection.type.getUsedConstantsAsSet.contains rep) then continue
+    let some (.thmInfo bridge) := env.find? (.str q (op ++ "_" ++ field)) | continue
+    let uses := bridge.type.getUsedConstantsAsSet
+    if uses.contains lifted && uses.contains original && uses.contains injection.name then
+      return Json.mkObj [("injection", toJson injection.name.toString),
+        ("map", toJson bridge.name.toString), ("law", toJson base.name.toString)]
+  none
+
 def replayModule (file : System.FilePath) (detail : Bool) : IO Json := do
   let t0 ← IO.monoNanosNow
   let input ← readInput file
@@ -269,6 +304,7 @@ def replayModule (file : System.FilePath) (detail : Bool) : IO Json := do
       ("local_dependencies", namesJson deps),
       ("axioms", namesJson (graph.axioms.getD ci.name {})),
       ("extensionality", toJson (extensionality? checked ci)),
+      ("lifting", toJson (liftHint? checked input ci)),
       ("diagnostic", ← diagnose checked ci)])
   return Json.mkObj (times ++ [("declarations", .arr rows), ("closure_count", toJson graph.size),
     ("imports", toJson (input.header.imports.map fun i => i.module.toString)),

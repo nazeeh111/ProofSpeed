@@ -28,12 +28,13 @@ from proofspeed_cli.project import Project
 from proofspeed_cli.run import digest, read, save, sha
 from proofspeed_cli.verify import verify
 
-CASES = ["grh-compact-geometry", "grh-pullbacks", "grh-compact-pullbacks", "grh-compact-combined", "grh-ext", "grh-compact-ext"]
+CASES = ["grh-compact-geometry", "grh-pullbacks", "grh-compact-pullbacks", "grh-compact-combined", "grh-ext", "grh-compact-ext",
+         "grh-lift", "grh-compact-lift"]
 
 
 def footer(name):
     # The manually supplied terms already include an inline notice.
-    if name.endswith("-ext"):
+    if name.endswith(("-ext", "-lift")):
         return b"\n-- ProofSpeed modified the pullback proofs. See UPSTREAM.txt and proofspeed/change.diff.\n"
     return b""
 
@@ -48,12 +49,12 @@ def recipe(name):
     file = ROOT / "results/geometry" / (name + ".json")
     doc = read(file)
     info = doc["data"]
-    samples = accepted(info, 5 if name.endswith("-combined") else 3)
+    samples = accepted(info, 5 if name.endswith(("-combined", "-lift")) else 3)
     screen, decision = info["screen"], info["decision"]
     need(screen["edition"] == name.rsplit("-", 1)[0] and screen["rev"] == PIN["rev"], "wrong edition")
     need(screen["input"] == decision["original"]["source"]["sha256"], "wrong original")
     need(screen["selected"] == decision["selected"], "screening choice differs")
-    if name.endswith("-ext"):
+    if name.endswith(("-ext", "-lift")):
         hints = decision["automatic"]
         need(set(hints) == set(decision["selected_names"]), "ambiguous automatic edit")
     elif name.endswith("-geometry"):
@@ -114,8 +115,9 @@ def distribute(p, name, out, work, receipt, doc, samples, hints, consumer):
     base = p.json("reference", [p.probe, "compare", p.cached_olean, old.olean])[0]
     need(not base["changed"], "Lake compiled a different reference")
     before = inspect_source(p, old)
-    if name.endswith("-ext"):
-        edits = proposals(raw, before["profile"], only=set(hints), passes=["ext"])
+    if name.endswith(("-ext", "-lift")):
+        passes = ["ext", "lift"] if name.endswith("-lift") else ["ext"]
+        edits = proposals(raw, before["profile"], only=set(hints), passes=passes)
         need({e.name: e.replacement for e in edits} == hints, "automatic proof discovery drifted")
     else:
         edits = hinted(raw, before["profile"], hints)

@@ -27,7 +27,7 @@ jobs:
             (.[0] == ".github/workflows/grh.yml" or .[0] == ".github/workflows/compare.yml" or
              .[0] == ".github/workflows/golf.yml") and
             .[1] == "workflow_dispatch" and .[2] == "main"'
-          names=$(gh api "$base/artifacts" --jq '[.artifacts[].name | select(test("^(grh(-compact)?-(sample|full|pullbacks|combined|ext)|grh-compact-geometry|proofspeed-(counts|raft|fin|cantor|landauer|stones|a000224|a008578|a071685|a077866))$"))]' | jq -c .)
+          names=$(gh api "$base/artifacts" --jq '[.artifacts[].name | select(test("^(grh(-compact)?-(sample|full|pullbacks|combined|ext|lift)|grh-compact-geometry|proofspeed-(counts|raft|fin|cantor|landauer|stones|a000224|a008578|a071685|a077866))$"))]' | jq -c .)
           test "$names" != '[]'
           echo "names=$names" >> "$GITHUB_OUTPUT"
   read:

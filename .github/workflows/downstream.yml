@@ -9,7 +9,7 @@ on:
       recipe:
         type: choice
         description: Base excludes the edited module and every user of it
-        options: [base, original, grh-pullbacks, grh-compact-geometry, grh-compact-pullbacks, grh-compact-combined]
+        options: [base, original, grh-pullbacks, grh-compact-geometry, grh-compact-pullbacks, grh-compact-combined, grh-ext, grh-compact-ext, grh-lift, grh-compact-lift]
         default: base
       previous:
         type: string

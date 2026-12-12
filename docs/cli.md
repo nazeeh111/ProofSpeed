@@ -87,8 +87,12 @@ theorems. Repeat `--pass` to select `share`, `symmetry`, `lemma`, `decide`
 or `certificate`. The additional opt-in `--pass ext` reads the carrier of
 a structure equality from its kernel type. It looks for a matching
 extensionality theorem and tries field proofs when `rfl` cost at least
-10,000 diagnostic unfolds. It goes through the same contract and time
-checks. Alternatively use [whole-body hints](contract.md).
+10,000 diagnostic unfolds. The opt-in `--pass lift` looks for a quotient of
+indexed representatives. If a lower-level law and a lemma relating the two
+operations are in scope, it tries to reuse them instead of reducing the
+quotient operation directly. Both passes go through the same contract and
+timing checks. They can run together with `--pass ext --pass lift`.
+Alternatively use [whole-body hints](contract.md).
 `--timeout` bounds each subprocess in seconds. The default is 1,800.
 
 Exit 0 means the package was checked, including a possible safe fallback.
