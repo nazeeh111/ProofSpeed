@@ -27,13 +27,14 @@ jobs:
           persist-credentials: false
       - name: Install and check the pinned tools
         run: bench/checked-tools.sh "$RUNNER_TEMP/tools"
-      - name: Exercise the contract and failure paths
-        run: |
-          set -euo pipefail
-          python3 -m unittest discover -s tests
-          python3 tests/contracts.py
-          python3 tests/layout.py
-          python3 tests/fallback.py
+      - name: Check decision rules, receipts and reports
+        run: python3 -m unittest discover -s tests
+      - name: Reject altered statements and unapproved axioms
+        run: python3 tests/contracts.py
+      - name: Test import graphs and checkpoint reuse
+        run: python3 tests/layout.py
+      - name: Recheck original after a failed candidate or hint
+        run: python3 tests/fallback.py
       - name: Validate module counts and exported bytes
         run: |
           if ! python3 tests/checker_scope.py > "$RUNNER_TEMP/scope.log" 2>&1; then

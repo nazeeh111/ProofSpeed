@@ -103,12 +103,14 @@ def closure (env : Kernel.Environment) (roots : Array Name) : IO Graph := do
     beside the logical constructor-index definition for multi-constructor types. -/
 def compilerOnly (input : Input) (c : ConstantInfo) : Bool := Id.run do
   let .defnInfo code := c | return false
-  if !c.isUnsafe || c.isPartial then return false
+  if !(c.isUnsafe || c.isPartial) then return false
   match code.name with
   | .str base "_unsafe_rec" =>
     let some (.defnInfo logical) := input.constants[base]? | return false
-    return logical.safety == .safe
+    return logical.safety == .safe && logical.levelParams == code.levelParams &&
+      logical.type.equal code.type
   | .str (.str base "ctorIdx") "_impl" =>
+    if !c.isUnsafe || c.isPartial then return false
     let some (.inductInfo info) := input.constants[base]? | return false
     let some (.defnInfo logical) := input.constants[Name.str base "ctorIdx"]? | return false
     let body := code.value.getLambdaBody
