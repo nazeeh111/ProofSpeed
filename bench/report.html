@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>ProofSpeed · Lean replay measurements</title>
+<style>
+:root{color-scheme:light;--ink:#151515;--muted:#606060;--line:#dedede;--soft:#ececec;--paper:#fff;--wash:#f6f7f8;--series:#1d5fbf;--good:#216338;--bad:#a22c20;--figure:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--paper)}
+main,.bar{width:min(1088px,calc(100% - 48px));margin:auto}
+header{border-bottom:1px solid var(--line)}
+.bar,.brand,.tools,.tabs,.row,.legend{display:flex;align-items:center}
+.bar,.row{justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bar{height:48px;color:var(--muted)}
+.brand{gap:8px;color:var(--ink);font-size:16px;font-weight:600}
+.brand svg{height:24px;width:28px}
+a{color:inherit;text-underline-offset:3px}
+a:hover{color:var(--series)}
+h1,h2,p{margin:0}
+h1{font-size:24px;font-weight:600;line-height:32px;letter-spacing:-.02em}
+h2{font-size:16px;line-height:24px;font-weight:600}
+p{color:var(--muted)}
+main{padding:28px 0 32px}
+.tools{gap:8px;flex-wrap:wrap;margin:20px 0}
+label{font-size:12px;color:var(--muted);min-width:0;flex:0 1 264px}
+select,button{font:inherit;font-size:14px;min-height:36px;background:var(--paper);border-radius:6px;border:1px solid #c7c7c7;color:var(--ink);padding:4px 12px;cursor:pointer}
+select{width:100%;display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis}
+button:hover,select:hover{border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--series);outline-offset:3px}
+.tabs{gap:20px;border-bottom:1px solid var(--line);margin-top:12px}
+.tabs button{border:0;border-radius:0;border-bottom:2px solid transparent;padding:0 0 8px;line-height:24px;color:var(--muted)}
+.tabs button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:600}
+#name{font:14px/1.5 var(--figure);overflow-wrap:anywhere}
+#tag{font-size:12px;color:var(--muted)}
+/* The 1088px report balances a 720px measurement column and a 336px evidence column with a 32px gap. */
+.split{display:grid;grid-template-columns:minmax(0,720fr) minmax(0,336fr);gap:32px;align-items:start}
+section,aside{min-width:0}
+section{padding-top:20px}
+aside{border-left:1px solid var(--soft);padding:20px 0 4px 24px}
+aside p,aside ul{margin-top:8px}
+aside article + article{padding-top:16px;margin-top:16px;border-top:1px solid var(--soft)}
+aside ul{padding:0;list-style:none;margin-bottom:0}
+aside li{font:12px/1.6 var(--figure);overflow-wrap:anywhere;padding:4px 0}
+aside a{display:inline-block;padding:4px 0;margin-right:16px}
+.legend{gap:8px;font-size:12px;color:var(--muted)}
+.key{display:inline-block;width:16px;height:4px;background:#888}
+.key.alt{margin-left:8px;background:var(--series)}
+table{width:100%;border-collapse:collapse;text-align:right}
+th,td{padding:8px 0 8px 12px;border-bottom:1px solid var(--soft);height:44px;line-height:20px;font-weight:400}
+th{font-size:12px;height:36px;color:var(--muted);border-color:var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td:not(:first-child){font:13px/1.5 var(--figure);white-space:nowrap}
+td:first-child{width:29%}
+td.plot{width:26%;padding-left:20px}
+.trace{display:grid;height:16px;gap:4px;align-content:center;position:relative}
+.trace i{background:#888;height:4px;display:block}
+.trace i:nth-child(2){background:var(--series)}
+td.good,.good{color:var(--good)}
+td.bad,.bad{color:var(--bad)}
+td.empty{color:var(--muted)}
+.meta,.caption{font-size:12px;line-height:18px}
+.caption{margin-top:12px}
+.focus{font-size:16px;margin-top:4px;color:var(--ink)}
+.large{font:400 30px/1.3 var(--figure);margin-top:4px;color:var(--ink)}
+summary{cursor:pointer;line-height:36px}
+details{border-top:1px solid var(--line);margin-top:24px;padding-top:4px}
+details p{padding-bottom:8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.65 var(--figure);background:var(--wash);padding:16px;margin:4px 0 12px;border-radius:6px}
+#other{border-top:1px solid var(--line);margin-top:28px;padding-top:20px}
+#other h2{margin-bottom:4px}
+#other tbody td{font-size:14px;line-height:20px}#other tbody td:last-child{font-family:inherit}
+#other td:first-child{width:28%}
+#other td:nth-child(2){font-family:inherit;white-space:normal}
+#other button{min-height:32px;background:none;border:none;padding:0;text-decoration:underline;text-decoration-color:#9a9a9a;text-underline-offset:4px;text-align:left}
+#other button[aria-current=true]{font-weight:600;text-decoration:none}
+#other button:hover{text-decoration:underline}
+#evidence{overflow-wrap:anywhere}
+footer{margin-top:24px;border-top:1px solid var(--line);padding-top:16px;font-size:12px;color:var(--muted)}
+@media(max-width:960px){.split{grid-template-columns:1fr;gap:20px}aside{border-left:0;padding:16px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:20px}aside article + article{margin:0;padding:0;border:0}label{flex:1 1 170px}select{padding:4px 8px}.tools{display:grid;grid-template-columns:.9fr 1.1fr 1.1fr}}
+@media(max-width:620px){
+main,.bar{width:calc(100% - 32px)}main{padding-top:20px}.bar{font-size:12px}h1{font-size:22px}.focus{font-size:14px}
+.tools{grid-template-columns:1fr 1fr;gap:8px 12px;margin:16px 0}.tools label:last-child{grid-column:1/-1}
+select,button,summary{min-height:44px}aside{grid-template-columns:1fr;gap:16px}
+th,td{padding-left:6px;font-size:12px}td:not(:first-child){font-size:12px}td:first-child{width:32%;overflow-wrap:anywhere}
+td.plot,th.plot{display:none}td:first-child .trace{margin-top:4px;max-width:96px}
+.tabs{justify-content:flex-start;gap:20px}#tag{line-height:16px}.row{gap:8px}
+#other thead{display:none}#other tr{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--soft)}
+#other td:first-child,#other td{border:0;width:auto;height:auto;white-space:normal;padding:0;font-size:12px}
+#other td:first-child{grid-column:1}#other td:nth-child(2){grid-column:2;grid-row:1}
+#other td:nth-child(3){text-align:left}#other button{min-height:44px}#other td:last-child{grid-column:1/-1;text-align:left}
+}
+@media(max-width:460px){
+#metrics tr{display:grid;grid-template-columns:1fr 1fr .75fr;gap:4px 8px;padding:8px 0;border-bottom:1px solid var(--soft)}
+#metrics td{font-size:13px;align-self:center;padding:0;border:0;height:auto}
+#metrics td:first-child{width:100%;display:flex;justify-content:space-between;gap:12px;grid-column:1/-1;align-items:center}
+#metrics td:first-child .trace{flex:0 0 88px;margin:0}
+#metrics td:nth-child(3){text-align:left}#metrics td:nth-child(4){text-align:center}
+#cols tr{display:grid;grid-template-columns:1fr 1fr .75fr;gap:4px 8px}
+#cols th:first-child{display:none}#cols th{padding:8px 0}
+#cols th:nth-child(3){text-align:left}#cols th:nth-child(4){text-align:center}
+#other tbody td{font-size:13px}
+}
+@media(min-width:621px){td:first-child .trace{display:none}}
+@media print{.tools,.tabs,header a,footer a{display:none}main,.bar{width:100%}body{font-size:11pt}aside{break-inside:avoid}.trace{print-color-adjust:exact}a{text-decoration:none}}
+</style>
+</head><body>
+<header><div class="bar"><div class="brand"><svg viewBox="0 0 28 24" aria-hidden="true"><path d="M3 2v20M3 8h23M3 15h13" stroke="currentColor" stroke-width="3" fill="none"/></svg>ProofSpeed</div><a href="https://github.com/nazeeh111/ProofSpeed/releases/tag/v0.1.0">v0.1.0 release</a></div></header>
+<main>
+<h1>Lean replay measurements</h1>
+<p class="focus" id="finding" role="status"></p>
+<div class="tools">
+<label>Project<select id="project"></select></label>
+<label>Run<select id="run"></select></label>
+<label>Comparison<select id="method"></select></label>
+</div>
+<div class="row"><div id="name"></div><div id="tag"></div></div>
+<div class="tabs" role="group" aria-label="Measurement">
+<button data-view="time" aria-pressed="true">Time</button><button data-view="memory" aria-pressed="false">Peak RSS</button><button data-view="size" aria-pressed="false">Size &amp; work</button>
+</div>
+<div class="split">
+<section><div class="row"><h2 id="heading"></h2><div class="legend" id="legend"></div></div>
+<table aria-label="Measured phases"><thead id="cols"></thead><tbody id="metrics"></tbody></table>
+<p class="caption" id="context"></p>
+<details><summary>Individual readings</summary><p id="roundNote"></p><pre id="raw"></pre></details>
+</section>
+<aside id="evidence"></aside>
+</div>
+<div id="other"><h2>All comparisons for this project</h2><p class="meta">Select a comparison to inspect its measurements and checks.</p>
+<table aria-label="Other results for this file"><thead><tr><th>Method</th><th>Run</th><th>Original kernel</th><th>Trial kernel</th><th>Outcome</th></tr></thead><tbody id="comparisons"></tbody></table></div>
+<footer>Frozen release snapshot · Each row uses its own zero-based scale. Dashes mark missing readings. Changes use unrounded values. The OS file cache was uncontrolled.
+<a href="https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/docs/measurements.md">Measurement protocol</a></footer>
+<noscript>This offline report needs JavaScript. The release also includes measurements.csv and the original JSON records.</noscript>
+</main>
+<script>
+"use strict";
+const {records,fields}=/*RECEIPTS*/;
+const el=id=>document.getElementById(id);
+const token=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const uniq=xs=>[...new Set(xs)];
+let index=records.findIndex(x=>x.case==="Raft"&&x.revision==="Recheck");
+if(index<0)index=0;
+let tab="time";
+const med=xs=>{if(!xs?.length)return null;const a=xs.slice().sort((x,y)=>x-y),m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const diff=(a,b)=>a==null||a===0||b==null?null:(b-a)*100/a;
+const display=(n,k)=>{if(n===null)return "—";const u=fields[k][0];const digits=k==="read"?3:u==="ns"||u==="bytes_rss"?2:0;
+return (n/(u==="ns"?1e6:u==="bytes_rss"?1048576:1)).toLocaleString("en-US",{minimumFractionDigits:digits,maximumFractionDigits:digits})};
+const delta=p=>p==null?"—":(p<-.049?"−":p>.049?"+":"")+Math.abs(p).toFixed(1)+"%";
+const signal=p=>p==null||Math.abs(p)<.05?"":p<0?"good":"bad";
+const bar=(a,b)=>{let m=Math.max(a??0,b??0,1);return '<div aria-hidden="true" class="trace"><i style="width:'+100*(a??0)/m+'%"></i><i style="width:'+100*(b??0)/m+'%"></i></div>'};
+const set=(id,items,current)=>{let s=el(id);s.replaceChildren(...uniq(items).map(text=>new Option(text,text,false,text===current)));s.disabled=s.length<=1};
+const val=(d,side,key)=>med(d[side][key]);
+const percent=(d,k)=>diff(val(d,"A",k),val(d,"B",k));
+const fmt=(d,side,k)=>display(val(d,side,k),k);
+const clip=xs=>xs.map(x=>'<li>'+token(x)+'</li>').join("");
+const blob="https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/";
+function explain(d){
+ const guard=d.reasons.length?d.reasons.join(". "):d.status==="Accepted"?"The candidate passed the contract and the performance checks.":d.status==="Observed"?"The two upstream editions have different declaration sets. These are separate workloads.":"This comparison did not publish a replacement.";
+ let result='<article><h2>'+token(d.status)+'</h2><p>'+token(guard)+'</p>';
+ if(d.changes?.length)result+='<p>Changed proof bodies in the trial</p><ul>'+clip(d.changes.slice(0,6).map(n=>n.startsWith(d.module+".")?n.slice(d.module.length+1):n))+'</ul>';
+ if(d.sites!=null)result+='<p class="meta">'+d.sites+' tactic sites inspected · '+d.proposals+' proposed edits</p>';
+ if(d.roots)result+='<p>'+d.roots[0]+' readable roots · '+d.roots[1]+' compact roots</p>';
+ if(d.hot?.length){const h=d.hot[0];result+='<p>Most diagnostic allocations in the compact module</p><ul>'+clip([h.name+' · line '+(h.line??"unknown"),h.unfolds.toLocaleString("en-US")+' unfolds',...h.top.slice(0,3).map(x=>x.constant+' × '+x.count.toLocaleString("en-US"))])+'</ul>'}
+ result+='</article><article><h2>Evidence</h2><p>Lean '+token(d.version)+' · '+token(d.group)+'</p>';
+ if(d.run)result+='<a href="https://github.com/nazeeh111/ProofSpeed/actions/runs/'+Number(d.run)+'">Run '+Number(d.run)+'</a>';
+ result+='<a href="'+blob+token(d.record)+'">'+(d.other?"Readable JSON":"Raw JSON")+'</a>';
+ if(d.other)result+='<a href="'+blob+token(d.other)+'">Compact JSON</a>';
+ result+='</article><article><h2>Reading the times</h2><p>Lean process time includes startup, loading and replay. Lean4Lean checks the module against its imports. Nanoda and Lean from export check the exported theorem closure.</p></article>';
+ el("evidence").innerHTML=result
+}
+function render(){
+ const d=records[index],family=records.filter(x=>x.case===d.case);
+ const group=family.filter(x=>x.revision===d.revision);
+ set("project",records.map(x=>x.case),d.case);set("run",family.map(x=>x.revision),d.revision);set("method",group.map(x=>x.method),d.method);
+ el("name").textContent=d.module;el("tag").textContent=d.group+" · Lean "+d.version;
+ const a=val(d,"A","kernel"),b=val(d,"B","kernel");
+ const relative=(p)=>p==null?"was unmeasured":Math.abs(p)<.05?"was flat":(p<0?"fell ":"rose ")+Math.abs(p).toFixed(1)+"%";
+ el("finding").textContent=b!=null&&a!=null?d.case+" kernel replay "+relative(diff(a,b))+". Total Lean process time "+relative(percent(d,"lean"))+" relative to the "+d.left.toLowerCase()+" version.":
+ d.case+" · "+d.status+". "+(d.reasons[0]||"No paired replay is available")+".";
+ const keys=Object.keys(fields).filter(k=>{const u=fields[k][0];return tab==="time"?u==="ns":tab==="memory"?u==="bytes_rss":["bytes","count"].includes(u)});
+ const n=d.A.kernel?.length||0, m=d.B.kernel?.length||0;
+ const units=tab==="time"?"ms":tab==="memory"?"MiB":"counts and bytes";
+ el("heading").textContent=tab==="time"?"Elapsed time in ms":tab==="memory"?"Peak resident memory in MiB":"Proof structure and file sizes";
+ el("legend").innerHTML='<i class="key"></i>'+token(d.left)+'<i class="key alt"></i>'+token(d.right);
+ el("cols").innerHTML='<tr><th>Measure</th><th class="plot"></th><th>'+token(d.left)+'</th><th>'+token(d.right)+'</th><th>Change</th></tr>';
+ let body="",raw=[];
+ for(const k of keys){
+  const x=val(d,"A",k),y=val(d,"B",k),p=diff(x,y),label=fields[k][1],bars=bar(x,y);
+  if(x==null&&y==null&&tab==="size")continue;
+  const tone=d.method==="Upstream editions"||tab==="size"||p==null||Math.abs(p)<5?"":signal(p);
+  body+='<tr><td>'+token(label)+bars+'</td><td class="plot">'+bars+'</td><td>'+display(x,k)+'</td><td>'+display(y,k)+'</td><td class="'+tone+'">'+delta(p)+'</td></tr>';
+  if(x!=null||y!=null)raw.push(label+"\n"+["A","B"].map(s=>"  "+(s==="A"?d.left:d.right)+"  "+(d[s][k]?.map(n=>display(n,k)).join("   ")||"—")).join("\n"))
+ }
+ el("metrics").innerHTML=body;el("raw").textContent=raw.join("\n\n")||"No readings in this block.";
+ el("roundNote").textContent="Recorded order within each side, in "+units+".";
+ const counts=n===m&&n>0?n+(d.other?" measurements per edition.":" fresh pairs."):n+" original readings and "+m+" trial readings.";
+ el("context").textContent=(tab==="size"?"Term nodes count shared expressions once per value. Source length and export size use separate units.":counts+" Medians are shown. ¹ Single observation outside the replay loop. Each subprocess is measured separately.");
+ explain(d);
+ el("other").querySelectorAll("th")[2].textContent=d.other?"Readable kernel":"Original kernel";
+ el("other").querySelectorAll("th")[3].textContent=d.other?"Compact kernel":"Trial kernel";
+ if(family.some(r=>r.other)&&family.length>1){
+  el("other").querySelectorAll("th")[2].textContent="Baseline kernel";
+  el("other").querySelectorAll("th")[3].textContent="Comparison kernel";
+ }
+ el("comparisons").innerHTML=family.map(row=>'<tr><td><button aria-current="'+(row===d)+'" data-id="'+records.indexOf(row)+'">'+token(row.method)+'</button></td><td>'+token(row.revision)+'</td><td>'+fmt(row,"A","kernel")+(row.A.kernel?" ms":"")+'</td><td>'+fmt(row,"B","kernel")+(row.B.kernel?" ms":"")+'</td><td>'+token(row.status)+'</td></tr>').join("");
+ document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===tab)));
+}
+for(const id of ["project","run","method"])el(id).onchange=()=>{
+ let best=records.map((x,i)=>[x,i]).filter(([x])=>x.case===el("project").value);
+ if(id!=="project")best=best.filter(([x])=>x.revision===el("run").value);
+ index=(best.find(([x])=>x.method===el("method").value)||best[0])[1];render()
+};
+el("comparisons").onclick=e=>{const b=e.target.closest("button[data-id]");if(b){index=Number(b.dataset.id);render();el("project").focus()}};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.view;render()});
+render();
+</script></body></html>

@@ -1,0 +1,255 @@
+"""Build all release tables and the offline report directly from the public receipts."""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from pathlib import Path
+from statistics import median
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from bench.cases import CASES, COHORT, HERE, ROOT
+from bench.collect import digest
+from proofspeed_cli.check import regression
+from proofspeed_cli.run import read
+
+BASE = ROOT / "results"
+GROUPS = {"development": "Development", "held_out": "Held out", "exploratory": "Exploratory"}
+TRIALS = {"first-run": "First run", "recheck": "Recheck", "exploratory": "First run",
+          "validation": "Validation", "macos": "macOS", "geometry": "Geometry"}
+PRETTY = {"counts": "Counts", "raft": "Raft", "fin": "Batteries Fin", "landauer": "Landauer",
+          "cantor": "Cantor", "stones": "Stepping Stones"}
+COMPARISONS = {"compiler": "ProofSpeed", "compact": "Layout only",
+               "model": "Same-model refactor", "tryAtEachStep": "tryAtEachStep"}
+CHECKERS = {"lean": "Lean process", "export": "Lean export", "lean4lean": "Lean4Lean",
+            "nanoda": "Nanoda", "leanchecker": "Lean from export"}
+SPECS = {
+    "kernel": ("ns", "Kernel replay", "lean", "kernel_ns"),
+    **{k: ("ns", label, k, "wall_ns") for k, label in CHECKERS.items()},
+    "read": ("ns", "Read module", "lean", "read_ns"),
+    "imports": ("ns", "Load replay imports", "lean", "import_ns"),
+    "frontend": ("ns", "Elaborate commands¹", "frontend", "elaboration_ns"),
+    "load": ("ns", "Load frontend imports¹", "frontend", "load_ns"),
+    "compile": ("ns", "Compile process¹", "compile", "wall_ns"),
+    **{k + "_rss": ("bytes_rss", label, k, "peak_rss_bytes") for k, label in CHECKERS.items()},
+    "compile_rss": ("bytes_rss", "Compile process¹", "compile", "peak_rss_bytes"),
+    "front_rss": ("bytes_rss", "Frontend process¹", "frontend.process", "peak_rss_bytes"),
+    "alloc": ("count", "Kernel allocations", "lean", "kernel_allocations"),
+    "unfolds": ("count", "Diagnostic unfolds", "", "unfolds"),
+    "proofs": ("count", "Theorem value nodes", "", "theorem_nodes"),
+    "values": ("count", "All value nodes", "", "value_nodes"),
+    "types": ("count", "Type nodes", "", "type_nodes"),
+    "lines": ("count", "Source lines", "source", "lines"),
+    "bytes": ("bytes", "Source bytes", "source", "bytes"),
+    "olean": ("bytes", "Module bytes", "source", "olean_bytes"),
+    "dump": ("bytes", "Export bytes", "export", "bytes"),
+    "decl": ("count", "Local declarations", "", "declarations"),
+    "reachable": ("count", "Reachable constants", "", "closure_count"),
+}
+
+
+def values(info, samples):
+    out = {}
+    for key, (_, _, source, field) in SPECS.items():
+        seq = samples if source in CHECKERS else [info or {}]
+        numbers = []
+        for row in seq:
+            obj = row
+            for token in source.split(".") if source else []:
+                obj = (obj or {}).get(token)
+            if isinstance(obj, dict) and obj.get(field) is not None:
+                if obj.get("exit_code", 0) != 0:
+                    raise ValueError("failed measurement cannot count as success")
+                x = obj[field]
+                if type(x) is not int or x < 0:
+                    raise ValueError(f"invalid metric {key}")
+                numbers.append(x)
+        if numbers and len(numbers) == len(seq):
+            out[key] = numbers
+    return out
+
+
+def measure(rows):
+    return median(rows) if rows else None
+
+
+def ref(file, data):
+    return {"record": file.relative_to(ROOT).as_posix(), "run": data.get("source_run")}
+
+
+def normal(file):
+    obj = read(file)
+    mac = file.parent.name == "macos"
+    data = obj if mac else obj["data"]
+    decision = data["decision"]
+    case = obj["case"] if mac else decision["case"]
+    title = PRETTY.get(case, "OEIS " + case.upper())
+    group = next(GROUPS[name] for name in GROUPS if case in COHORT[name])
+    revision = TRIALS[file.parent.name]
+    if mac:
+        revision += f" · {decision['rounds']} rounds"
+    common = {**ref(file, obj), "case": title, "group": group, "module": CASES[case]["module"],
+              "version": data["environment"]["lean"], "revision": revision,
+              "left": "Original", "right": "Candidate"}
+    if not mac and data["environment"]["input"] != CASES[case]:
+        raise ValueError(f"source specification differs for {file}")
+    if "sha256" in CASES[case] and decision["original"]["source"]["sha256"] != CASES[case]["sha256"]:
+        raise ValueError(f"source digest differs for {file}")
+    blocks = {}
+    for k, block in data.get("blocks", {}).items():
+        blocks[k] = block["measurements"]
+        if digest(blocks[k]) != block["sha256"]:
+            raise ValueError(f"corrupt measurement block {file} {k}")
+    if mac:
+        blocks = data["samples"]
+    before, after = blocks.get("original", []), blocks.get("candidate", [])
+    failure = decision.get("failure") or {}
+    if decision["accepted"]:
+        if len(before) < 3 or regression(before, after) or not (mac or data["package_check"]):
+            raise ValueError(f"incomplete acceptance {file}")
+    search = decision.get("search") or {}
+    reasons = list(decision["reasons"])
+    if search.get("failure"):
+        reasons = ["Tactic search failed"] + [r for r in reasons if r not in
+                                              ("discovery failed", "no applicable proof-body rewrite")]
+    if not mac and not data.get("package_check"):
+        reasons.append("Package check missing")
+    if mac and data.get("packaging") == "failed":
+        reasons.append("Packaging failed")
+    if ((not mac and data.get("package_check") is None) or (mac and data.get("packaging") == "failed")):
+        verdict = "Package failed"
+    elif decision["accepted"]:
+        verdict = "Accepted"
+    else:
+        verdict = "Original retained"
+    changed = decision.get("changed", decision.get("contract", {}).get("changed", []))
+    yield {**common, "method": COMPARISONS["compiler"], "status": verdict,
+           "reasons": reasons, "changes": changed, "sites": search.get("sites"),
+           "proposals": decision.get("proposals", len(decision.get("edits", []))),
+           "A": values(decision["original"], before), "B": values(decision.get("candidate"), after)}
+    for key in ["compact", "model", "tryAtEachStep"]:
+        if key not in blocks:
+            continue
+        block = blocks[key]
+        samples = block.get("samples", {})
+        changed = block.get("contract", {}).get("changed", [])
+        reasons = block.get("regressions", [])
+        if block.get("stage"):
+            reasons = ["Stopped at " + block["stage"]]
+        yield {**common, "method": COMPARISONS[key], "status": block["status"].capitalize(),
+               "reasons": reasons, "changes": changed,
+               "A": values(block.get("original"), samples.get("original", [])),
+               "B": values(block.get("candidate"), samples.get("candidate", []))}
+
+
+def grh(edition):
+    """Combine module replay and closure subprocess fields without adding their times."""
+    pack = edition["summary"]
+    profile = {**pack, "source": pack["source_stats"], "declarations": pack["count"]}
+    if pack.get("profile_failure"):
+        profile = {"source": pack["source_stats"], "compile": pack["compile"]}
+    samples = [{**row, **(row.get("closure") or {})} for row in edition["samples"]]
+    return values(profile, samples)
+
+
+def editions(scope):
+    left = BASE / "grh" / f"grh-{scope}.json"
+    right = BASE / "grh" / f"grh-compact-{scope}.json"
+    if not left.exists() or not right.exists():
+        return
+    a, b = read(left), read(right)
+    for module in sorted(set(a["data"]) & set(b["data"]), reverse=True):
+        first, second = a["data"][module], b["data"][module]
+        issues = []
+        for label, block in [("Readable", first), ("Compact", second)]:
+            s = block["summary"]
+            for field in ("frontend_failure", "profile_failure"):
+                if s.get(field):
+                    issues.append(f"{label} {field} ({s[field]})")
+            for sample in block["samples"]:
+                for phase in ["lean", "lean4lean", "closure"]:
+                    if sample.get(phase, {}).get("failed") or not sample.get(phase):
+                        issues.append(f"{label} {phase} unavailable")
+        yield {**ref(left, a), "other": right.relative_to(ROOT).as_posix(),
+               "case": "GRH " + module.split(".")[-1], "module": module, "version": first["summary"]["lean"],
+               "method": "Upstream editions", "group": "GRH", "revision": "Pinned pair",
+               "status": "Partial" if issues else "Observed", "reasons": sorted(set(issues)),
+               "left": "Readable", "right": "Compact", "changes": [], "A": grh(first), "B": grh(second),
+               "hot": second["hot"][:2],
+               "roots": [first["summary"]["root_count"], second["summary"]["root_count"]]}
+
+
+def geometry():
+    for path in sorted((BASE / "geometry").glob("*.json")):
+        obj = read(path)
+        data = obj["data"]
+        if not data.get("decision"):
+            continue
+        rec = data["decision"]
+        blocks = data["blocks"]
+        for b in blocks.values():
+            if digest(b["measurements"]) != b["sha256"]:
+                raise ValueError("invalid geometry measurement")
+        if rec["accepted"]:
+            a, b = (blocks[k]["measurements"] for k in ["original", "candidate"])
+            if len(a) < 3 or regression(a, b):
+                raise ValueError("invalid geometry acceptance")
+        yield {**ref(path, obj), "case": "GRH " + data["screen"]["module"].split(".")[-1],
+               "module": data["screen"]["module"],
+               "version": "4.35.0", "method": "Manual hint", "group": "GRH", "revision": rec["selected"],
+               "status": "Accepted" if rec["accepted"] else "Original retained", "reasons": rec["reasons"],
+               "left": "Compact", "right": "Candidate", "changes": (rec.get("contract") or {}).get("changed", []),
+               "A": values(rec["original"], blocks.get("original", {}).get("measurements", [])),
+               "B": values(rec.get("candidate"), blocks.get("candidate", {}).get("measurements", []))}
+
+
+def catalog():
+    out = []
+    for folder in TRIALS:
+        if folder == "geometry":
+            continue
+        for path in sorted((BASE / folder).glob("*.json")):
+            out.extend(normal(path))
+    out.extend(editions("sample"))
+    out.extend(editions("full"))
+    out.extend(geometry())
+    keys = {(d["case"], d["revision"], d["method"]) for d in out}
+    if len(keys) != len(out):
+        raise ValueError("ambiguous report row")
+    return out
+
+
+def write_csv(records, target):
+    with target.open("w", newline="", encoding="utf8") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(["case", "cohort", "module", "method", "revision", "lean", "decision", "reason",
+                         "metric", "unit", "left", "left_n", "left_median", "left_min", "left_max",
+                         "right", "right_n", "right_median", "right_min", "right_max", "record", "other"])
+        for d in records:
+            for k, (unit, *_) in SPECS.items():
+                a, b = d["A"].get(k, []), d["B"].get(k, [])
+                if not a and not b:
+                    continue
+                def fields(label, vals):
+                    return [label, len(vals), measure(vals), min(vals, default=None), max(vals, default=None)]
+                writer.writerow([d[k] for k in ("case", "group", "module", "method", "revision", "version", "status")]
+                                + [" | ".join(d["reasons"]), k, unit, *fields(d["left"], a), *fields(d["right"], b),
+                                   d["record"], d.get("other")])
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", type=Path, default=ROOT / "dist")
+    args = parser.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    data = catalog()
+    write_csv(data, args.out / "measurements.csv")
+    payload = json.dumps({"records": data, "fields": SPECS}, separators=(",", ":"), ensure_ascii=False)
+    template = (HERE / "report.html").read_text()
+    (args.out / "ProofSpeed.html").write_text(template.replace("/*RECEIPTS*/", payload.replace("<", "\\u003c")))
+    print(f"{len(data)} comparisons. Output in {args.out}")
+
+
+if __name__ == "__main__":
+    main()

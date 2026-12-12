@@ -1,0 +1,140 @@
+"""Assemble and verify public assets from a clean committed Git tree.
+
+This script never uploads. The release workflow runs the upload in a separate
+job with no source build and no dependency checkout.
+"""
+from __future__ import annotations
+
+import argparse
+import gzip
+import os
+from pathlib import Path, PurePosixPath
+import shutil
+import subprocess
+import sys
+import tarfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from bench.cases import ROOT
+from bench.recheck import require
+from proofspeed_cli import __version__
+from proofspeed_cli.run import digest, read, save, sha
+
+VERSION = "v" + __version__
+ARCS = {"source": [], "libraries": ["checked", "LICENSE", "NOTICE"],
+        "evidence": ["results", "bench", "LICENSE", "NOTICE"]}
+PROOFS = ["counts", "raft"]
+FIXED = {"ProofSpeed.html", "measurements.csv", "release.json", "SHA256SUMS"}
+FORBIDDEN = {".lake", ".work", ".git", ".proofspeed", ".stackplus-review", ".DS_Store",
+             "__pycache__", "node_modules", "auth.json", ".npmrc", ".ssh", ".aws", ".netrc"}
+
+
+def arc_name(name):
+    return f"ProofSpeed-{VERSION}-{name}.tar.gz"
+
+
+def allowed(name):
+    path = PurePosixPath(name)
+    return not (path.is_absolute() or ".." in path.parts or set(path.parts) & FORBIDDEN
+                or any(p.startswith((".env", ".proofspeed-")) for p in path.parts)
+                or name.endswith((".pem", ".key", ".p12", ".pyc", ".olean", ".trace", ".log")))
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT)
+
+
+def archive(ref, paths, out):
+    """Only include committed blobs. Never archive a working directory recursively."""
+    with out.open("xb") as f, gzip.GzipFile(fileobj=f, filename="", mode="wb", mtime=0) as z:
+        proc = subprocess.Popen(["git", "archive", "--format=tar", "--prefix=ProofSpeed/",
+                                 ref, "--", *paths], cwd=ROOT, stdout=subprocess.PIPE)
+        with proc.stdout:
+            shutil.copyfileobj(proc.stdout, z)
+        require(proc.wait() == 0, "git archive failed")
+
+
+def manifest(root):
+    return {f.name: {"bytes": f.stat().st_size, "sha256": sha(f)} for f in sorted(root.iterdir())
+            if f.name not in {"release.json", "SHA256SUMS"}}
+
+
+def inspect_arc(path):
+    names = set()
+    with tarfile.open(path, "r:gz") as tar:
+        for item in tar:
+            require((item.isdir() or item.isfile()) and allowed(item.name) and
+                    item.name.split("/")[0] == "ProofSpeed", f"unexpected archive entry {item.name}")
+            if item.isfile():
+                require(item.name not in names, "duplicate archive entry")
+                names.add(item.name)
+    return names
+
+
+def verify(out, ref):
+    files = set(p.name for p in out.iterdir())
+    require(files == FIXED | {arc_name(k) for k in ARCS} | {k + ".ndjson.gz" for k in PROOFS},
+            f"unexpected file list {sorted(files)}")
+    require(all(p.is_file() and not p.is_symlink() and p.stat().st_size for p in out.iterdir()),
+            "asset is empty, indirect or not a regular file")
+    record = read(out / "release.json")
+    require(record["commit"] == ref and record["version"] == VERSION, "release identity mismatch")
+    require(record["assets"] == manifest(out), "asset digest mismatch")
+    sums = "".join(f"{sha(out / name)}  {name}\n" for name in sorted(files - {"SHA256SUMS"}))
+    require(sums == (out / "SHA256SUMS").read_text(), "checksum file mismatch")
+    entries = {k: inspect_arc(out / arc_name(k)) for k in ARCS}
+    require({"ProofSpeed/bin/proofspeed", "ProofSpeed/ProofSpeed.lean", "ProofSpeed/lean-toolchain"}
+            <= entries["source"], "incomplete source archive")
+    require(entries["libraries"] | entries["evidence"] <= entries["source"], "archive set mismatch")
+    require("ProofSpeed/results/grh/grh-compact-sample.json" in entries["evidence"], "missing GRH data")
+    for name in PROOFS:
+        p = "ProofSpeed/checked/" + name.capitalize() + "/"
+        require({p + "proofspeed/" + f for f in
+                 ("declarations.json", "state.json", "report.json", "Check.lean", "change.diff", "original.txt")}
+                <= entries["libraries"], "incomplete library archive")
+        proof = record["replay"][name]
+        require(digest(gzip.decompress((out / (name + ".ndjson.gz")).read_bytes())) ==
+                proof["export_sha256"], "closure digest mismatch")
+    require(record["replay"]["client"]["built"], "client receipt missing")
+    print(f"Verified {len(files)} assets for {VERSION} at {ref}", flush=True)
+    print("SHA256SUMS", sha(out / "SHA256SUMS"), flush=True)
+
+
+def build(out, work):
+    ref = git("rev-parse", "HEAD").decode().strip()
+    require(not git("status", "--porcelain", "--untracked-files=no"), "tracked changes in build tree")
+    require(not os.environ.get("GITHUB_SHA") or ref == os.environ["GITHUB_SHA"], "wrong checkout")
+    for name in git("ls-files", "-z").decode().split("\0"):
+        if name:
+            require(allowed(name), f"excluded file {name}")
+    replay = read(work / "recheck.json")
+    out.mkdir(parents=True, exist_ok=False)
+    for name, paths in ARCS.items():
+        archive(ref, paths, out / arc_name(name))
+    for name in PROOFS:
+        case = ROOT / "checked" / name.capitalize()
+        report = read(case / "proofspeed/report.json")
+        require(report["performance_evidence"]["case"] == name and
+                report["verification"]["candidate"][0]["export"]["sha256"] == replay[name]["export_sha256"],
+                "export disagrees with published checks")
+        shutil.copyfile(work / (name + ".ndjson.gz"), out / (name + ".ndjson.gz"))
+    subprocess.run([sys.executable, ROOT / "bench/report.py", "--out", out], cwd=ROOT, check=True)
+    save(out / "release.json", {"version": VERSION, "commit": ref, "schema": 1,
+            "repository": "https://github.com/nazeeh111/ProofSpeed",
+            "toolchains": {"libraries": "4.36.0", "grh": "4.35.0"},
+            "pins": read(ROOT / "bench/pins.json"), "assets": manifest(out), "replay": replay})
+    (out / "SHA256SUMS").write_text("".join(f"{sha(p)}  {p.name}\n" for p in sorted(out.iterdir())))
+    verify(out, ref)
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser()
+    cli.add_argument("out", type=Path)
+    mode = cli.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--build", type=Path, help="recheck output directory")
+    mode.add_argument("--verify", metavar="SHA", help="expected source commit")
+    args = cli.parse_args()
+    if args.build:
+        build(args.out.resolve(), args.build.resolve())
+    else:
+        verify(args.out.resolve(), args.verify)

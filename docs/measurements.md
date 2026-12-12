@@ -1,0 +1,193 @@
+# Measurements and reproduction
+
+The question is whether a different proof of the same statement is cheaper
+to check. The unit is a **module**. A shorter source file, a smaller proof DAG
+or a faster search is insufficient to accept a rewrite. The reported results
+are observations on the named inputs and machines.
+
+## How to read a measurement
+
+| Field or process | Scope |
+| --- | --- |
+| `compile` | Fresh Lean process compiling source into an object, including frontend work, kernel checks and writing output |
+| `frontend.load_ns` | Import processing after parsing the header |
+| `frontend.elaboration_ns` | Synchronous command processing including parsing, tactics and Lean's checks. One observation per source, with asynchronous elaboration disabled |
+| `lean.read_ns`, `lean.import_ns` | Reading module parts and building a kernel environment from direct imports |
+| `lean.kernel_ns` | Time inside the stock module replay, with diagnostics disabled |
+| `lean.wall_ns` | Entire replay subprocess including startup and loading |
+| `export` | Separate stock export process writing a rooted NDJSON closure to disk |
+| `lean4lean` | Independent checker on the named module, with imports available |
+| `nanoda`, `leanchecker` | Separate processes checking the exported closure, including reachable imported declarations |
+| `peak_rss_bytes` | POSIX `wait4` maximum RSS per measured process, converted from KiB on Linux. Each peak belongs to one process |
+| `value_nodes`, `theorem_nodes` | Sum of Lean expression object counts per value, or per theorem value. Sharing inside one value counts once |
+| `kernel_allocations`, `unfolds` | Heartbeat-counter delta during module replay and unfold counts from separate instrumented theorem rechecks |
+| `source` | UTF-8 bytes, physical lines, digest and combined emitted object-part bytes |
+
+Each measurement of a checker starts a new process. Imports are already
+built. The OS page cache, shared runner load, CPU frequency and disk cache
+are uncontrolled. The harness alternates which side goes first. Checkpoint
+hits never supply acceptance timings. The driver requests one Lean worker
+for measured commands and one Nanoda thread. Search, diagnostics, staging,
+profiling and consumer builds are outside the paired loop.
+
+Compare medians of each side. Require more than 5% lower kernel time and
+strictly fewer replay allocations. Reject a median wall-time increase larger
+than the greater of 10% and 5 ms, or a peak RSS increase larger than the
+greater of 5% and 1 MiB, for **any** replay, export or selected checker.
+Small increases can pass those noise floors. They remain visible in the
+records. There is no threshold on source length or on one-off frontend times.
+The release driver requires at least three fresh pairs. The predefined small
+project comparison uses five. This is a practical selection rule with small
+samples, without a statistical significance or universal speedup claim.
+
+## Two distributed examples
+
+[Linux recheck](../results/recheck/) on GitHub-hosted Ubuntu 24.04, Lean
+4.36.0. The units in this table are milliseconds and MiB. The corresponding
+[Raft receipt](../results/recheck/proofspeed-raft.json) includes all five
+samples per side and their order.
+
+| Raft phase | Original ms | Rewrite ms | Original peak MiB | Rewrite peak MiB |
+| --- | ---: | ---: | ---: | ---: |
+| Kernel replay inside Lean | 10.42 | 5.72 | — | — |
+| Full Lean replay process | 144.23 | 138.72 | 436.75 | 434.88 |
+| Export | 489.14 | 402.56 | 730.33 | 728.13 |
+| Lean4Lean | 329.38 | 328.44 | 420.66 | 420.22 |
+| Nanoda | 153.56 | 62.47 | 24.18 | 24.18 |
+| Lean from export | 369.54 | 173.32 | 122.59 | 116.54 |
+
+The full Lean process includes kernel time. The exported closure and module
+have different sizes. Adding these rows would double-count work.
+[Two generated arithmetic proofs](../checked/Raft/proofspeed/change.diff)
+use strict inequality directly. One other proof reduces to reflexivity.
+The source grew from 115 to 117 lines before the attribution footer. The
+theorem values fell from 2,388 to 1,732 nodes, diagnostic unfolds from
+1,794 to 423, and replay allocations from 94,811 to 54,359.
+The module comes from [Raft](../checked/Raft/UPSTREAM.txt). Only this one
+self-contained file was ported to 4.36.0.
+
+[Counts](../results/recheck/proofspeed-counts.json) is a synthetic positive
+control. Median kernel time fell from 36.87 to 18.88 ms. Reusing an earlier
+theorem and reversing its equality avoids two re-computations. On
+[Batteries Fin](../results/recheck/proofspeed-fin.json) the trial changed
+two declarations and replay went from 115.71 to 115.99 ms. It kept the
+original. The [first run](../results/first-run/) also includes the initial
+Batteries packaging failure. A subsequent fix restored sibling imports and
+verified the staged package from source.
+
+The [local macOS records](../results/macos/) capture earlier development
+runs on a heavily loaded arm64 host. Counts fell back on export wall time
+and then export RSS. The first run also had a packaging failure. Raft fell
+back on whole Lean process time. No timing wins on macOS are inferred from
+the single later correctness replay. Those records are normalized by
+[record.py](../bench/record.py) from local journals, without a workflow SHA.
+
+## Structurally held-out files
+
+The [split](../bench/SPLIT.md) and [pins](../bench/cohort.json) distinguish
+development from holdout. The [rule and cohort freeze](https://github.com/nazeeh111/ProofSpeed/commit/76e241ff4f0aebc7d33fc3edaa653eec53690bdd)
+precedes the primary comparison. Projects and nonstandard import closures
+are disjoint. All three selected files are included.
+
+| Project | Compiler | Layout-only control | Same-model edit | tryAtEachStep with exact? |
+| --- | --- | --- | --- | --- |
+| [Cantor](../results/first-run/proofspeed-cantor.json) | No match at one site | Identical proofs | Contract rejected | One edit passed, kernel median 1.02 → 0.87 ms |
+| [Landauer](../results/first-run/proofspeed-landauer.json) | No match at seven sites | Identical proofs | Two changed bodies, below gain threshold | Six edits, contract rejected |
+| [Stepping Stones](../results/first-run/proofspeed-stones.json) | Four proposals, two retained in trial, three changed bodies, below gain threshold | Identical proofs | Compilation failed | 61 edits, contract rejected |
+
+**Zero of three held-out modules shipped a rewrite.** Stepping Stones
+replay went from 13.401 to 13.324 s. Its trial had 291,955 theorem nodes
+against 292,460 originally. The development examples cannot be counted as
+held-out improvements.
+
+The layout control removes blank and full-line comment lines while retaining
+indentation, then undergoes the same contract. It tests source compaction.
+In GRH the compact edition is the author's alternate formalization. For the
+[one-shot model control](../bench/refactors.json), the same coding model
+that built the compiler supplied fixed proof terms after the freeze. The
+author saw the inputs. This is a small, unblinded manual control without an
+equal inference budget. [tryAtEachStep](https://github.com/dwrensha/tryAtEachStep)
+is an external tactic refactoring tool. The harness runs `exact?`, selects
+matching contiguous source ranges, filters overlaps and checks the resulting
+batch. Rejection of a batch is not evidence that every suggestion fails.
+The controls have their own fresh baseline, with the same process and
+contract checks. No candidate checking metrics are invented after failure.
+
+Four [additional arithmetic files](../results/exploratory/) from one OEIS
+repository are exploratory. A000224 had no matches. A008578's eight
+proposals did not survive isolation. Instrumented search failed on A071685
+and A077866. Their upstream builds and fallback packages passed. Search
+failures are separate from evidence of no applicable rewrite.
+
+## GRH editions
+
+Both [upstream editions](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207)
+use Lean 4.35.0 and [Mathlib 56a00585](https://github.com/leanprover-community/mathlib4/commit/56a005855ea17e0b0958f73ec801ae140b0a1679).
+The [lexical inventory](../results/grh/sources.json) found 803 readable
+modules and 794 compact modules reachable from Main. Physical source lines
+were 477,124 and 112,827 respectively. Lexical reachability is separate
+from checking coverage.
+
+The [readable](../results/grh/grh-sample.json) and
+[compact](../results/grh/grh-compact-sample.json) sample records cover
+two matched module paths, three fresh measurements per edition, on separate
+hosted runners. Public theorem roots and module content differ across
+editions. These comparisons cannot establish statement equivalence or a
+causal effect of compression.
+
+| Module | Readable kernel | Compact kernel | Readable whole Lean | Compact whole Lean |
+| --- | ---: | ---: | ---: | ---: |
+| GaloisDefs | 105.04 ms | 135.41 ms | 1.97 s | 3.27 s |
+| ProjectiveSpace | 2.23 s | 12.59 s | 4.17 s | 15.82 s |
+
+In compact [ProjectiveSpace, line 224](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/General/Geometry/ProjectiveSpace.lean#L224-L233),
+`ProjSpace.exists_isHomogCoords` constructs a point from a localization
+map and uses a conversion of homogeneous coordinates. Its diagnostic
+recheck unfolded constants 687,980 times, including `Membership.mem`
+86,416 times. The two whole modules recorded 504,402 and 2,163,932
+diagnostic unfolds respectively. See [the manual proof experiments](../bench/geometry/)
+for the distinct question of replacing a proof inside one fixed edition.
+
+## Reproduce
+
+Use the [installation steps](cli.md) to build the matching probe and
+Lean4Lean, including for 4.35.0. The [comparison workflow](../.github/workflows/compare.yml)
+pins the Linux runner and release archive hashes. The [GRH workflow](../.github/workflows/grh.yml)
+records the separate Mathlib setup. Each benchmark uses a fresh work path.
+
+```sh
+python3 bench/fetch.py tryAtEachStep .work/try
+(cd .work/try && lake build tryAtEachStep)
+export PROOFSPEED_TRY="$PWD/.work/try/.lake/build/bin/tryAtEachStep"
+python3 bench/compare.py cantor --work .work/cantor --out .work/cantor-results --repeat 5
+python3 bench/compare.py raft --work .work/raft-run --out .work/raft-results --repeat 5
+python3 bench/report.py --out dist
+```
+
+The last command regenerates the offline interactive report and CSV from the
+committed JSON. It needs only Python. The CSV stores the native units and
+counts, medians, minima and maxima. Missing readings are empty. A single
+observation is labeled separately in the report. The [receipt reader](../bench/collect.py)
+reassembles per-round blocks and verifies their serialized SHA-256 against
+the corresponding source artifact. Reports also preserve run numbers,
+checker binary digests when recorded, source pins and the distinction
+between workflow evidence and local checks.
+
+For a GRH sample, switch to Lean 4.35.0 and its probe, then run the following
+with adequate memory and disk. Repeat for `grh-compact` in a separate tree.
+
+```sh
+python3 bench/fetch.py grh .work/upstream --lean 4.35.0
+(cd .work/upstream/grh && lake exe cache get)
+python3 bench/grh.py .work/upstream/grh .work/grh-results --repeat 3
+python3 bench/corpus.py .work/upstream .work/sources.json
+```
+
+Some early receipts include one Nanoda pretty-printer error after successful
+type checking. Its default axiom printer had no output destination. The
+release driver provides stdout, rejects any printer error, and compares
+the printed axioms with the export. The released closures were rechecked
+under that stricter rule. This changed the adapter, without patching any
+checker. The [Nanoda configuration](https://github.com/ammkrn/nanoda_lib/blob/4c544ed4099c8227f07d5de77ad1e69fb0740a27/src/util.rs#L875-L935)
+and [printer](https://github.com/ammkrn/nanoda_lib/blob/4c544ed4099c8227f07d5de77ad1e69fb0740a27/src/pretty_printer.rs#L350-L389)
+explain the historical warning.

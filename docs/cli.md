@@ -1,0 +1,150 @@
+# Using ProofSpeed
+
+Use a POSIX machine with Python 3.11 or newer, Git and an exact Lean release
+with Lake, leanexport, leanchecker and nanoda_bin. The Python driver uses
+only the standard library. Run commands from the checkout root unless a
+command changes directories.
+
+```sh
+lake build proofspeedProbe ProofSpeed.Command
+bin/proofspeed --version
+bin/proofspeed --help
+```
+
+The repository pins Lean 4.36.0. For the matched Lean4Lean checker, use a
+new directory. A bundled Lean4Lean may expect a different object header.
+
+```sh
+python3 bench/fetch.py lean4lean .work/l4l
+(cd .work/l4l && lake build lean4lean)
+export PROOFSPEED_LEAN4LEAN="$PWD/.work/l4l/.lake/build/bin/lean4lean"
+```
+
+## Profile, then explain
+
+```sh
+bin/proofspeed profile examples/Triangles Bench.Counts --json .work/profile.json \
+  --engine leanchecker --engine lean4lean --engine nanoda --repeat 3
+bin/proofspeed explain .work/profile.json --name Counts.edges \
+  --source examples/Triangles/Bench/Counts.lean
+bin/proofspeed survey examples/Triangles Bench --work .work/survey
+```
+
+`profile` reports loading, frontend execution, replay, declaration costs,
+transitive axioms, kernel unfold counters and file sizes. Supplying a checker
+adds fresh process timings for replay, export and that checker. `--top`
+controls how many entries are printed. An explanation can also read a
+package report, with `--candidate` for the trial. A source excerpt is shown
+only when its digest matches the profile. Generated helpers are attributed
+by dependency edges. Unfold counts identify frequent reductions. They do
+not measure how many nanoseconds each reduction cost.
+
+`survey` walks the local imports of a Lake target. Its index is written
+after every module. A rejected module is marked failed and makes the
+command exit unsuccessfully. Repeating a profile or survey reuses the
+matching module checkpoints. The key includes the Lake trace, source,
+object parts, configuration, dependency manifest, probe and Lean release.
+Use `--fresh` to ignore a checkpoint. Preserve the work directory to resume.
+Profiles are for diagnosis. Compiling always obtains new acceptance samples.
+
+## Compile a separate package
+
+```sh
+bin/proofspeed compile examples/Triangles Bench.Counts --check examples/Triangles/Check.lean \
+  --out .work/my-counts --repeat 5 --engine nanoda --engine lean4lean --engine leanchecker
+cat .work/my-counts/proofspeed/change.diff
+(cd .work/my-counts && lake build && lake env lean proofspeed/Check.lean)
+```
+
+The destination must be new. Repeat `--only NAME` to limit eligible source
+theorems. Repeat `--pass` to select `share`, `symmetry`, `lemma`, `decide`
+or `certificate`. Alternatively use [whole-body hints](contract.md).
+`--timeout` bounds each subprocess in seconds. The default is 1,800.
+
+Exit 0 means the package was checked, including a possible safe fallback.
+With `--require-change`, a safe fallback exits 2. Failure to establish a
+baseline or publish a checked package exits 1. Argument errors follow Python
+argparse conventions. Inspect the printed outcome and JSON report.
+
+| Path under the output | Use |
+| --- | --- |
+| `lean-toolchain`, `lakefile.toml`, `lake-manifest.json` | Exact Lean release, library targets and locked dependencies |
+| Module paths ending in `.lean` | Ordinary Lean code, including reachable local imports |
+| `proofspeed/Check.lean` | Import and optional consumer statements |
+| `proofspeed/declarations.json` | Original and emitted names, types by lookup hash, universes, dependencies, axiom sets, source ranges, owners and changed bodies |
+| `proofspeed/report.json` | Profiles, proposed edits, isolation, replay evidence and the decision |
+| `proofspeed/change.diff` | Unified diff against the original, empty on fallback |
+| `proofspeed/original.txt`, `proofspeed/state.json` | Original bytes and rollback digests |
+
+The private work directory defaults to `.proofspeed` in the input project.
+Each `run-*.json` journal is updated during the run and after each measurement.
+A journal can be incomplete. Only the checked output is a distribution.
+Review the upstream source, original backup, consumer, manifest and licenses
+before sharing that distribution. The CLI does not publish user projects.
+
+## Verify or roll back
+
+Supply a separately trusted original. The verifier replays the contracts,
+checks the map against the built module, exports the theorem roots, runs the
+requested engines and checks the consumer. It does not rerun a performance
+decision. `--export` writes the validated closure to a new file, compressed
+when the filename ends in `.gz`.
+
+```sh
+bin/proofspeed verify examples/Triangles Bench.Counts checked/Counts \
+  --engine nanoda --engine lean4lean --engine leanchecker \
+  --export .work/counts.ndjson.gz --json .work/verification.json
+bin/proofspeed rollback .work/my-counts
+(cd .work/my-counts && lake build)
+```
+
+Rollback is idempotent. It refuses changed backups and source edits made
+since emission. The diff, decision and map remain a record of the original
+compilation. Verification detects that the restored module is the original.
+
+## Import the diagnostic in Lean
+
+In another Lean 4.36.0 Lake project, a local dependency can point to the checkout.
+
+```toml
+[[require]]
+name = "proofspeed"
+path = "../ProofSpeed"
+```
+
+```lean
+import ProofSpeed.Command
+
+theorem twice : 21 + 21 = 42 := by decide
+#proofspeed twice
+#print axioms twice
+```
+
+The diagnostic adds no declarations to the live environment. It rechecks a
+theorem under a fresh diagnostic name. The checked source packages themselves
+need no ProofSpeed dependency.
+
+## Toolchain and project limits
+
+The driver accepts Lean 4.36.0 and 4.35.0 at the [recorded commits](../proofspeed_cli/project.py).
+Build a separate probe for each release. With a matching Lean and Lake on
+PATH, an isolated 4.35.0 build can be made as follows.
+
+```sh
+mkdir -p .work/lean35-probe
+cp -R lakefile.toml lake-manifest.json Main.lean ProofSpeed.lean ProofSpeed .work/lean35-probe/
+echo leanprover/lean4:v4.35.0 > .work/lean35-probe/lean-toolchain
+(cd .work/lean35-probe && lake build proofspeedProbe)
+export PROOFSPEED_PROBE="$PWD/.work/lean35-probe/.lake/build/bin/proofspeedProbe"
+python3 bench/fetch.py lean4lean .work/l4l35 --lean 4.35.0
+(cd .work/l4l35 && lake build lean4lean)
+export PROOFSPEED_LEAN4LEAN="$PWD/.work/l4l35/.lake/build/bin/lean4lean"
+```
+
+Unset both overrides when switching back to the default version. Project
+support is deliberately narrow. Use LF source files, unquoted dotted
+module names, `lakefile.toml`, the standard package directory, full Git
+revisions and supported Boolean or natural Lean options. Quoted module
+components, path dependencies, custom plugins, arbitrary compiler flags,
+`lakefile.lean` projects and custom build systems are outside this release.
+Timed checking uses POSIX `wait4` on Linux or macOS.

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1088 356" role="img" aria-labelledby="title desc">
+<title id="title">Raft log continuity, measured on Lean 4.36.0</title>
+<desc id="desc">Median kernel, whole process and independent replay times, normalized per row to the original.</desc>
+<style>
+text{font-family:Arial,Helvetica,sans-serif;fill:#17191c;font-size:20px}
+.head{font-size:23px;font-weight:600}.quiet{fill:#515761;font-size:17px}
+.number{font:20px ui-monospace,Consolas,monospace;text-anchor:end}
+.pad{fill:#f7f8fa}.original{fill:#6b7381}.trial{fill:#1d5fbf}.ink{fill:#15181c}
+.divider{stroke:#d8dde3;stroke-width:1}
+@media(prefers-color-scheme:dark){text,.ink{fill:#f1f3f6}.quiet{fill:#c4cbd5}.pad{fill:#181b20}.trial{fill:#85b8ff}.original{fill:#969da7}.divider{stroke:#41454b}}
+</style>
+<rect width="1088" height="356" rx="12" class="pad"/>
+<path class="ink" d="M28 23h4v7h27v4H32v5h16v4H32v7h-4z"/>
+<text x="72" y="44" class="head">Raft · log continuity</text>
+<text x="1056" y="43" text-anchor="end" class="quiet">Lean 4.36.0 on Linux · 5 fresh pairs · median time</text>
+<path d="M28 66 H1060" class="divider"/>
+<text x="28" y="97" class="quiet">Check</text>
+<text x="263" y="97" class="quiet">Time relative to original</text>
+<text x="743" y="97" class="quiet" text-anchor="end">Original</text>
+<text x="911" y="97" class="quiet" text-anchor="end">Rewrite</text>
+<text x="1056" y="97" class="quiet" text-anchor="end">Change</text>
+<text x="28" y="136">Lean kernel</text>
+<rect x="263" y="121" width="306" height="5" class="original"/>
+<rect x="263" y="131" width="168.078" height="5" class="trial"/>
+<text x="743" y="136" class="number">10.42 ms</text>
+<text x="911" y="136" class="number">5.72 ms</text>
+<text x="1056" y="136" class="number">−45.1%</text>
+<text x="28" y="184">Full Lean process</text>
+<rect x="263" y="169" width="306" height="5" class="original"/>
+<rect x="263" y="179" width="294.328" height="5" class="trial"/>
+<text x="743" y="184" class="number">144.23 ms</text>
+<text x="911" y="184" class="number">138.72 ms</text>
+<text x="1056" y="184" class="number">−3.8%</text>
+<text x="28" y="232">Lean4Lean</text>
+<rect x="263" y="217" width="306" height="5" class="original"/>
+<rect x="263" y="227" width="305.125" height="5" class="trial"/>
+<text x="743" y="232" class="number">329.38 ms</text>
+<text x="911" y="232" class="number">328.44 ms</text>
+<text x="1056" y="232" class="number">−0.3%</text>
+<text x="28" y="280">Nanoda</text>
+<rect x="263" y="265" width="306" height="5" class="original"/>
+<rect x="263" y="275" width="124.497" height="5" class="trial"/>
+<text x="743" y="280" class="number">153.56 ms</text>
+<text x="911" y="280" class="number">62.47 ms</text>
+<text x="1056" y="280" class="number">−59.3%</text>
+<path d="M28 304 H1060" class="divider"/>
+<text x="28" y="336" class="quiet">Kernel replay is part of the Lean process. The two independent checkers run separately.</text>
+</svg>
