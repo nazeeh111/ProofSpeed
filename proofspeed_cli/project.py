@@ -146,6 +146,28 @@ class Project:
     def source_profile(self, path: Path):
         return self.json("frontend", [self.probe, "source", path, self.module, *self.args])
 
+    def link_imports(self, lib: Path):
+        """Lean resolves the entire first package prefix in one search root.
+
+        Preserve sibling object files and directories from the input build.
+        Never link the target module or publish this transient overlay.
+        """
+        base = self.path / ".lake/build/lib/lean"
+        overlay = lib
+        for index, part in enumerate(self.rel.parts[:-1]):
+            base, overlay = base / part, overlay / part
+            if not base.is_dir():
+                continue
+            next_part = self.rel.parts[index + 1]
+            for entry in base.iterdir():
+                if entry.name == next_part:
+                    continue
+                if index + 2 == len(self.rel.parts) and entry.name.startswith(next_part + "."):
+                    continue
+                if entry.is_dir() or entry.name.endswith((".olean", ".olean.private",
+                                                          ".olean.server", ".ir", ".ir.sig")):
+                    (overlay / entry.name).symlink_to(entry, target_is_directory=entry.is_dir())
+
     def compile(self, source: bytes, dest: Path) -> Build:
         src = dest / "src"
         lib = dest / "lib"
@@ -154,11 +176,12 @@ class Project:
         path.parent.mkdir(parents=True, exist_ok=False)
         obj.parent.mkdir(parents=True, exist_ok=False)
         path.write_bytes(source)
+        self.link_imports(lib)
         # The input project supplies imports only. Never write a candidate over
         # its cached original. Put exactly one variant first in the search path.
         env = dict(self.env, LEAN_PATH=str(lib) + os.pathsep + self.env["LEAN_PATH"])
         log, cost = self.run("compile", [self.bin / "lean", "-j1", *self.flags,
-                             *["-D" + a for a in self.args], "-R", src, "-o", obj, path], env=env)
+                             *["-D" + a for a in self.args], "-R", src, "-o", obj, path])
         if not obj.is_file() or "declaration uses 'sorry'" in log:
             raise Rejected("compile", "no object emitted or Lean reported an admission")
         return Build(dest, path, obj, env, cost)

@@ -19,13 +19,18 @@ from proofspeed_cli.run import Rejected, read, save, sha
 PIN = read(Path(__file__).with_name("pins.json"))["grh"]
 
 
+def diagnostic(label, exc):
+    msg = str(exc)[-1500:].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    print(f"::warning title=ProofSpeed {label}::{msg}", flush=True)
+
+
 def phase(label, fn, state):
     try:
         print(f"Starting {label}", flush=True)
         state[label] = fn()
         return True
     except (Rejected, ValueError, OSError, KeyError) as exc:
-        print(str(exc)[-1600:], file=sys.stderr, flush=True)
+        diagnostic(label, exc)
         state[label] = {"failed": getattr(exc, "stage", type(exc).__name__),
                         "process": getattr(exc, "metrics", None)}
         return False
@@ -134,4 +139,8 @@ if __name__ == "__main__":
         raise ValueError("expected grh or grh-compact")
     if subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=args.root, text=True).strip() != PIN["rev"]:
         raise ValueError("unexpected checkout")
-    measure(args.root, out, args.repeat, args.full)
+    try:
+        measure(args.root, out, args.repeat, args.full)
+    except Exception as exc:
+        diagnostic("failure", exc)
+        raise

@@ -5,7 +5,7 @@ from pathlib import Path
 from proofspeed_cli.check import regression, validate_log
 from proofspeed_cli.optimize import Edit, apply, compact
 from proofspeed_cli.package import rollback
-from proofspeed_cli.project import module_path
+from proofspeed_cli.project import Project, module_path
 from proofspeed_cli.run import Rejected, digest, save
 
 
@@ -45,6 +45,23 @@ class Guards(unittest.TestCase):
         self.assertIsNone(compact("(List.range 7).length = 8", "by decide"))
         self.assertEqual(compact("(List.range 7).length = 7", "by decide")[0], "lemma")
         self.assertEqual(compact("3 + 4 = 7", "by omega")[0], "decide")
+
+    def test_overlay_keeps_sibling_imports_but_never_old_target(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            root = Path(tmp).resolve()
+            old = root / ".lake/build/lib/lean/Lib/Data"
+            old.mkdir(parents=True)
+            (old / "Base.olean").write_bytes(b"import")
+            (old / "Target.olean").write_bytes(b"original")
+            (old / "Target.olean.private").write_bytes(b"original")
+            (old.parent / "Math").mkdir()
+            (root / "stage/Lib/Data").mkdir(parents=True)
+            project = object.__new__(Project)
+            project.path, project.rel = root, Path("Lib/Data/Target")
+            project.link_imports(root / "stage")
+            self.assertEqual((root / "stage/Lib/Data/Base.olean").read_bytes(), b"import")
+            self.assertTrue((root / "stage/Lib/Math").is_dir())
+            self.assertEqual(list((root / "stage/Lib/Data").glob("Target.*")), [])
 
     def test_rollback_is_guarded(self):
         with tempfile.TemporaryDirectory() as tmp:

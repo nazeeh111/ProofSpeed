@@ -104,7 +104,22 @@ def emit(project, report, before, after, destination, consumer=None):
         save(checks / "declarations.json", report["declarations"])
         save(checks / "state.json", dict(schema=1, file=str(rel), module=project.module,
                                          original=digest(before), emitted=digest(after)))
-        root.rename(out)
+        try:
+            root.rename(out)
+        except PermissionError:
+            # Some macOS sandbox profiles allow new files but deny directory
+            # renames. Reserve the output exclusively and write its Lake entry
+            # point last so an interrupted copy is never a usable package.
+            out.mkdir()
+            for item in root.iterdir():
+                if item.name == "lakefile.toml":
+                    continue
+                if item.is_dir():
+                    shutil.copytree(item, out / item.name)
+                else:
+                    shutil.copyfile(item, out / item.name)
+            with (out / "lakefile.toml").open("xb") as f:
+                f.write((root / "lakefile.toml").read_bytes())
 
 
 def rollback(out: Path):
