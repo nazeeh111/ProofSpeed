@@ -153,7 +153,7 @@ def compare_actual(targets, after):
     return digest(actual)
 
 
-def run(project, out, state, state_sha, reference, *, effects=False, library=False, exports=False):
+def run(project, out, state, state_sha, reference, *, effects=False, library=False, exports=False, checker_pairs=False):
     from bench.projects import project_runs
     runs = project_runs()
     candidates = [case for case in runs.values() if case["build"]["recipe"] == state["recipe"]]
@@ -192,6 +192,10 @@ def run(project, out, state, state_sha, reference, *, effects=False, library=Fal
             record["actual_interfaces_sha256"] = compare_actual(targets, after)
         if not published:
             record["local_inputs"] = {"original": original["state_sha256"], "rewrite": trial["state_sha256"]}
+        if checker_pairs:
+            from bench.checker_pairs import run as check_modules
+            check_modules(out, record, targets, before, after)
+            return
         if exports:
             from bench.export_pairs import run as measure_exports
             measure_exports(out, record, targets, before, after)

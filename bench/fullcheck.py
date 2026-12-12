@@ -19,6 +19,7 @@ from bench.cases import ROOT
 from bench.collect import REPO, api, digest, fetch
 from bench.evidence import need
 from bench.export_pairs import slowdowns as export_slowdowns
+from bench.checker_pairs import slowdowns as checker_slowdowns
 from bench.geometry.standalone import check_roots, smoke
 from bench.graph import tracked
 from bench.grh import diagnostic
@@ -275,7 +276,8 @@ def selection(runs=None):
         name = edition + "-full.tar.gz"
         trials, issues = {}, []
         for role, key, guard in (("pairs", "pairs_run", slowdowns),
-                                 ("export_pairs", "exports_run", export_slowdowns)):
+                                 ("export_pairs", "exports_run", export_slowdowns),
+                                 ("checker_pairs", "checker_run", checker_slowdowns)):
             if role in parts:
                 trials[key] = parts[role]["source_run"]
                 issues += guard(parts[role])
@@ -291,7 +293,7 @@ def selection(runs=None):
         if issues:
             vetoes[name] = {**trials, "reasons": issues,
                             "original": f"https://github.com/lsernau/grh-lean/tree/{PIN['rev']}/{edition}"}
-        elif receipt is not None and "pairs" in parts and "export_pairs" in parts:
+        elif receipt is not None and {"pairs", "export_pairs", "checker_pairs"} <= parts.keys():
             result[name] = {"assembly": parts["library"], "installation": receipt, **trials}
     return result, vetoes
 

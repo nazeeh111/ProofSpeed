@@ -25,7 +25,7 @@ def project_runs(folder=BASE):
     for record in records.values():
         if "build_run" not in record:
             continue
-        part = next((k for k in ("pairs", "effects", "library", "export_pairs", "interfaces") if k in record), record.get("kernel", "graph"))
+        part = next((k for k in ("pairs", "effects", "library", "export_pairs", "checker_pairs", "interfaces") if k in record), record.get("kernel", "graph"))
         if record.get("scope") == "per-module":
             part = "lean4lean_files"
         case = result[record["build_run"]]

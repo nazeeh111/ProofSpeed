@@ -166,8 +166,10 @@ def reference(folder, run):
 
 
 def check_link(data, folder):
-    if any(k in data for k in ("pairs", "effects", "library", "export_pairs")):
-        if "export_pairs" in data:
+    if any(k in data for k in ("pairs", "effects", "library", "export_pairs", "checker_pairs")):
+        if "checker_pairs" in data:
+            from bench.checker_pairs import validate
+        elif "export_pairs" in data:
             from bench.export_pairs import validate
         elif "library" in data:
             from bench.bundles import validate
@@ -222,9 +224,16 @@ def collect(run, folder):
     need(meta["conclusion"] == "success" and meta["path"] == ".github/workflows/downstream.yml" and
          meta["head_branch"] == "main" and meta["event"] == "workflow_dispatch", "unexpected run")
     jobs = list(fetch(run, ROOT / ".work/records"))
-    need(len(jobs) in (1, 2), "unexpected job count")
+    need(len(jobs) in (1, 2, 4), "unexpected job count")
     job, messages = jobs[0]
-    if len(jobs) == 2:
+    if len(jobs) == 4:
+        from bench.checker_pairs import join, restore as restore_checks
+        need(all(item["ref"] == meta["head_sha"] for item, _ in jobs), "wrong paired job identity")
+        pieces = [restore_checks(rows) for _, rows in jobs]
+        need(all(item["name"].endswith(f"/ checker-pairs / part-{p['worker']['part']}")
+                 for p, (item, _) in zip(pieces, jobs)), "different checker pair assignment")
+        data = join(pieces)
+    elif len(jobs) == 2:
         from bench.module_checks import join, restore as restore_modules
         need(all(item["ref"] == meta["head_sha"] for item, _ in jobs), "wrong kernel job identity")
         pieces = [restore_modules(data) for _, data in jobs]
@@ -257,7 +266,7 @@ def collect(run, folder):
     path = folder / f"{run}.json"
     need(not path.exists() or read(path) == data, "another receipt is already recorded")
     save(path, data)
-    part = next((k for k in ("pairs", "effects", "library", "export_pairs", "interfaces") if k in data), data.get("kernel", "replay"))
+    part = next((k for k in ("pairs", "effects", "library", "export_pairs", "checker_pairs", "interfaces") if k in data), data.get("kernel", "replay"))
     print(run, data["edition"], data["recipe"], data.get("built", part),
           data.get("complete", True))
 

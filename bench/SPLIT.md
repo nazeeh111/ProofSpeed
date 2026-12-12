@@ -108,3 +108,27 @@ tools separately against the original with the same contract and five
 pairs when applicable. Report inapplicability and failed controls.
 Use a downstream file with a public result and its printed axioms.
 Do not alter the source to make it fit a benchmark.
+
+## Matched Lean4Lean follow-up for complete packages
+
+The separate per-module Lean4Lean trials used different hosts. For the
+automatic compact build the sum of process times rose by about 35%.
+The increase was concentrated in the 786 modules with unchanged proof
+values. Before running the paired Lean4Lean comparison, we added one
+more veto for the two automatic complete archives. It cannot turn a
+failed trial into an acceptance.
+
+Use three paired rounds on the fixed original and automatic build for
+each edition. Run every local module in its own fresh process against
+its imports. Assign the sorted module names cyclically to four workers.
+Both versions of one module run consecutively on the same worker.
+Alternate the leading version by position within the worker, worker
+number and round. Report all three sums of wall time and the highest
+single-process RSS of each round. A sum across workers includes repeated
+imports and startup. It is not elapsed time for the workflow.
+
+Apply the same median and consistent-slowdown thresholds to each
+edition's total process time and peak RSS as for export and Nanoda.
+Report the eight changed modules separately as a diagnostic. As with
+the other whole-project comparisons, this is a post-selection safeguard.
+The two supplied-term variants have no complete source release candidate.

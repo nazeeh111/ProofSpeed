@@ -119,7 +119,7 @@ def import_main(project, out):
 
 
 def run(project, out, case, resume=None, budget=275, *, keep=False, replay=False, kernel=None,
-        reference=None, graph=None, pairs=None, effects=None, library=None, exports=None):
+        reference=None, graph=None, pairs=None, effects=None, library=None, exports=None, checker_pairs=None):
     need(project.name in TARGET, "unknown project")
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
     need(head == PIN["rev"], "wrong source revision")
@@ -155,14 +155,14 @@ def run(project, out, case, resume=None, budget=275, *, keep=False, replay=False
     existing = set(built())
     if resume:
         need(len(existing) == current["resumed"], "incomplete checkpoint")
-    if replay or kernel or reference or pairs or effects or library or exports:
+    if replay or kernel or reference or pairs or effects or library or exports or checker_pairs:
         need(resume and case != "base" and state["recipe"] == case and state["complete"]
              and len(existing) == len(modules), "a complete matching graph is required for replay")
-        if pairs or effects or library or exports:
+        if pairs or effects or library or exports or checker_pairs:
             from bench.paired import run as compare_times
             compare_times(project, out, state, sha(resume / "state.json"),
-                          (pairs or effects or library or exports).resolve(), effects=bool(effects),
-                          library=bool(library), exports=bool(exports))
+                          (pairs or effects or library or exports or checker_pairs).resolve(), effects=bool(effects),
+                          library=bool(library), exports=bool(exports), checker_pairs=bool(checker_pairs))
         elif reference:
             from bench.interfaces import run as compare_builds
             compare_builds(project, out, state, sha(resume / "state.json"), reference.resolve())
@@ -239,7 +239,7 @@ def launch(args):
         project = source if args.disposable else local_copy(source, Path(tmp))
         run(project, out, args.case, args.resume, keep=args.keep, replay=args.replay,
             kernel=args.kernel, reference=args.reference, graph=args.graph, pairs=args.pairs,
-            effects=args.effects, library=args.library, exports=args.exports)
+            effects=args.effects, library=args.library, exports=args.exports, checker_pairs=args.checker_pairs)
 
 
 if __name__ == "__main__":
@@ -260,6 +260,7 @@ if __name__ == "__main__":
     modes.add_argument("--effects", type=Path, help="diagnose changed proof bodies with an original build")
     modes.add_argument("--library", type=Path, help="assemble full source and axiom map with an original build")
     modes.add_argument("--exports", type=Path, help="compare complete five-root exports on the same host")
+    modes.add_argument("--checker-pairs", type=Path, help="pair fresh Lean4Lean checks on every module")
     args = cli.parse_args()
     try:
         launch(args)

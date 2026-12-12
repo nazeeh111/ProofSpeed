@@ -71,12 +71,14 @@ class FullLibrary(unittest.TestCase):
         def case(ed):
             return {"build": {"recipe": ed + "-lift"}, "nanoda": {},
                     "library": {"edition": ed, "source_run": "91", "library": {"archive_sha256": "f"*64}},
-                    "pairs": {"source_run": "11"}, "export_pairs": {"source_run": "12"}}
+                    "pairs": {"source_run": "11"}, "export_pairs": {"source_run": "12"},
+                    "checker_pairs": {"source_run": "13"}}
 
         runs = {"a": case("grh"), "b": case("grh-compact")}
         # Isolate selection from the separate checker and timing validation tests.
         with tempfile.TemporaryDirectory() as out, patch.object(fullcheck, "FOLDER", Path(out)), \
                 patch.object(fullcheck, "slowdowns", return_value=[]) as guard, \
+                patch.object(fullcheck, "checker_slowdowns", return_value=[]), \
                 patch.object(fullcheck, "export_slowdowns", return_value=[]), \
                 patch.object(fullcheck, "validate", return_value=None):
             self.assertEqual(fullcheck.selection(runs), ({}, {}))
