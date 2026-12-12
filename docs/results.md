@@ -28,6 +28,7 @@ measured inside the Lean process. Timing components overlap.
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | Coordinates · Supplied terms | 3 | 1 | Withheld. Nanoda wall time regressed in every pair. Passed the original median test only |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-lift.json) | Fields and quotients · Automatic | 5 | 5 | Accepted |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | Pullbacks · Supplied terms | 3 | 5 | Accepted |
+| [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 1 | 13 | Partial. Missing lean4lean measurement |
 
 ### Held out
 
@@ -102,6 +103,7 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | Coordinates · Supplied terms | 8,850.85 → 5,941.94 | 10,701.80 → 7,843.50 | 19,514.78 → 19,722.31 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-lift.json) | Fields and quotients · Automatic | 9,560.15 → 5,980.36 | 11,520.77 → 7,829.86 | 19,925.04 → 20,120.68 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | Pullbacks · Supplied terms | 7,806.74 → 5,248.85 | 9,486.24 → 6,925.74 | 18,436.57 → 18,451.93 |
+| [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 1,123,759.42 → 1,072,463.12 | 1,268,667.03 → 1,181,560.14 | 227,801.61 → 227,588.61 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 1.01 → 1.02 | 132.88 → 132.77 | 335.06 → 333.94 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 1.02 → 0.87 | 137.37 → 134.07 | 336.98 → 337.94 |
 | [Cantor](../results/validation/proofspeed-cantor.json) | Validation · ProofSpeed | 1.06 → — | 181.46 → — | 380.53 → — |
@@ -146,6 +148,7 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | Coordinates · Supplied terms | 6,509.73 → 6,442.84 | 63,407.97 → 65,708.08 | 145,104.09 → 139,700.87 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-lift.json) | Fields and quotients · Automatic | 6,438.55 → 6,209.75 | 66,294.21 → 65,485.89 | 145,094.03 → 143,924.50 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | Pullbacks · Supplied terms | 6,067.19 → 5,718.74 | 51,732.68 → 51,096.19 | 133,454.88 → 129,432.98 |
+| [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | — | 1,598,020.17 → 1,509,072.41 | — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 314.89 → 313.80 | 3.13 → 3.15 | 38.12 → 38.52 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 315.91 → 316.56 | 3.15 → 4.20 | 38.65 → 40.82 |
 | [Cantor](../results/validation/proofspeed-cantor.json) | Validation · ProofSpeed | 510.25 → — | 3.60 → — | 41.57 → — |
@@ -190,6 +193,7 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | Coordinates · Supplied terms | 7,060.74 → 6,841.87 | 6,372.88 → 6,372.34 | 586.49 → 581.38 | 836.73 → 836.78 | 7,354.34 → 7,354.32 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-lift.json) | Fields and quotients · Automatic | 7,038.48 → 7,038.54 | 6,352.66 → 6,353.11 | 586.38 → 586.46 | 836.77 → 836.79 | 7,335.46 → 7,337.59 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | Pullbacks · Supplied terms | 7,060.70 → 7,050.75 | 6,364.29 → 6,365.26 | 586.43 → 586.41 | 836.75 → 836.77 | 7,345.39 → 7,347.93 |
+| [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 9,734.14 → 9,096.36 | — | 5,731.68 → 5,731.84 | — | 12,376.43 → 12,381.67 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 434.72 → 434.69 | 420.79 → 421.05 | 22.34 → 22.34 | 110.41 → 110.46 | 726.02 → 726.02 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · tryAtEachStep | 434.82 → 435.13 | 420.91 → 420.73 | 22.34 → 22.34 | 110.41 → 110.33 | 726.00 → 726.03 |
 | [Cantor](../results/validation/proofspeed-cantor.json) | Validation · ProofSpeed | 435.17 → — | 421.04 → — | 22.93 → — | 110.35 → — | 725.98 → — |
@@ -234,6 +238,7 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | Coordinates · Supplied terms | 299 → 319 | 18,093 → 19,395 | 293,889 → 292,983 | 296,878 → 295,972 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-lift.json) | Fields and quotients · Automatic | 299 → 309 | 18,093 → 18,714 | 293,889 → 295,416 | 296,878 → 298,405 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | Pullbacks · Supplied terms | 299 → 317 | 18,093 → 19,071 | 293,889 → 294,788 | 296,878 → 297,777 |
+| [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 477,124 → 477,138 | 30,050,271 → 30,051,221 | — | — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · ProofSpeed | 75 → — | 3,366 → — | 325 → — | 635 → — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 75 → 55 | 3,366 → 3,346 | 325 → 325 | 635 → 635 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Same-model refactor | 75 → — | 3,366 → — | 325 → — | 635 → — |
@@ -290,6 +295,7 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | Coordinates · Supplied terms | 95,404,175 → 63,548,210 | 2,163,932 → 1,484,295 | 145 → 145 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-lift.json) | Fields and quotients · Automatic | 95,404,175 → 60,412,300 | 2,163,932 → 1,306,933 | 145 → 145 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | Pullbacks · Supplied terms | 95,404,175 → 63,504,553 | 2,163,932 → 1,383,237 | 145 → 145 |
+| [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 10,920,176,004 → 10,603,790,561 | — | 64,741 → 64,741 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · ProofSpeed | — | 47 → — | 10 → — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 8,519 → 8,519 | 47 → 47 | 10 → 10 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Same-model refactor | — | 47 → — | 10 → — |
@@ -346,6 +352,7 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-geometry.json) | Coordinates · Supplied terms | 2,442.69 → 2,385.76 | 55,567.45 → 51,358.00 | 0.14 → 0.18 | 1,381.65 → 1,389.09 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-lift.json) | Fields and quotients · Automatic | 2,525.88 → 2,513.22 | 55,047.48 → 52,237.71 | 0.15 → 0.15 | 1,429.38 → 1,441.89 |
 | [GRH ProjectiveSpace](../results/geometry/grh-compact-pullbacks.json) | Pullbacks · Supplied terms | 2,383.38 → 2,366.62 | 53,140.45 → 50,059.54 | 0.14 → 0.14 | 1,300.83 → 1,300.48 |
+| [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | — | — | 145.69 → 92.94 | 29,775.93 → 11,880.28 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · ProofSpeed | 81.82 → — | 66.41 → — | — | — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 81.05 → 81.34 | 66.98 → 67.39 | 0.05 → 0.06 | 53.16 → 53.01 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Same-model refactor | 81.05 → — | 66.98 → — | — | — |
