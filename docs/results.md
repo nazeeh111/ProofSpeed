@@ -32,8 +32,8 @@ measured inside the Lean process. Timing components overlap.
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | 1 | 13 | Partial. Missing comparable Lean4Lean measurement |
 | [GRH project · pairs](../results/downstream/48963073286.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired graph replay | 4 | 13 | Observed |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | 1 | 13 | Partial. Missing comparable Lean4Lean measurement |
-| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 1 | 15 | Partial. Missing comparable Lean4Lean measurement |
-| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 1 | 16 | Partial. Missing comparable Lean4Lean measurement |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 1 | 15 | Observed |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 1 | 16 | Observed |
 
 ### Held out
 

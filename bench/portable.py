@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.cases import CASES, HERE, ROOT, prepare
 from bench.evidence import need
 from bench.receipts import notice
+from proofspeed_cli.check import FOUNDATIONS
 from proofspeed_cli.package import rollback
 from proofspeed_cli.project import PINS, module_path
 from proofspeed_cli.run import digest, read, sha
@@ -22,6 +23,26 @@ from proofspeed_cli.run import digest, read, sha
 def copy_project(src, dest, version):
     shutil.copytree(src, dest, ignore=shutil.ignore_patterns(".lake", ".proofspeed"))
     (dest / "lean-toolchain").write_text(f"leanprover/lean4:v{version}\n")
+
+
+def anchor_axioms(case, version, data):
+    """The allowance belongs to the same theorem built on the same Lean version."""
+    module = CASES[case]["module"]
+    name = "Counts.handshakes" if case == "counts" else module + ".ICE4_gap_false"
+    [entry] = [e for e in data["declarations"][module] if e["name"] == name]
+    before = set(entry["original_axioms"])
+    after = set(entry["axioms"])
+    need(after == set(data["axioms"][name]) and after <= before <= set(FOUNDATIONS),
+         f"unexpected axiom dependency for {name}")
+    if case == "counts":
+        need(not before, "Counts should have no axioms")
+    if version == "4.36.0":
+        # Only this pin has a separately distributed declaration map.
+        published = read(ROOT / "checked" / case.capitalize() / "proofspeed/declarations.json")
+        [expected] = [e for e in published if e["name"] == name]
+        need(before == set(expected["axioms_before"]) and after == set(expected["axioms_after"]),
+             "different public axiom set from the distributed library")
+    return {"name": name, "before": sorted(before), "after": sorted(after)}
 
 
 def run(case, version, out):
@@ -44,15 +65,11 @@ def run(case, version, out):
     need(data["lean"] == version and data["counts"]["changed"] > 0 and
          all(checks[k]["accepted"] for k in ("leanchecker", "nanoda", "lean4lean")),
          "incomplete independent comparison")
-    if case == "counts":
-        need(proof["Counts.handshakes"] == [], "unexpected foundation for Counts")
-    else:
-        need(set(proof[module + ".ICE4_gap_false"]) == {"Classical.choice", "propext", "Quot.sound"},
-             "unexpected foundation for Raft")
+    anchor = anchor_axioms(case, version, data)
     need(digest(gzip.decompress(export.read_bytes())) == checks["export"]["sha256"], "wrong exported bytes")
     need(rollback(right) and not rollback(right) and sha(right / source) == sha(left / source),
          "failed to recover the pinned source")
-    return {"original": sha(left / source), "module": module, "changed": data["counts"]["changed"],
+    return {"original": sha(left / source), "module": module, "anchor": anchor, "changed": data["counts"]["changed"],
             "roots": len(proof), "export_sha256": checks["export"]["sha256"],
             "exported": checks["nanoda"]["declarations"], "axioms": sorted(set().union(*proof.values())),
             "checkers": data["checkers"], "rollback": True}

@@ -150,7 +150,9 @@ local declarations irrespective of five-root reachability. See
 
 | Build | Processes | Declarations added | Sum of process times | Largest peak RSS |
 | --- | ---: | ---: | ---: | ---: |
+| [Compact · original](../results/downstream/48970688867.json) | 794 | 51,751 | 4,357.66 s | 7,623.45 MiB |
 | [Compact · combined](../results/downstream/48970687235.json) | 794 | 51,751 | 4,898.79 s | 7,627.16 MiB |
+| [Compact · lift](../results/downstream/48970686313.json) | 794 | 51,751 | 5,878.20 s | 7,627.73 MiB |
 
 ## How much work changed downstream?
 
