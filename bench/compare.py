@@ -159,7 +159,7 @@ def experiment(case, work, out, repeat, checkout_path=None, suite="all"):
              "commit": os.environ.get("GITHUB_SHA"), "workflow_run": os.environ.get("GITHUB_RUN_ID"),
              "kernel": platform.release(), "engine_sha256": {k: sha(v) for k, v in paths.items()}}
     passes = None
-    if case in COHORT["follow_up"]:
+    if case in (COHORT["follow_up"] | COHORT["transfer"]):
         passes = ["share", "symmetry", "lemma", "decide", "certificate", "ext", "lift"]
         stamp["compiler_passes"] = passes
     save(out / "environment.json", stamp)
@@ -197,7 +197,7 @@ def experiment(case, work, out, repeat, checkout_path=None, suite="all"):
         checked = {"build": cost, "import": imports, "axioms": [s for s in log.splitlines() if "axioms" in s]}
         save(out / "package-check.json", checked)
         announce("package-check", checked)
-    if suite == "compiler" or case not in (COHORT["held_out"] | COHORT["follow_up"]):
+    if suite == "compiler" or case not in (COHORT["held_out"] | COHORT["follow_up"] | COHORT["transfer"]):
         return
     # The baseline block has its own fresh copy of the original for paired comparisons.
     with tempfile.TemporaryDirectory(dir=work, ignore_cleanup_errors=True) as temp:

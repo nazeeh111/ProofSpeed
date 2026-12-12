@@ -117,9 +117,13 @@ if __name__ == "__main__":
     cli.add_argument("out", type=Path)
     cli.add_argument("--lean", type=Path, help="existing Lean 4.35 binary")
     cli.add_argument("--packages", type=Path, help="pinned GRH .lake/packages with Mathlib cache")
-    cli.add_argument("--follow-up", action="store_true", help="process the separate large-file comparison")
+    subset = cli.add_mutually_exclusive_group()
+    subset.add_argument("--transfer-case", choices=list(COHORT["transfer"]), help="one separate transfer file")
+    subset.add_argument("--follow-up", action="store_true", help="process the separate large-file comparison")
     args = cli.parse_args()
     cases = COHORT["follow_up" if args.follow_up else "held_out"]
+    if args.transfer_case:
+        cases = {args.transfer_case: COHORT["transfer"][args.transfer_case]}
     try:
         if args.lean and args.packages:
             target = args.out.resolve()

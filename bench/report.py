@@ -17,11 +17,13 @@ from proofspeed_cli.run import read
 
 BASE = ROOT / "results"
 GROUPS = {"development": "Development", "held_out": "Held out", "follow_up": "Large-file follow-up",
-          "exploratory": "Exploratory"}
-TRIALS = {"large": "Seven passes", "large-controls": "Controls", "large-retry": "Longer tool budget",
+          "exploratory": "Exploratory", "transfer": "Transfer study"}
+TRIALS = {"transfer": "Transfer", "transfer-layout": "Source compaction",
+          "large": "Seven passes", "large-controls": "Controls", "large-retry": "Longer tool budget",
           "first-run": "First run", "recheck": "Recheck", "exploratory": "First run",
           "validation": "Validation", "search-retry": "Batched search", "golf": "Source compaction", "macos": "macOS", "geometry": "Geometry"}
-PRETTY = {"arrangements": "Haridis arrangements", "counts": "Counts", "raft": "Raft", "fin": "Batteries Fin", "landauer": "Landauer",
+PRETTY = {"amo": "At-most-one encodings", "binomial": "Binomial identities", "resolution": "Resolution",
+          "arrangements": "Haridis arrangements", "counts": "Counts", "raft": "Raft", "fin": "Batteries Fin", "landauer": "Landauer",
           "cantor": "Cantor", "stones": "Stepping Stones"}
 COMPARISONS = {"compiler": "ProofSpeed", "compact": "Layout only",
                "model": "Same-model refactor", "tryAtEachStep": "tryAtEachStep", "golf": "GRH layout tools"}

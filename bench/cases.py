@@ -14,7 +14,7 @@ from bench.fetch import checkout
 from proofspeed_cli.run import read, sha
 
 COHORT = read(HERE / "cohort.json")
-CASES = COHORT["development"] | COHORT["held_out"] | COHORT["exploratory"] | COHORT["follow_up"]
+CASES = COHORT["development"] | COHORT["held_out"] | COHORT["exploratory"] | COHORT["follow_up"] | COHORT["transfer"]
 
 
 def prepare(case: str, directory: Path, checkout_path=None):
