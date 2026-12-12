@@ -247,7 +247,7 @@ most frequently unfolded constant need not be the most expensive one.
 
 ## Lean4Lean process sums in seconds
 
-| Project | Comparison | All modules | Changed modules |
+| Project | Comparison | Reported modules | Changed modules |
 | --- | --- | ---: | ---: |
 | [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | — → 4,357.66 | — |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 4,357.66 → 5,878.20 | — |

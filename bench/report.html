@@ -166,9 +166,9 @@ function explain(d){
  if(d.whole)guard="Complete builds ran on separate runners. Single readings and sums across processes cannot establish a speedup."+(d.reasons.length?" "+guard:"");
  if(d.same_host)guard="Four pairs ran on the same host. The leading version alternated. These follow-up measurements cover fixed objects from the full builds. They are separate from module selection.";
  if(d.independent_pairs)guard="Three pairs of fresh exports and Nanoda checks ran on one host, with alternating order. Each export had to match its reference digest.";
- if(d.paired_modules)guard="Each module was checked three times per side. The two versions ran consecutively on the same worker, with alternating order. Four workers covered disjoint sets of modules.";
+ if(d.paired_modules)guard="Each reported module was checked three times per side. Both versions ran consecutively on the same worker, with alternating order.";
  if((d.same_host||d.independent_pairs||d.paired_modules)&&d.reasons.length)guard+=" "+d.reasons.join(". ")+".";
- if([d.A,d.B].some(x=>x.lean4lean_files))guard+=" The Lean4Lean process sum includes one invocation per local module. The largest peak belongs to one process.";
+ if([d.A,d.B].some(x=>x.lean4lean_files))guard+=" The Lean4Lean process sum includes one invocation per reported module. The largest peak belongs to one process.";
  if([d.A,d.B].some(x=>x.printer_errors?.some(v=>v>0)))guard+=" The historical Nanoda adapter reported a printer error after type checking.";
  let result='<article><h2>'+token(d.status)+'</h2><p>'+token(guard)+'</p>';
  if(d.changes?.length){

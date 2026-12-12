@@ -133,18 +133,17 @@ The other columns show each pair’s change from its own original, in order.
 | [Compact · combined](../results/downstream/48965143144.json) | +0.89% | +2.29%, +0.89%, +1.60% | +0.34% | −0.11%, +0.34%, +0.11% |
 | [Compact · lift](../results/downstream/48965066836.json) | −0.23% | −2.00%, −3.04%, +4.77% | −0.12% | +0.47%, −4.13%, −0.12% |
 
-## Matched Lean4Lean checks of every local module
+## Matched Lean4Lean checks
 
-Each round includes a new process for every local module on each side.
+Each round includes a new process for every reported module on each side.
 The two versions of one module ran consecutively on the same worker.
-Four workers handled disjoint sets. The table gives medians of three
-rounds. Each time is the sum of process durations, including startup and
+The table gives medians of three rounds. Each time is the sum of process durations, including startup and
 reloading imports. The peak is the maximum RSS of a single process in a
 round. For the changed-module subtotal we use the same eight modules as
 the [stock comparison](#four-pairs-on-the-same-host). See the
 [follow-up protocol](../bench/SPLIT.md#matched-lean4lean-follow-up-for-complete-packages).
 
-| Comparison | Processes per round and side | All modules | Changed modules | Largest peak RSS |
+| Comparison | Processes per round and side | Process sum | Changed modules | Largest peak RSS |
 | --- | ---: | ---: | ---: | ---: |
 | [Compact · lift](../results/downstream/48980039588.json) | 794 | 6,423.47 → 6,383.69 s | 65.55 → 59.87 s | 7,493.60 → 7,506.11 MiB |
 

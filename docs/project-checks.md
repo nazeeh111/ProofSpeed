@@ -309,7 +309,17 @@ sequence. The order within each pair alternates by round, worker and
 module position. A mismatch in worker coverage, input fingerprints,
 module identity or the count of declarations checked fails collection.
 
-A round's time adds every subprocess duration across the four workers.
+For the readable edition the hosted `checker-split` phase can separate
+one high-memory module. It runs the same command on four workers for
+the other modules and on a fresh worker for each of the three remaining
+pairs. The original module position determines the order within the
+pair. Each job records its process times and peak RSS. The dedicated
+jobs also record swap capacity, which can affect the measurements.
+`python3 bench/graph.py collect RUN_ID` verifies the results together.
+The [recovery rule](../bench/SPLIT.md#dedicated-jobs-for-the-readable-edition)
+explains how to interpret an incomplete record.
+
+A complete round's time adds every subprocess duration across workers.
 Its RSS is the largest peak of any one process. The reported changes
 compare medians of the three complete rounds. The separate subtotal uses
 only modules with changed theorem bodies. The

@@ -132,3 +132,28 @@ edition's total process time and peak RSS as for export and Nanoda.
 Report the eight changed modules separately as a diagnostic. As with
 the other whole-project comparisons, this is a post-selection safeguard.
 The two supplied-term variants have no complete source release candidate.
+
+### Dedicated jobs for the readable edition
+
+The readable run lost the worker assigned to
+[`PeriodCoefficients`](../docs/project-checks.md#investigate-an-interrupted-checker).
+In a separate diagnostic, the unmodified checker reached a 30-minute
+limit while checking the last definition. Six invocations of this
+module alongside the other 200 on that worker risk exceeding the
+355-minute job budget. We set the following recovery procedure before
+starting a new comparison. No results from earlier workers carry over.
+
+Keep the original four lists and order within every pair. Give this
+one module a separate job per round, with temporary swap and a 160-minute
+limit per process. Each job still runs both sides sequentially on one
+machine. All seven jobs must match on the build, object files, checker,
+protocol, source revision and workflow run. Use the original position to
+merge each of the three pairs into its list.
+
+Only a complete comparison can pass. A timed-out process, nonzero exit
+or declaration coverage mismatch vetoes the complete archive. In that
+case retain the six attempt records and report the 802 other modules on
+both sides as a separate, incomplete result. Keep all changed modules in
+this subtotal. Never assign a time to unfinished work or use the 802
+modules as a substitute for the full comparison. A lost job is pending
+until retried or diagnosed.

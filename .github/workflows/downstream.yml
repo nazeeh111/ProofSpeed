@@ -31,7 +31,7 @@ on:
       phase:
         type: choice
         description: Build the project, replay its graph or use a separate kernel
-        options: [build, replay, nanoda, lean4lean, interfaces, pairs, effects, library, exports, lean4lean-files, checker-pairs, lean4lean-scan]
+        options: [build, replay, nanoda, lean4lean, interfaces, pairs, effects, library, exports, lean4lean-files, checker-pairs, checker-split, lean4lean-scan]
         default: build
 permissions:
   contents: read
@@ -42,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON((inputs.phase == 'checker-pairs' || (inputs.phase == 'lean4lean-files' && inputs.edition == 'grh')) && '[0,1,2,3]' || inputs.phase == 'lean4lean-files' && '[0,1]' || '[0]') }}
+        part: ${{ fromJSON(inputs.phase == 'checker-split' && '[0,1,2,3,4,5,6]' || (inputs.phase == 'checker-pairs' || (inputs.phase == 'lean4lean-files' && inputs.edition == 'grh')) && '[0,1,2,3]' || inputs.phase == 'lean4lean-files' && '[0,1]' || '[0]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 355
     env:
@@ -78,11 +78,14 @@ jobs:
             test "$(jq -r .source_run "$folder/state.json")" = "$run"
           }
           fetch_checkpoint "$PREVIOUS" "$RUNNER_TEMP/previous"
-          if [[ "$PHASE" == interfaces || "$PHASE" == pairs || "$PHASE" == effects || "$PHASE" == library || "$PHASE" == exports || "$PHASE" == checker-pairs ]]; then
+          if [[ "$PHASE" == interfaces || "$PHASE" == pairs || "$PHASE" == effects || "$PHASE" == library || "$PHASE" == exports || "$PHASE" == checker-pairs || "$PHASE" == checker-split ]]; then
             fetch_checkpoint "$REFERENCE" "$RUNNER_TEMP/reference"
           fi
-      - name: Allow more virtual memory on the disposable diagnostic runner
-        if: inputs.phase == 'lean4lean-scan' && inputs.scan_module != ''
+      - name: Allow more virtual memory for an isolated checker on a disposable runner
+        if: >-
+          (inputs.phase == 'lean4lean-scan' && inputs.scan_module != '') ||
+          (inputs.phase == 'checker-split' && matrix.part >= 4) ||
+          (inputs.phase == 'lean4lean-files' && inputs.edition == 'grh' && matrix.part == 2)
         run: bash bench/runner-memory.sh
       - name: Compile batches or recheck the public results
         run: |
@@ -93,18 +96,19 @@ jobs:
             replay) extra+=(--replay) ;;
             interfaces) extra+=(--reference "$RUNNER_TEMP/reference") ;;
             pairs|effects|library|exports|checker-pairs) extra+=("--$PHASE" "$RUNNER_TEMP/reference") ;;
+            checker-split) extra+=(--checker-pairs "$RUNNER_TEMP/reference") ;;
             nanoda|lean4lean|lean4lean-files|lean4lean-scan) extra+=(--kernel "$PHASE") ;;
             build) extra+=(--keep) ;;
           esac
           python3 bench/whole.py --disposable "$GRH_PROJECT" "$RUNNER_TEMP/observed" "$RECIPE" "${extra[@]}"
       - name: Record Lean4Lean pairs, part one
-        if: inputs.phase == 'checker-pairs'
+        if: inputs.phase == 'checker-pairs' || inputs.phase == 'checker-split'
         run: python3 bench/checker_pairs.py "$RUNNER_TEMP/observed" 0
       - name: Record Lean4Lean pairs, part two
-        if: inputs.phase == 'checker-pairs'
+        if: inputs.phase == 'checker-pairs' || inputs.phase == 'checker-split'
         run: python3 bench/checker_pairs.py "$RUNNER_TEMP/observed" 1
       - name: Record Lean4Lean pairs, part three
-        if: inputs.phase == 'checker-pairs'
+        if: inputs.phase == 'checker-pairs' || inputs.phase == 'checker-split'
         run: python3 bench/checker_pairs.py "$RUNNER_TEMP/observed" 2
       - name: Publish the first half of the local measurements
         if: inputs.phase == 'replay' || inputs.phase == 'effects'
@@ -118,7 +122,7 @@ jobs:
         run: python3 bench/graph.py emit "$RUNNER_TEMP/observed/$REPORT.json" 1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: ${{ inputs.edition }}-${{ inputs.phase == 'build' && 'objects' || inputs.phase == 'library' && 'library' || (inputs.phase == 'lean4lean-files' || inputs.phase == 'checker-pairs') && format('checks-{0}', matrix.part) || 'timings' }}
+          name: ${{ inputs.edition }}-${{ inputs.phase == 'build' && 'objects' || inputs.phase == 'library' && 'library' || (inputs.phase == 'lean4lean-files' || inputs.phase == 'checker-pairs' || inputs.phase == 'checker-split') && format('checks-{0}', matrix.part) || 'timings' }}
           path: |
             ${{ runner.temp }}/observed/objects.tar.zst
             ${{ runner.temp }}/observed/state.json

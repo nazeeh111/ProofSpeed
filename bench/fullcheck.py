@@ -281,6 +281,11 @@ def selection(runs=None):
             if role in parts:
                 trials[key] = parts[role]["source_run"]
                 issues += guard(parts[role])
+        if "checker_partial" in parts:
+            need("checker_pairs" not in parts, "conflicting checker outcomes")
+            partial = parts["checker_partial"]
+            trials["incomplete_checker_run"] = partial["source_run"]
+            issues += checker_slowdowns(partial)
         receipt = files.get(edition)
         if receipt is not None:
             case = resolve(edition, runs)

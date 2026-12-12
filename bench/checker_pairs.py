@@ -29,6 +29,11 @@ def names(edition, part):
     return sorted(plan(edition)[0])[part::PARTS]
 
 
+def positions(edition, part, skip=None):
+    """Retain the original order on both sides of a dedicated slot."""
+    return [(j, m) for j, m in enumerate(names(edition, part)) if m != skip]
+
+
 def order(part, position, round_index):
     return SIDES if (part + position + round_index) % 2 == 0 else SIDES[::-1]
 
@@ -53,21 +58,30 @@ def validate(record, before, after):
     need([p["part"] for p in partitions] == list(range(PARTS)), "incomplete checker workers")
     counts = {side: {r["module"]: r["replay_commands"] for r in data["graph"]["tree"]["modules"]}
               for side, data in zip(SIDES, (before, after), strict=True)}
+    partial = "checker_partial" in record
+    need(partial != ("checker_pairs" in record), "ambiguous checker receipt")
+    if partial or "dedicated_module" in record or "dedicated_jobs" in record:
+        from bench.checker_split import check_dedicated
+        check_dedicated(record, counts)
     for p in partitions:
         part = p["part"]
-        expected = names(record["edition"], part)
+        jobs = positions(record["edition"], part, record["dedicated_module"] if partial else None)
+        expected = [m for _, m in jobs]
         need(len(p["rounds"]) == ROUNDS, "incomplete checker rounds")
         for i, readings in enumerate(p["rounds"]):
             need(len(readings) == len(expected), "incomplete module list")
-            for j, pair in enumerate(readings):
+            for (j, _), pair in zip(jobs, readings, strict=True):
                 need(tuple(r["side"] for r in pair) == order(part, j, i), "incorrect pairing order")
             for side in SIDES:
                 check = [r for pair in readings for r in pair if r["side"] == side]
                 verify_rows(check, expected, counts[side])
-    need(record["checker_pairs"] == totals(partitions), "inconsistent paired checker totals")
+    key = "checker_partial" if partial else "checker_pairs"
+    need(record[key] == totals(partitions), "inconsistent paired checker totals")
 
 
 def slowdowns(record):
+    if "checker_partial" in record:
+        return ["Lean4Lean did not complete all pairs for " + record["dedicated_module"]]
     rows = record["checker_pairs"]
     if [(r["round"], r["side"]) for r in rows] != [(i+1, s) for i in range(ROUNDS) for s in SIDES]:
         return ["incomplete paired Lean4Lean checks"]
@@ -81,16 +95,26 @@ def slowdowns(record):
 
 def join(workers):
     parts = sorted(workers, key=lambda w: w["worker"]["part"])
-    need([w["worker"]["part"] for w in parts] == list(range(PARTS)), "wrong checker worker set")
+    dedicated = bool(parts) and "dedicated_module" in parts[0]
+    slots = PARTS + ROUNDS if dedicated else PARTS
+    need([w["worker"]["part"] for w in parts] == list(range(slots)), "wrong checker worker set")
     common = [{k: v for k, v in w.items() if k != "worker"} for w in parts]
     need(all(row == common[0] for row in common), "checker, build or experiment drift across workers")
     data = [w["worker"] for w in parts]
+    if dedicated:
+        from bench.checker_split import assemble
+        return assemble(common[0], data)
     return {**common[0], "workers": data, "checker_pairs": totals(data)}
 
 
 def pages(record):
     """Compact the ordered numeric readings for transport. Recheck their exact digest on receipt."""
     worker = record["worker"]
+    if "pair" in worker:
+        yield "checker-pairs", {"record": {**record, "worker": {k: v for k, v in worker.items() if k != "pair"}},
+                                "digest": digest(record)}
+        yield "dedicated", worker["pair"]
+        return
     header = {**record, "worker": {k: v for k, v in worker.items() if k != "rounds"}}
     yield "checker-pairs", {"record": header, "digest": digest(record)}
     for i, rows in enumerate(worker["rounds"]):
@@ -103,14 +127,18 @@ def restore(messages):
     doc = messages["checker-pairs"]
     header = doc["record"]
     part = header["worker"]["part"]
-    expected = names(header["edition"], part)
+    if "dedicated" in messages:
+        record = {**header, "worker": {**header["worker"], "pair": messages["dedicated"]}}
+        need(digest(record) == doc["digest"], "changed dedicated check")
+        return record
+    expected = positions(header["edition"], part, header.get("dedicated_module"))
     data = []
     for i in range(ROUNDS):
         readings = [pair for start in range(0, len(expected), PAGE)
                     for pair in messages[f"round.{i}.{start // PAGE}"]]
         data.append([[{"module": name, "side": side, **dict(zip(FIELDS, values, strict=True))}
                       for side, values in zip(order(part, j, i), pair, strict=True)]
-                     for j, (name, pair) in enumerate(zip(expected, readings, strict=True))])
+                     for (j, name), pair in zip(expected, readings, strict=True)])
     record = {**header, "worker": {**header["worker"], "rounds": data}}
     need(digest(record) == doc["digest"], "changed module pair measurements")
     return record
@@ -127,24 +155,32 @@ def run(out, record, targets, before, after):
         need(len(checker_groups(rows)) == len(rows), "overlapping module prefixes")
         expected[side] = {r["module"]: r["replay_commands"] for r in rows}
     parts = [int(os.environ["PROOFSPEED_PART"])] if "PROOFSPEED_PART" in os.environ else range(PARTS)
+    if os.environ.get("PHASE") == "checker-split":
+        from bench.checker_split import MODULE, dedicated, position
+        position(record["edition"])
+        need(len(parts) == 1 and MODULE not in record["protocol"]["focus"], "invalid split checker scope")
+        record["dedicated_module"] = MODULE
+        if parts[0] >= PARTS:
+            dedicated(out, record, targets, binaries, expected, parts[0])
+            return
     results = []
     for part in parts:
-        modules = names(record["edition"], part)
+        modules = positions(record["edition"], part, record.get("dedicated_module"))
         worker = {"part": part, "host": {"machine": platform.machine(), "cpu_count": os.cpu_count(),
                                          "system": platform.system()}, "rounds": []}
         fragment = {**record, "worker": worker}
         for i in range(ROUNDS):
             readings = []
             worker["rounds"].append(readings)
-            for j, name in enumerate(modules):
+            for j, name in modules:
                 pair = []
                 for side in order(part, j, i):
                     text, cost = targets[side].run("lean4lean", [binaries[side], "--verbose", name])
                     scope = local_receipt(text, [name], expected[side][name])
                     pair.append({"module": name, "side": side, "declarations": scope["declarations"], **cost})
                 readings.append(pair)
-                if (j+1) % 16 == 0 or j+1 == len(modules):
-                    print("Part", part, "round", i+1, "checked", j+1, "of", len(modules), flush=True)
+                if len(readings) % 16 == 0 or len(readings) == len(modules):
+                    print("Part", part, "round", i+1, "checked", len(readings), "of", len(modules), flush=True)
                     save(out / f"checks-{part}.json", fragment)
         results.append(fragment)
     if len(results) == PARTS:

@@ -119,7 +119,7 @@ measured inside the Lean process. Timing components overlap.
         ("Additional checkers in milliseconds", 10**6,
          [("lean4lean", "Lean4Lean"), ("nanoda", "Nanoda"), ("leanchecker", "Lean from export")]),
         ("Lean4Lean process sums in seconds", 10**9,
-         [("lean4lean_files", "All modules"), ("lean4lean_changed", "Changed modules")]),
+         [("lean4lean_files", "Reported modules"), ("lean4lean_changed", "Changed modules")]),
         ("Peak resident memory in MiB", 1 << 20,
          [("lean_rss", "Lean"), ("lean4lean_rss", "Lean4Lean"), ("lean4lean_files_rss", "Lean4Lean module maximum"),
           ("nanoda_rss", "Nanoda"),

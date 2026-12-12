@@ -139,36 +139,56 @@ peak RSS. These runs use different machines from the stock graph pairs.
 
 
 def checker_tables(trials):
-    ready = [p for p in trials if "checker_pairs" in p]
+    ready = [p for p in trials if "checker_pairs" in p or "checker_partial" in p]
     if not ready:
         return []
     text = ["""
-## Matched Lean4Lean checks of every local module
+## Matched Lean4Lean checks
 
-Each round includes a new process for every local module on each side.
+Each round includes a new process for every reported module on each side.
 The two versions of one module ran consecutively on the same worker.
-Four workers handled disjoint sets. The table gives medians of three
-rounds. Each time is the sum of process durations, including startup and
+The table gives medians of three rounds. Each time is the sum of process durations, including startup and
 reloading imports. The peak is the maximum RSS of a single process in a
 round. For the changed-module subtotal we use the same eight modules as
 the [stock comparison](#four-pairs-on-the-same-host). See the
 [follow-up protocol](../bench/SPLIT.md#matched-lean4lean-follow-up-for-complete-packages).
 
-| Comparison | Processes per round and side | All modules | Changed modules | Largest peak RSS |
+| Comparison | Processes per round and side | Process sum | Changed modules | Largest peak RSS |
 | --- | ---: | ---: | ---: | ---: |"""]
     ratios = []
     for parts in ready:
-        record = parts["checker_pairs"]
+        record = parts.get("checker_pairs") or parts["checker_partial"]
         a, b = ([r["lean4lean_files"] for r in checker_observation(record, label)[1]]
                 for label in ("original", "rewrite"))
         def pair(key, factor=1e9):
             return " → ".join(f"{median(r[key] for r in group)/factor:,.2f}" for group in (a, b))
         name = link(record, title(parts))
+        if "checker_partial" in record:
+            name += " (incomplete)"
         text.append(f"| {name} | {a[0]['modules']} | {pair('wall_ns')} s | {pair('changed_wall_ns')} s | "
                     f"{pair('peak_rss_bytes', 2**20)} MiB |")
         ratios.append((name, time_changes(a, b, lambda r: r["wall_ns"]),
                        time_changes(a, b, lambda r: r["changed_wall_ns"])))
     text.extend(changes_table(("Total", "Subtotal"), ratios))
+    for parts in ready:
+        record = parts.get("checker_pairs") or parts["checker_partial"]
+        if "dedicated_jobs" not in record:
+            continue
+        text.extend(["", "### Separate workers for the high-memory module", "",
+                     f"{link(record, title(parts))} assigned each round of `{record['dedicated_module']}` "
+                     "to its own machine. Both versions ran on that machine in the scheduled order.", ""])
+        if "checker_partial" in record:
+            text.append("The sum excludes the entire module on both sides because at least one check stopped. "
+                        "These partial results cannot approve a complete library.")
+        else:
+            text.append("All six checks finished. The sum and the peak above include this module.")
+        text.extend(["", "| Round | Build | Result | Process time | Peak RSS |",
+                     "| ---: | --- | --- | ---: | ---: |"])
+        for i, job in enumerate(record["dedicated_jobs"], 1):
+            for row in job["pair"]:
+                outcome = row.get("stop", "Checked")
+                text.append(f"| {i} | {row['side']} | {outcome} | {row['wall_ns']/1e9:,.2f} s | "
+                            f"{row['peak_rss_bytes']/2**20:,.2f} MiB |")
     return text
 
 

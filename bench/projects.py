@@ -26,7 +26,7 @@ def project_runs(folder=BASE):
     for record in records.values():
         if "build_run" not in record:
             continue
-        part = next((k for k in ("pairs", "effects", "library", "export_pairs", "checker_pairs", "interfaces") if k in record), record.get("kernel", "graph"))
+        part = next((k for k in ("pairs", "effects", "library", "export_pairs", "checker_pairs", "checker_partial", "interfaces") if k in record), record.get("kernel", "graph"))
         if record.get("scope") == "per-module":
             part = "lean4lean_files"
         case = result[record["build_run"]]
@@ -50,8 +50,10 @@ def project_runs(folder=BASE):
         before = result[item["interfaces"]["reference_run"]]
         counts = item["interfaces"]["interfaces"]["counts"]
         for side in [before, item]:
-            if "checker_pairs" in item and "lean4lean_files" in side:
-                need(item["checker_pairs"]["binary_sha256"] == side["lean4lean_files"]["binary_sha256"],
+            need(not ("checker_pairs" in item and "checker_partial" in item), "duplicate checker comparison")
+            trial = item.get("checker_pairs") or item.get("checker_partial")
+            if trial and "lean4lean_files" in side:
+                need(trial["binary_sha256"] == side["lean4lean_files"]["binary_sha256"],
                      "different Lean4Lean executable for the same build")
             if "graph" in side:
                 modules = side["graph"]["tree"]["modules"]
@@ -157,14 +159,17 @@ def comparisons():
                 "modules": [left["total"], right["total"]], "extra": extra,
                 "run": a["graph"]["source_run"]}
         yield fields, observation(a, sizes), observation(b, sizes)
-        if not editions and "checker_pairs" in b:
-            trial = b["checker_pairs"]
+        if not editions and ("checker_pairs" in b or "checker_partial" in b):
+            trial = b.get("checker_pairs") or b["checker_partial"]
             issues = checker_slowdowns(trial)
             labels = {**fields, "method": "Paired Lean4Lean", "paired_modules": True,
                       "status": "Flagged" if issues else "Observed", "reasons": issues,
                       "record": path(trial), "second": path(b["interfaces"]), "run": trial["source_run"],
                       "focus": len(trial["protocol"]["focus"]),
                       "extra": {"A": {"graph": path(a["graph"])}, "B": {"graph": path(b["graph"])}}}
+            if "checker_partial" in trial:
+                covered = trial["checker_partial"][0]["modules"]
+                labels.update(module=f"Main · {covered} of {left['total']} modules", modules=[covered, covered])
             yield labels, checker_observation(trial, "original"), checker_observation(trial, "rewrite")
         if not editions and "export_pairs" in b:
             trial = b["export_pairs"]
@@ -206,7 +211,7 @@ def paired_observation(parts, paired, label, sizes=None):
 def checker_observation(record, side):
     focus = set(record["protocol"]["focus"])
     readings = []
-    for row in record["checker_pairs"]:
+    for row in record.get("checker_pairs") or record["checker_partial"]:
         if row["side"] != side:
             continue
         selected = [r for w in record["workers"] for pair in w["rounds"][row["round"] - 1]
