@@ -33,6 +33,7 @@ jobs:
           python3 tests/contracts.py
           python3 tests/layout.py
           python3 tests/fallback.py
+          python3 tests/checker_scope.py
       - name: Verify both libraries against upstream and build a new client
         run: python3 bench/recheck.py --work "$RUNNER_TEMP/verified"
       - name: Build and validate release files

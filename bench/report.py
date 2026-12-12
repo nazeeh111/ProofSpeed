@@ -17,7 +17,7 @@ from proofspeed_cli.run import read
 BASE = ROOT / "results"
 GROUPS = {"development": "Development", "held_out": "Held out", "exploratory": "Exploratory"}
 TRIALS = {"first-run": "First run", "recheck": "Recheck", "exploratory": "First run",
-          "validation": "Validation", "macos": "macOS", "geometry": "Geometry"}
+          "validation": "Validation", "search-retry": "Batched search", "macos": "macOS", "geometry": "Geometry"}
 PRETTY = {"counts": "Counts", "raft": "Raft", "fin": "Batteries Fin", "landauer": "Landauer",
           "cantor": "Cantor", "stones": "Stepping Stones"}
 COMPARISONS = {"compiler": "ProofSpeed", "compact": "Layout only",
@@ -111,7 +111,9 @@ def normal(file):
     search = decision.get("search") or {}
     reasons = list(decision["reasons"])
     if search.get("failure"):
-        reasons = ["Tactic search failed"] + [r for r in reasons if r not in
+        reason = ("Partial search, completed " + str(search["completed_sites"]) + " sites"
+                  if search["failure"] == "partial_search" else "Tactic search failed")
+        reasons = [reason] + [r for r in reasons if r not in
                                               ("discovery failed", "no applicable proof-body rewrite")]
     if not mac and not data.get("package_check"):
         reasons.append("Package check missing")

@@ -108,6 +108,47 @@ def identify(log, marker):
     return {i: trials[-1] for i, trials in observed.items()}
 
 
+def discover(project, source, path, edits, marker, limit=7):
+    """Isolate failed instrumentation without changing proof or checker options.
+
+    Failed groups contribute no winners. A timeout or signal stops retries.
+    The trial log is diagnostic only, never an acceptance receipt.
+    """
+    pending = [edits]
+    winners, costs = {}, []
+    checked = 0
+    while pending and len(costs) < limit:
+        group = pending.pop(0)
+        directory = path / str(len(costs))
+        file = directory / project.rel.with_suffix(".lean")
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_bytes(apply(source, group))
+        try:
+            log, cost = project.run("search", [project.bin / "lean", "-j1", *project.flags,
+                                *["-D" + arg for arg in project.args], "-R", directory, file])
+        except Rejected as exc:
+            if exc.stage != "search":
+                raise
+            costs.append(exc.metrics)
+            if not exc.metrics or exc.metrics.get("exit_code") != 1:
+                break
+            if len(group) > 1:
+                half = len(group) // 2
+                pending.extend([group[:half], group[half:]])
+            continue
+        costs.append(cost)
+        checked += len(group)
+        winners.update(identify(log, marker))
+    metrics = {"sites": len(edits), "completed_sites": checked}
+    if len(costs) == 1:
+        metrics["process"] = costs[0]
+    else:
+        metrics["attempts"] = costs
+    if checked < len(edits):
+        metrics["failure"] = "search" if checked == 0 else "partial_search"
+    return winners, metrics
+
+
 def search(project, source, profile, path: Path, exclude=(), only=None):
     targets = sites(source, profile, exclude, only)
     if not targets:
@@ -121,15 +162,7 @@ def search(project, source, profile, path: Path, exclude=(), only=None):
                     for j, action in enumerate(discovery)]
         branches.append(f'(trace "{marker}{i}_{len(tries)}"; {old})')
         edits.append(Edit(name, a, b, "(first | " + " | ".join(branches) + ")", "trial", ""))
-    file = path / project.rel.with_suffix(".lean")
-    file.parent.mkdir(parents=True, exist_ok=True)
-    file.write_bytes(apply(source, edits))
-    try:
-        log, cost = project.run("search", [project.bin / "lean", "-j1", *project.flags,
-                            *["-D" + a for a in project.args], "-R", path, file])
-    except Rejected as exc:
-        return [], {"sites": len(targets), "failure": exc.stage, "process": exc.metrics}
-    winners = identify(log, marker)
+    winners, metrics = discover(project, source, path, edits, marker)
     small = []
     for i, (weight, name, a, b, tactic, old) in enumerate(targets):
         tries = choices(tactic)
@@ -141,4 +174,5 @@ def search(project, source, profile, path: Path, exclude=(), only=None):
                 term = term[1:-1].replace("; as_aux_lemma", "\n" + indent.decode() + "as_aux_lemma")
             small.append(Edit(name, a, b, term, "certificate",
                          f"replace {tactic} with a direct proof ({weight} diagnostic allocations in {name})"))
-    return small, {"sites": len(targets), "matches": len(small), "process": cost}
+    metrics["matches"] = len(small)
+    return small, metrics

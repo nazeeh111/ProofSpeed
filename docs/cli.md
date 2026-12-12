@@ -46,6 +46,8 @@ matching module checkpoints. The key includes the Lake trace, source,
 object parts, configuration, dependency manifest, probe and Lean release.
 Use `--fresh` to ignore a checkpoint. Preserve the work directory to resume.
 Profiles are for diagnosis. Compiling always obtains new acceptance samples.
+An explicit JSON destination may be a new file or an earlier report of the
+same command. Other existing files and symbolic links are refused.
 
 ## Compile a separate package
 

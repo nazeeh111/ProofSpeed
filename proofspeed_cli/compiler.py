@@ -139,8 +139,9 @@ def build_package(project: Project, destination: Path, work: Path, *, engines,
         candidate = apply(data, edits)
         if not edits:
             if not report["reasons"]:
-                reason = ("discovery failed" if report.get("search", {}).get("failure")
-                          else "no applicable proof-body rewrite")
+                failure = report.get("search", {}).get("failure")
+                reason = {"search": "discovery failed", "partial_search": "incomplete discovery, no matches"}.get(
+                    failure, "no applicable proof-body rewrite")
                 report["reasons"].append(reason)
         else:
             try:

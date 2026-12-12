@@ -53,7 +53,9 @@ bodies and nested tactic syntax. The [optimizer](../proofspeed_cli/optimize.py)
 can share a preceding theorem, reverse an equality, apply a library lemma or
 use a kernel-checked decision proof for ground arithmetic. The
 [certificate search](../proofspeed_cli/search.py) tests direct terms at up to
-24 costly parsed tactic sites. For some `omega` calls, a direct contradiction
+24 costly parsed tactic sites. If the instrumented file fails to elaborate,
+the driver tries smaller groups, with at most seven searches. It keeps only
+observations from successful groups. Timeouts and signals stop retries. For some `omega` calls, a direct contradiction
 inside `as_aux_lemma` preserves the type and name of the original generated
 helper. The trace and fallback branches exist only in search copies.
 
@@ -91,13 +93,14 @@ digests across a purported rewrite are rejected.
 | Engine | Scope and receipt |
 | --- | --- |
 | Lean probe | Stock replay of the module against prebuilt imports. Source, import and diagnostic phases are timed separately. |
-| Lean4Lean | Independent implementation, checking a named module with its imports available. It must explicitly report checked declarations. |
+| Lean4Lean | Independent implementation, checking a named module with its imports available. Its checked count must match the number of kernel declarations. An inductive block is one addition, with constructors and recursors checked separately. |
 | Nanoda | Independent kernel checking the theorem closure including reachable imports. The release driver requires an exact count and matching printed axiom list. |
 | Lean from export | Stock `leanchecker --from-export` checks the same closure. This is a second input format for Lean. |
 
 Default compilation requires Nanoda and Lean from export. Explicit
 `--engine` options replace those defaults and must include Nanoda or
-Lean4Lean. Release checks use all three adapters. Timings must pass the
+Lean4Lean. Selecting only Lean4Lean also runs Lean from export so that a
+checker reads the distributed bytes. Release checks use all three adapters. Timings must pass the
 [measured gate](measurements.md). A new Lake build then checks the candidate
 and runs the consumer outside the input build path. The compiler compares
 each staged module to its measured or unchanged counterpart. External
