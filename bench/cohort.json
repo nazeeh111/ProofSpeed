@@ -1,5 +1,15 @@
 {
   "lean": "4.36.0",
+  "follow_up": {
+    "arrangements": {
+      "repo": "sntntHb/form-20619-haridis-arrangements",
+      "rev": "d2d76ee28405a79016d5dd455bcf5eeba27a6409",
+      "source": "FORM20619Arrangements.lean",
+      "module": "FORM20619Arrangements",
+      "sha256": "25376f04a54e435ad5f0c2ed655d2a5aadd3db7582b87c51178fb194d5eecd6b",
+      "upstream_lean": "4.36.0", "adapter": "standalone", "license": "MIT"
+    }
+  },
   "development": {
     "counts": {
       "module": "Bench.Counts", "root": "examples/Triangles", "role": "synthetic calibration"

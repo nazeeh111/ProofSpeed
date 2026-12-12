@@ -83,3 +83,28 @@ time and RSS limits for each process. The two complete distributions must
 also have passed the stock graph check above. The one-host Lean4Lean
 measurements in the module trials remain separate from the project-level
 Lean4Lean runs.
+
+## Separate large-file follow-up
+
+The first three held-out results remain fixed. One additional test uses
+the sole Lean file of [FORM 20619](https://github.com/sntntHb/form-20619-haridis-arrangements/tree/d2d76ee28405a79016d5dd455bcf5eeba27a6409).
+It has a different owner and no imports. It was in the earlier source
+inventory. Its release pin, permissive license, single-file structure,
+7,909 lines and more than 300 theorem or lemma commands made it a useful
+larger case. This is a deliberately chosen structural test. Do not pool
+it with the first three projects or claim random selection.
+
+Use the optimizer and acceptance rules from
+[1a88e8d](https://github.com/nazeeh111/ProofSpeed/commit/1a88e8d).
+Use all seven passes including `ext` and `lift`, with no hints, the same
+24-site search budget, five fresh pairs and all three additional checkers.
+Record the first decision, the cost of a retained original, coverage and
+any failures. No pass, candidate or threshold may be tuned on this file.
+
+Before observing compiler outcomes, freeze one manual refactoring by the
+same coding model, using at most two proof bodies. Compare that choice,
+layout compaction, tryAtEachStep with exact? and the pinned GRH layout
+tools separately against the original with the same contract and five
+pairs when applicable. Report inapplicability and failed controls.
+Use a downstream file with a public result and its printed axioms.
+Do not alter the source to make it fit a benchmark.
