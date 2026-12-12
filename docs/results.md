@@ -36,6 +36,7 @@ measured inside the Lean process. Timing components overlap.
 | [GRH project · pairs](../results/downstream/48965066330.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired Nanoda | 3 | 13 | Observed |
 | [GRH project · pairs](../results/downstream/48963086268.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired graph replay | 4 | 13 | Observed |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 1 | 15 | Observed |
+| [GRH project · pairs](../results/downstream/48980039588.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired Lean4Lean | 3 | 15 | Observed |
 | [GRH project · pairs](../results/downstream/48965066836.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired Nanoda | 3 | 15 | Observed |
 | [GRH project · pairs](../results/downstream/48963905323.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired graph replay | 4 | 15 | Observed |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 1 | 16 | Observed |
@@ -73,6 +74,7 @@ measured inside the Lean process. Timing components overlap.
 | [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Layout only | 5 | 0 | Checked. Kernel replay failed the 5% gain threshold. Kernel allocations did not decrease |
 | [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Same-model refactor | 5 | 2 | Checked. Kernel replay failed the 5% gain threshold |
 | [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · tryAtEachStep | — | — | Rejected. Tactic tool reached its 40-minute time limit |
+| [Haridis arrangements](../results/large-retry/proofspeed-arrangements.json) | Longer tool budget · tryAtEachStep | — | — | Rejected. Tactic tool reached its 160-minute time limit |
 | [Haridis arrangements](../results/golf/proofspeed-arrangements.json) | Source compaction · GRH layout tools | — | — | Not applicable. Upstream parser rejected the input before compaction |
 
 ### Development
@@ -249,6 +251,7 @@ most frequently unfolded constant need not be the most expensive one.
 | --- | --- | ---: | ---: |
 | [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | — → 4,357.66 | — |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 4,357.66 → 5,878.20 | — |
+| [GRH project · pairs](../results/downstream/48980039588.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired Lean4Lean | 6,423.47 → 6,383.69 | 65.55 → 59.87 |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 4,357.66 → 4,898.79 | — |
 
 ## Peak resident memory in MiB
@@ -274,6 +277,7 @@ most frequently unfolded constant need not be the most expensive one.
 | [GRH project · pairs](../results/downstream/48965066330.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired Nanoda | — | — | — | 5,731.78 → 5,731.89 | — | 12,304.18 → 12,303.52 |
 | [GRH project · pairs](../results/downstream/48963086268.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired graph replay | 9,879.17 → 9,096.81 | — | — | — | — | — |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 9,976.18 → 9,923.00 | — | 7,623.45 → 7,627.73 | 7,036.58 → 7,045.57 | — | 13,073.00 → 12,970.76 |
+| [GRH project · pairs](../results/downstream/48980039588.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired Lean4Lean | — | — | 7,493.60 → 7,506.11 | — | — | — |
 | [GRH project · pairs](../results/downstream/48965066836.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired Nanoda | — | — | — | 7,036.56 → 7,045.66 | — | 13,069.30 → 13,044.86 |
 | [GRH project · pairs](../results/downstream/48963905323.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired graph replay | 10,025.13 → 10,036.90 | — | — | — | — | — |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 9,976.18 → 9,983.59 | — | 7,623.45 → 7,627.16 | 7,036.58 → 7,036.60 | — | 13,073.00 → 12,980.38 |
@@ -357,6 +361,7 @@ most frequently unfolded constant need not be the most expensive one.
 | [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Layout only | 7,909 → 7,455 | 417,991 → 417,271 | 566,843 → 566,843 | 597,957 → 597,957 |
 | [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Same-model refactor | 7,909 → 7,906 | 417,991 → 418,008 | 566,843 → 566,774 | 597,957 → 597,888 |
 | [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · tryAtEachStep | 7,909 → — | 417,991 → — | 566,843 → — | 597,957 → — |
+| [Haridis arrangements](../results/large-retry/proofspeed-arrangements.json) | Longer tool budget · tryAtEachStep | 7,909 → — | 417,991 → — | 566,843 → — | 597,957 → — |
 | [Haridis arrangements](../results/golf/proofspeed-arrangements.json) | Source compaction · GRH layout tools | 7,909 → — | 417,991 → — | 566,843 → — | 597,957 → — |
 | [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 419 → 419 | 17,169 → 17,110 | 41,360 → 40,998 | 41,726 → 41,364 |
 | [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 419 → 419 | 17,169 → 17,110 | 41,360 → 40,998 | 41,726 → 41,364 |
@@ -427,6 +432,7 @@ most frequently unfolded constant need not be the most expensive one.
 | [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Layout only | 22,628,213 → 22,628,213 | 551,240 → 551,240 | 925 → 925 |
 | [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Same-model refactor | 22,628,213 → 22,627,654 | 551,240 → 551,240 | 925 → 925 |
 | [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · tryAtEachStep | — | 551,240 → — | 925 → — |
+| [Haridis arrangements](../results/large-retry/proofspeed-arrangements.json) | Longer tool budget · tryAtEachStep | — | 551,240 → — | 925 → — |
 | [Haridis arrangements](../results/golf/proofspeed-arrangements.json) | Source compaction · GRH layout tools | — | 551,240 → — | 925 → — |
 | [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 930,680 → 924,820 | 10,977 → 10,989 | 175 → 175 |
 | [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 930,680 → 924,820 | 10,977 → 10,989 | 175 → 175 |
@@ -497,6 +503,7 @@ most frequently unfolded constant need not be the most expensive one.
 | [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Layout only | 95.25 → 97.97 | 39,270.00 → 39,297.48 | 0.43 → 0.40 | 64.80 → 65.56 |
 | [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · Same-model refactor | 95.25 → 98.69 | 39,270.00 → 39,456.44 | 0.41 → 0.41 | 67.12 → 66.10 |
 | [Haridis arrangements](../results/large-controls/proofspeed-arrangements.json) | Controls · tryAtEachStep | 95.25 → — | 39,270.00 → — | — | — |
+| [Haridis arrangements](../results/large-retry/proofspeed-arrangements.json) | Longer tool budget · tryAtEachStep | 81.22 → — | 30,446.17 → — | — | — |
 | [Haridis arrangements](../results/golf/proofspeed-arrangements.json) | Source compaction · GRH layout tools | 82.67 → — | 30,442.01 → — | — | — |
 | [Batteries Fin](../results/first-run/proofspeed-fin.json) | First run · ProofSpeed | 71.08 → 74.14 | 1,199.35 → 1,208.24 | 0.11 → 0.12 | 52.44 → 53.07 |
 | [Batteries Fin](../results/recheck/proofspeed-fin.json) | Recheck · ProofSpeed | 85.66 → 83.13 | 1,527.53 → 1,459.78 | 0.12 → 0.12 | 61.67 → 62.71 |

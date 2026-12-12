@@ -1,0 +1,136 @@
+{
+  "data": {
+    "blocks": {
+      "tryAtEachStep": {
+        "measurements": {
+          "case": "arrangements",
+          "failed_process": {
+            "exit_code": -9,
+            "peak_rss_bytes": 1274200064,
+            "system_ns": 741171000,
+            "user_ns": 9598619758000,
+            "wall_ns": 9600014430192
+          },
+          "kind": "tryAtEachStep",
+          "original": {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "closure_count": 3801,
+            "compile": {
+              "exit_code": 0,
+              "peak_rss_bytes": 1498537984,
+              "system_ns": 302518000,
+              "user_ns": 29428317000,
+              "wall_ns": 29665780498
+            },
+            "consumer": {
+              "process": {
+                "exit_code": 0,
+                "peak_rss_bytes": 492806144,
+                "system_ns": 43266000,
+                "user_ns": 106657000,
+                "wall_ns": 149940934
+              },
+              "sha256": "40a5e549a065365f4a3d179ae6142209dc4bc15820d79db9648e5532f77a1274"
+            },
+            "declarations": 925,
+            "frontend": {
+              "elaboration_ns": 30446172173,
+              "header_ns": 772913,
+              "load_ns": 81215336,
+              "process": {
+                "exit_code": 0,
+                "peak_rss_bytes": 2583040000,
+                "system_ns": 439521000,
+                "user_ns": 30581334000,
+                "wall_ns": 30846044559
+              }
+            },
+            "source": {
+              "bytes": 417991,
+              "lines": 7909,
+              "olean_bytes": 14291640,
+              "sha256": "25376f04a54e435ad5f0c2ed655d2a5aadd3db7582b87c51178fb194d5eecd6b"
+            },
+            "theorem_nodes": 566843,
+            "theorems": 669,
+            "type_nodes": 68625,
+            "unfolds": 551240,
+            "value_nodes": 597957
+          },
+          "stage": "tryAtEachStep",
+          "status": "rejected",
+          "tool_seconds": 9600
+        },
+        "sha256": "6b5c45dfa89d4738d4db3c66fb8963919bef47b117d3c176e4ec3eeb3b7425b9"
+      }
+    },
+    "environment": {
+      "cache": {
+        "checkpoint": "not used for acceptance",
+        "imports": "prebuilt",
+        "page_cache": "uncontrolled",
+        "process": "fresh",
+        "threads": 1
+      },
+      "case": "arrangements",
+      "commit": "9cfa3ee652fdd463af34fd672e4b4471cf5ed738",
+      "compiler_passes": [
+        "share",
+        "symmetry",
+        "lemma",
+        "decide",
+        "certificate",
+        "ext",
+        "lift"
+      ],
+      "engine_sha256": {
+        "lean4lean": "acbcb1573597b5b14adcd1c61ac77f7e58dde750de5a684768b426260f1509fb",
+        "leanchecker": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+        "nanoda": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8"
+      },
+      "host": {
+        "cpu_count": 4,
+        "machine": "x86_64",
+        "python": "3.12.3",
+        "system": "Linux"
+      },
+      "input": {
+        "adapter": "standalone",
+        "license": "MIT",
+        "module": "FORM20619Arrangements",
+        "repo": "sntntHb/form-20619-haridis-arrangements",
+        "rev": "d2d76ee28405a79016d5dd455bcf5eeba27a6409",
+        "sha256": "25376f04a54e435ad5f0c2ed655d2a5aadd3db7582b87c51178fb194d5eecd6b",
+        "source": "FORM20619Arrangements.lean",
+        "upstream_lean": "4.36.0"
+      },
+      "kernel": "7.0.0-1018-aws",
+      "lean": "4.36.0",
+      "measurement_sha256": "770700a271bc9f9cfaaa7649d6fd9b4798504979755006e9672c3f75759a8d12",
+      "module": "FORM20619Arrangements",
+      "performance_guard": "median-and-paired-v1",
+      "pins": {
+        "lake-manifest.json": "aba5f8ffaa17a402973b413cabd9572e4da3d3d84db04122d7440cf930343e7c",
+        "lakefile.toml": "9dcd4b715438f61f3254d57237617634fba8d5aecd1dd08bd8f2df781056e8ac",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      },
+      "proofspeed": "0.1.0",
+      "schema": 1,
+      "workflow_run": "48983123982"
+    }
+  },
+  "job": {
+    "conclusion": "success",
+    "id": 150749399527,
+    "name": "proofspeed-arrangements",
+    "ref": "517492d18018ee370689553d31865f00d29ca368"
+  },
+  "reader_run": 49010813238,
+  "repository": "nazeeh111/ProofSpeed",
+  "schema": 1,
+  "source_run": 48983123982
+}

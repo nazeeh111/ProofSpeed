@@ -59,7 +59,7 @@ contains these inventories independently of the source distribution.
 | [Readable · lift](../results/downstream/48965626689.json) | 54,308 | 88,749,503 → 88,752,337 | 93,474,569 → 93,477,403 | 0 | Pending |
 | [Readable · pullbacks](../results/downstream/48972206047.json) | 54,308 | 88,749,503 → 88,751,709 | 93,474,569 → 93,476,775 | 0 | Module only |
 | [Compact · combined](../results/downstream/48972218920.json) | 43,426 | 89,870,075 → 89,871,320 | 96,856,964 → 96,858,209 | 0 | Module only |
-| [Compact · lift](../results/downstream/48965626960.json) | 43,426 | 89,870,075 → 89,872,854 | 96,856,964 → 96,859,743 | 0 | Pending |
+| [Compact · lift](../results/downstream/48965626960.json) | 43,426 | 89,870,075 → 89,872,854 | 96,856,964 → 96,859,743 | 0 | [Checked](../results/full-libraries/grh-compact.json) |
 
 ¹ Count of local entries with a strict decrease in the transitive axiom
 set. An increase fails the contract. Runtime-only entries have no axiom
@@ -132,6 +132,28 @@ The other columns show each pair’s change from its own original, in order.
 | [Readable · pullbacks](../results/downstream/48965143185.json) | −2.74% | −1.45%, +1.89%, −2.74% | −0.75% | +2.42%, −2.90%, +1.36% |
 | [Compact · combined](../results/downstream/48965143144.json) | +0.89% | +2.29%, +0.89%, +1.60% | +0.34% | −0.11%, +0.34%, +0.11% |
 | [Compact · lift](../results/downstream/48965066836.json) | −0.23% | −2.00%, −3.04%, +4.77% | −0.12% | +0.47%, −4.13%, −0.12% |
+
+## Matched Lean4Lean checks of every local module
+
+Each round includes a new process for every local module on each side.
+The two versions of one module ran consecutively on the same worker.
+Four workers handled disjoint sets. The table gives medians of three
+rounds. Each time is the sum of process durations, including startup and
+reloading imports. The peak is the maximum RSS of a single process in a
+round. For the changed-module subtotal we use the same eight modules as
+the [stock comparison](#four-pairs-on-the-same-host). See the
+[follow-up protocol](../bench/SPLIT.md#matched-lean4lean-follow-up-for-complete-packages).
+
+| Comparison | Processes per round and side | All modules | Changed modules | Largest peak RSS |
+| --- | ---: | ---: | ---: | ---: |
+| [Compact · lift](../results/downstream/48980039588.json) | 794 | 6,423.47 → 6,383.69 s | 65.55 → 59.87 s | 7,493.60 → 7,506.11 MiB |
+
+Negative changes mean faster checks. The summary compares the two medians.
+The other columns show each pair’s change from its own original, in order.
+
+| Comparison | Total medians | Total pairs | Subtotal medians | Subtotal pairs |
+| --- | ---: | ---: | ---: | ---: |
+| [Compact · lift](../results/downstream/48980039588.json) | −0.62% | −0.31%, −0.62%, −0.59% | −8.67% | −9.46%, −8.67%, −8.66% |
 
 ## Single observations on separate runners
 

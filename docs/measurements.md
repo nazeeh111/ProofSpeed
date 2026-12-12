@@ -243,7 +243,9 @@ include three additional trials. The layout edit left all proof
 values unchanged. The one-shot model edit changed both proofs and moved
 median kernel replay from 2,706.28 to 2,705.44 ms, below the 5% threshold.
 tryAtEachStep ran for the entire 40-minute allowance without returning
-a batch. The timeout left the proposed edits unmeasured.
+a batch. A [separate retry](../results/large-retry/proofspeed-arrangements.json)
+on the same source reached its 160-minute limit too. It used 1,215 MiB
+peak resident memory. Neither timeout supplied candidate replay timings.
 
 The [source profile](../results/source-costs/arrangements.json) also
 separates work from the number of reductions. The largest allocation
