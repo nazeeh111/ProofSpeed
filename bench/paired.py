@@ -17,7 +17,7 @@ from bench.collect import digest
 from bench.evidence import need
 from bench.graph import expected, tracked, verify_build, verify_graph
 from bench.receipts import notice
-from bench.whole import PIN, TARGET, local_copy
+from bench.whole import PIN, TARGET, local_copy, plan
 from proofspeed_cli.inspect import replay_tree
 from bench.checkpoint import RestoredProject
 from proofspeed_cli.run import read, save, sha
@@ -142,6 +142,17 @@ def restore(messages):
     return data
 
 
+def compare_actual(targets, after):
+    """Names, source digests and counts alone cannot identify changed proofs."""
+    from bench.interfaces import compare
+    _, base, rest = plan(after["build"]["edition"])
+    old, new = (targets[k].path / ".lake/build/lib/lean" for k in ("original", "rewrite"))
+    actual = compare(targets["rewrite"], old, new, base + rest)
+    need(actual == after["interfaces"]["interfaces"],
+         "actual compiled proof differences do not match the recorded comparison")
+    return digest(actual)
+
+
 def run(project, out, state, state_sha, reference, *, effects=False, library=False, exports=False):
     from bench.projects import project_runs
     runs = project_runs()
@@ -177,6 +188,10 @@ def run(project, out, state, state_sha, reference, *, effects=False, library=Fal
                   "local_rebuild": not published, "recipe": state["recipe"],
                   "objects": {side: target.objects for side, target in targets.items()},
                   "edition": project.name, "probe_sha256": sha(targets["original"].probe)}
+        if not published or library:
+            record["actual_interfaces_sha256"] = compare_actual(targets, after)
+        if not published:
+            record["local_inputs"] = {"original": original["state_sha256"], "rewrite": trial["state_sha256"]}
         if exports:
             from bench.export_pairs import run as measure_exports
             measure_exports(out, record, targets, before, after)

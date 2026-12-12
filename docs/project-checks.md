@@ -118,7 +118,9 @@ python3 bench/whole.py "$project" .work/pairs grh-lift \
 
 The [paired runner](../bench/paired.py) checks the graph scope against
 the recorded experiment for this recipe. A local rerun uses your own two
-builds and marks the record accordingly. Each process loads prebuilt
+builds, records their checkpoint digests and compares their complete
+declaration tables. It rejects different changed proofs, even if module
+counts and names still agree. Each process loads prebuilt
 external objects and replays *all* local modules in dependency order.
 The two trees use the same external packages. Four consecutive pairs
 alternate the leading version, beginning with the original. There is no
@@ -184,3 +186,41 @@ used a normal Lake build after restoring a checkpoint. Only records with
 `objects` identify every local object part by a combined SHA-256 and verify
 that those inputs stayed unchanged. Matched export trials also require the
 exact original export digest from the corresponding standalone run.
+
+## Assemble a complete Lake library
+
+Once the paired builds refer to the same edition and pass the structural
+comparison, use the following command for the automatic readable variant.
+For the compact case use its corresponding build directories and recipe.
+The verifier inventories all module names, proof values and axiom sets
+before packing the ordinary Lean sources.
+
+```sh
+python3 bench/whole.py "$project" .work/full grh-lift \
+  --resume .work/after --library .work/before
+```
+
+The source archive includes the upstream copyright, license, attribution
+and exact pins. It contains the transitive local imports of `Main`.
+The separate upstream challenge template is outside this graph and
+contains an admission. It and its Lake target are excluded. For each
+declaration, `proofspeed/declarations.json` lists the original and
+rewritten axiom sets, universes and value sizes, grouped by module.
+The recorded `changed` flag comes from structural expression comparison.
+A null axiom set marks a compiler-only entry. The file names and expression
+hashes help locate entries, including copies in sibling modules.
+
+The [clean installation check](../.github/workflows/full-package.yml)
+builds every source file from the extracted package with no existing
+dependency cache, then runs the default Lake build. It compares every
+compiled declaration with the measured variant, imports the library in
+a separate project, replays the complete graph and sends a fresh export
+to Nanoda. The five-root export must have the original measured digest
+for that variant. Finally the test restores the edited file on its
+disposable copy.
+
+A missing run cannot approve a library. A conclusive installation failure
+can be recorded with `python3 bench/fullcheck.py --collect-rejection RUN`
+after diagnosis. Only a completed check of the exact archive with a
+failure notice qualifies. The release manifest records the reason and
+links the pinned original. Pending work remains separate from a rejection.

@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -220,24 +222,77 @@ def collect(run):
     print(rec["edition"], rec["checks"], rec["independent"]["nanoda"]["declarations"])
 
 
+def rejection(parts):
+    rec = parts["library"]
+    return {"status": "rejected", "edition": rec["edition"], "library_run": rec["source_run"],
+            "archive_sha256": rec["library"]["archive_sha256"],
+            "source_run": os.environ.get("GITHUB_RUN_ID"), "commit": os.environ.get("GITHUB_SHA"),
+            "reason": "Complete package failed cold installation or verification"}
+
+
+def validate_rejection(receipt, parts):
+    expected = {**rejection(parts), "source_run": receipt["source_run"], "commit": receipt["commit"]}
+    need(expected == receipt and re.fullmatch(r"[1-9][0-9]*", receipt["source_run"]) and
+         re.fullmatch("[0-9a-f]{40}", receipt["commit"]), "unrelated installation rejection")
+
+
+def collect_rejection(run):
+    """Only record a finished, explicitly selected rejection from the actual check.
+
+    Queued, cancelled, timed out or otherwise inconclusive work is not a veto.
+    """
+    meta = api(f"actions/runs/{run}")
+    need(meta["path"] == ".github/workflows/full-package.yml" and meta["event"] == "workflow_dispatch"
+         and meta["head_branch"] == "main" and meta["status"] == "completed" and
+         meta["conclusion"] == "failure", "not a completed installation failure")
+    [job] = api(f"actions/runs/{run}/jobs")["jobs"]
+    need(job["conclusion"] == "failure" and any(s["conclusion"] == "failure" and
+         s["name"].startswith("Build from an empty package cache") for s in job["steps"]),
+         "not a package verification failure")
+    [rec] = [json.loads(a["message"]) for a in api(f"check-runs/{job['id']}/annotations?per_page=100")
+             if a["title"] == "ProofSpeed full-rejection" and a["annotation_level"] == "notice"]
+    need(rec["source_run"] == str(run) and rec["commit"] == meta["head_sha"] == job["head_sha"],
+         "wrong rejection identity")
+    validate_rejection(rec, resolve(rec["edition"], project_runs()))
+    path = FOLDER / (rec["edition"] + ".json")
+    need(not path.exists() or read(path) == rec, "conflicting installation decision")
+    save(path, rec)
+
+
 def selection(runs=None):
     result, vetoes = {}, {}
     if runs is None:
         runs = project_runs()
-    for file in sorted(FOLDER.glob("*.json")):
-        receipt = read(file)
-        parts = resolve(file.stem, runs)
-        validate(receipt, parts)
-        rec = parts["library"]
-        name = rec["library"]["archive"]
-        if "pairs" not in parts or "export_pairs" not in parts:
+    files = {file.stem: read(file) for file in sorted(FOLDER.glob("*.json"))}
+    need(files.keys() <= TARGET.keys(), "unexpected installation record")
+    for edition in TARGET:
+        candidates = [r for r in runs.values() if r["build"]["recipe"] == edition + "-lift"]
+        need(len(candidates) <= 1, "ambiguous complete build")
+        if not candidates:
+            need(edition not in files, "no build for recorded installation")
             continue
-        trials = {"pairs_run": parts["pairs"]["source_run"], "exports_run": parts["export_pairs"]["source_run"]}
-        issues = slowdowns(parts["pairs"]) + export_slowdowns(parts["export_pairs"])
+        parts = candidates[0]
+        name = edition + "-full.tar.gz"
+        trials, issues = {}, []
+        for role, key, guard in (("pairs", "pairs_run", slowdowns),
+                                 ("export_pairs", "exports_run", export_slowdowns)):
+            if role in parts:
+                trials[key] = parts[role]["source_run"]
+                issues += guard(parts[role])
+        receipt = files.get(edition)
+        if receipt is not None:
+            case = resolve(edition, runs)
+            if receipt.get("status") == "rejected":
+                validate_rejection(receipt, case)
+                issues.append(receipt["reason"])
+                trials["rejected_run"] = receipt["source_run"]
+            else:
+                validate(receipt, case)
         if issues:
-            vetoes[name] = {**trials, "reasons": issues}
-        else:
-            result[name] = {"assembly": rec, "installation": receipt, **trials}
+            vetoes[name] = {**trials, "reasons": issues,
+                            "original": f"https://github.com/lsernau/grh-lean/tree/{PIN['rev']}/{edition}"}
+        elif receipt is not None and "pairs" in parts and "export_pairs" in parts:
+            result[name] = {"assembly": parts["library"], "installation": receipt, **trials}
     return result, vetoes
 
 
@@ -248,11 +303,15 @@ if __name__ == "__main__":
     mode.add_argument("--check", choices=list(TARGET))
     mode.add_argument("--fetch", action="store_true")
     mode.add_argument("--collect", nargs="+", type=int)
+    mode.add_argument("--collect-rejection", type=int)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--public", action="store_true")
     args = parser.parse_args()
+    case = None
     try:
-        if args.collect:
+        if args.collect_rejection:
+            collect_rejection(args.collect_rejection)
+        elif args.collect:
             for run in args.collect:
                 collect(run)
         elif args.fetch:
@@ -268,5 +327,7 @@ if __name__ == "__main__":
             else:
                 check(case, folder, folder / case["library"]["library"]["archive"], reference=not args.public)
     except Exception as exc:
+        if args.check and not args.public and case is not None:
+            notice("full-rejection", rejection(case))
         diagnostic("full library", exc)
         raise

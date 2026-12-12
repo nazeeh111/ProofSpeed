@@ -61,3 +61,60 @@ class FullLibrary(unittest.TestCase):
                 now = object_manifest(root, ["M"])
                 self.assertNotEqual(old["parts_sha256"], now["parts_sha256"])
                 old = now
+
+    def test_complete_archive_choice(self):
+        from unittest.mock import patch
+        import tempfile
+        from bench import fullcheck
+        from proofspeed_cli.run import save
+
+        def case(ed):
+            return {"build": {"recipe": ed + "-lift"}, "nanoda": {},
+                    "library": {"edition": ed, "source_run": "91", "library": {"archive_sha256": "f"*64}},
+                    "pairs": {"source_run": "11"}, "export_pairs": {"source_run": "12"}}
+
+        runs = {"a": case("grh"), "b": case("grh-compact")}
+        # Isolate selection from the separate checker and timing validation tests.
+        with tempfile.TemporaryDirectory() as out, patch.object(fullcheck, "FOLDER", Path(out)), \
+                patch.object(fullcheck, "slowdowns", return_value=[]) as guard, \
+                patch.object(fullcheck, "export_slowdowns", return_value=[]), \
+                patch.object(fullcheck, "validate", return_value=None):
+            self.assertEqual(fullcheck.selection(runs), ({}, {}))
+            save(Path(out) / "grh.json", {"status": "installed"})
+            accepted, withheld = fullcheck.selection(runs)
+            self.assertEqual(list(accepted), ["grh-full.tar.gz"])
+            self.assertEqual(withheld, {})   # The other check is pending.
+            failed = {**fullcheck.rejection(runs["b"]), "source_run": "27", "commit": "4"*40}
+            file = Path(out) / "grh-compact.json"
+            save(file, failed)
+            accepted, withheld = fullcheck.selection(runs)
+            self.assertEqual(list(accepted), ["grh-full.tar.gz"])
+            self.assertEqual(withheld["grh-compact-full.tar.gz"]["rejected_run"], "27")
+            save(file, {**failed, "archive_sha256": "0"*64})
+            with self.assertRaises(Rejected):
+                fullcheck.selection(runs)
+            file.unlink()
+            guard.side_effect = [[], ["regression"]]
+            accepted, withheld = fullcheck.selection(runs)
+            self.assertEqual(list(accepted), ["grh-full.tar.gz"])
+            self.assertEqual(withheld["grh-compact-full.tar.gz"]["reasons"], ["regression"])
+
+    def test_notices(self):
+        from bench.bundles import FILES, credit
+        from bench.geometry.rebuild import footer
+        for edition in ["grh", "grh-compact"]:
+            for name in ["UPSTREAM.txt", "proofspeed/change.diff"]:
+                self.assertIn(name, FILES)
+                self.assertIn(name.encode(), footer(edition + "-lift"))
+            self.assertIn("/" + edition, credit(edition))
+
+    def test_local_mismatch_rejected_even_if_counts_match(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from bench.paired import compare_actual
+        targets = {s: SimpleNamespace(path=Path(s)) for s in ["original", "rewrite"]}
+        recorded = {"build": {"edition": "grh"},
+                    "interfaces": {"interfaces": {"counts": [1], "changes": {"A": ["a"]}}}}
+        with patch("bench.interfaces.compare", return_value={"counts": [1], "changes": {"A": ["b"]}}):
+            with self.assertRaises(Rejected):
+                compare_actual(targets, recorded)

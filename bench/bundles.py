@@ -22,7 +22,7 @@ from proofspeed_cli.package import rollback
 from proofspeed_cli.project import module_path, pins
 from proofspeed_cli.run import digest, save, sha
 
-FILES = {"lean-toolchain", "lake-manifest.json", "lakefile.toml", "LICENSE", "NOTICE",
+FILES = {"lean-toolchain", "lake-manifest.json", "lakefile.toml", "LICENSE", "NOTICE", "UPSTREAM.txt",
          "ATTRIBUTION.md", "README.md", "proofspeed/original.txt", "proofspeed/change.diff",
          "proofspeed/state.json", "proofspeed/Check.lean", "proofspeed/declarations.json"}
 STABLE = ("name", "kind", "universes", "type_hash", "kernel_replayed", "private", "internal")
@@ -81,6 +81,16 @@ def counts(rows):
             "theorem_nodes": sum(r["value_nodes"] for r in proofs),
             "original_value_nodes": sum(r["original_value_nodes"] for r in entries),
             "value_nodes": sum(r["value_nodes"] for r in entries)}
+
+
+def credit(edition):
+    return (f"Upstream GRH source for the {edition} edition\n"
+            f"https://github.com/lsernau/grh-lean/tree/{PIN['rev']}/{edition}\n"
+            "The original proof is Levent Alpöge’s, with Claude.\n"
+            "Copyright 2026 Anthropic, PBC. See LICENSE, NOTICE and ATTRIBUTION.md.\n"
+            f"ProofSpeed changed four pullback proofs in {path(TARGET[edition])}.\n"
+            "See proofspeed/change.diff for the edits and proofspeed/original.txt for the original file.\n"
+            "The Lake source root was moved and the challenge template omitted.\n")
 
 
 def readme(edition, module):
@@ -157,6 +167,7 @@ def write_sources(before, after, home, edition, recipe, declarations):
     need(version == PIN["lean"] and lake["name"] == "GRH" and
          lake["defaultTargets"] == ["Lib", "New", "Main"], "changed Lake targets")
     (home / "README.md").write_text(readme(edition, target))
+    (home / "UPSTREAM.txt").write_text(credit(edition))
     meta = home / "proofspeed"
     meta.mkdir()
     rel = path(target)
@@ -176,6 +187,8 @@ def validate(record, before, after):
     need(record["protocol"] == spec and record["recipe"] == spec["recipe"] == spec["edition"] + "-lift"
          and record["edition"] == spec["edition"] and record["build_run"] == spec["rewrite"]["run"],
          "wrong complete library")
+    need(record["actual_interfaces_sha256"] == record_hash(after["interfaces"]["interfaces"]),
+         "archive inventory differs from observed structural changes")
     info = record["library"]
     graph = after["graph"]["tree"]
     counts = info["counts"]
@@ -246,7 +259,8 @@ def verify_archive(archive: Path, record):
     index = files["proofspeed/declarations.json"]
     need(digest(index) == info["map_sha256"] and counts(json.loads(index)) == info["counts"],
          "invalid complete declaration map")
-    need(files["proofspeed/Check.lean"] == client().encode() and
+    need(files["UPSTREAM.txt"] == credit(ed).encode() and files["proofspeed/change.diff"] and
+         files["proofspeed/Check.lean"] == client().encode() and
          digest(files["proofspeed/original.txt"]) == listing[TARGET[ed]]["sha256"] and
          files["lean-toolchain"].decode().strip() == "leanprover/lean4:v" + PIN["lean"] and
          tomllib.loads(files["lakefile.toml"].decode())["require"][0]["rev"] == PIN["mathlib"],
