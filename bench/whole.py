@@ -234,7 +234,7 @@ def launch(args):
     source, out = args.project.resolve(), args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     need(not any(out.iterdir()), "use a new output directory and --resume to read an old checkpoint")
-    need(not args.graph or args.kernel in ("lean4lean", "lean4lean-files"), "--graph accompanies --kernel lean4lean")
+    need(not args.graph or args.kernel in ("lean4lean", "lean4lean-files", "lean4lean-scan"), "--graph accompanies --kernel lean4lean")
     with tempfile.TemporaryDirectory(dir=out, ignore_cleanup_errors=True) as tmp:
         project = source if args.disposable else local_copy(source, Path(tmp))
         run(project, out, args.case, args.resume, keep=args.keep, replay=args.replay,
@@ -254,7 +254,7 @@ if __name__ == "__main__":
     cli.add_argument("--keep", action="store_true", help="save a whole build for fresh replay")
     modes = cli.add_mutually_exclusive_group()
     modes.add_argument("--replay", action="store_true", help="time a completed graph from --resume")
-    modes.add_argument("--kernel", choices=["nanoda", "lean4lean", "lean4lean-files"], help="independent graph check")
+    modes.add_argument("--kernel", choices=["nanoda", "lean4lean", "lean4lean-files", "lean4lean-scan"], help="independent graph check")
     modes.add_argument("--reference", type=Path, help="compare all interfaces with an original build")
     modes.add_argument("--pairs", type=Path, help="alternate fresh graph replays with an original build")
     modes.add_argument("--effects", type=Path, help="diagnose changed proof bodies with an original build")

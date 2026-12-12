@@ -19,10 +19,15 @@ on:
         type: string
         description: Original full build run ID for interfaces, pairs or diagnostics
         required: false
+      scan_part:
+        type: choice
+        description: Quarter of the sorted module list for a diagnostic scan only
+        options: ["0", "1", "2", "3"]
+        default: "2"
       phase:
         type: choice
         description: Build the project, replay its graph or use a separate kernel
-        options: [build, replay, nanoda, lean4lean, interfaces, pairs, effects, library, exports, lean4lean-files, checker-pairs]
+        options: [build, replay, nanoda, lean4lean, interfaces, pairs, effects, library, exports, lean4lean-files, checker-pairs, lean4lean-scan]
         default: build
 permissions:
   contents: read
@@ -40,6 +45,7 @@ jobs:
       EDITION: ${{ inputs.edition }}
       RECIPE: ${{ inputs.recipe }}
       PHASE: ${{ inputs.phase }}
+      PROOFSPEED_SCAN_PART: ${{ inputs.scan_part }}
       PROOFSPEED_PARTS: ${{ inputs.edition == 'grh' && '4' || '2' }}
       PROOFSPEED_PART: ${{ matrix.part }}
       PREVIOUS: ${{ inputs.previous }}
@@ -79,7 +85,7 @@ jobs:
             replay) extra+=(--replay) ;;
             interfaces) extra+=(--reference "$RUNNER_TEMP/reference") ;;
             pairs|effects|library|exports|checker-pairs) extra+=("--$PHASE" "$RUNNER_TEMP/reference") ;;
-            nanoda|lean4lean|lean4lean-files) extra+=(--kernel "$PHASE") ;;
+            nanoda|lean4lean|lean4lean-files|lean4lean-scan) extra+=(--kernel "$PHASE") ;;
             build) extra+=(--keep) ;;
           esac
           python3 bench/whole.py --disposable "$GRH_PROJECT" "$RUNNER_TEMP/observed" "$RECIPE" "${extra[@]}"
@@ -113,6 +119,7 @@ jobs:
             ${{ runner.temp }}/observed/interfaces.json
             ${{ runner.temp }}/observed/paired.json
             ${{ runner.temp }}/observed/effects.json
+            ${{ runner.temp }}/observed/diagnostic.json
             ${{ runner.temp }}/observed/declarations.json
             ${{ runner.temp }}/observed/library.json
             ${{ runner.temp }}/observed/exports.json

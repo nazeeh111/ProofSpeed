@@ -90,7 +90,8 @@ def check(project: Path, out, state, state_sha, kernel, *, graph=None):
     pinned = {**state, "state_sha256": state_sha}
     verify_build(pinned)
     target = RestoredProject(project, "Main", 18000, expected(state["edition"], state["recipe"]))
-    per_file = kernel == "lean4lean-files"
+    diagnose = kernel == "lean4lean-scan"
+    per_file = diagnose or kernel == "lean4lean-files"
     if per_file:
         kernel = "lean4lean"
     binary = tools(target, [kernel])[kernel]
@@ -114,7 +115,11 @@ def check(project: Path, out, state, state_sha, kernel, *, graph=None):
         if per_file:
             from bench.module_checks import run as individual
             record["objects"] = target.objects
-            individual(target, binary, local, record, out)
+            if diagnose:
+                from bench.checker_scan import scan
+                scan(target, binary, local, record, out)
+            else:
+                individual(target, binary, local, record, out)
             return
         modules, _, _ = plan(state["edition"])
         prefixes = sorted({name.split(".")[0] for name in modules})
