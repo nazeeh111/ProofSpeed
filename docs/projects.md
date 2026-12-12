@@ -54,6 +54,7 @@ source lengths answer different questions.
 
 | Comparison | Theorems | Original → emitted proof nodes | Original → emitted value nodes | Fewer axioms¹ | Release |
 | --- | ---: | ---: | ---: | ---: | --- |
+| [Readable · lift](../results/downstream/48965626689.json) | 54,308 | 88,749,503 → 88,752,337 | 93,474,569 → 93,477,403 | 0 | Pending |
 | [Compact · lift](../results/downstream/48965626960.json) | 43,426 | 89,870,075 → 89,872,854 | 96,856,964 → 96,859,743 | 0 | Pending |
 
 ¹ Count of local entries with a strict decrease in the transitive axiom

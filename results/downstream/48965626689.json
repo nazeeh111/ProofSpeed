@@ -1,0 +1,99 @@
+{
+  "actual_interfaces_sha256": "618bcf82468dd22e43c6f2494453ee7b99f4434a2078c85140da630d29b97d78",
+  "build_run": "48955618747",
+  "commit": "d917b84881e0a0565f3ee6f0a09dd866ecacb116",
+  "edition": "grh",
+  "library": {
+    "archive": "grh-full.tar.gz",
+    "archive_sha256": "48da47074d8042c99054762c80f8c12baa74fb9ab72655e1d6161ee613d0ce84",
+    "bytes": 10548183,
+    "client_sha256": "550a103f369c022ad0eb057cb3eb4cc8c59a65f662ea713350fcb3443abf4a25",
+    "counts": {
+      "axioms_removed": 0,
+      "changed": 13,
+      "declarations": 64741,
+      "modules": 803,
+      "original_theorem_nodes": 88749503,
+      "original_value_nodes": 93474569,
+      "replayed": 64714,
+      "theorem_nodes": 88752337,
+      "theorems": 54308,
+      "value_nodes": 93477403
+    },
+    "indexed": {
+      "original": {
+        "index_ns": 31979360447,
+        "kernel_ns": 1385442738292,
+        "process": {
+          "exit_code": 0,
+          "peak_rss_bytes": 10323394560,
+          "system_ns": 13865018000,
+          "user_ns": 1525339504000,
+          "wall_ns": 1545970464625
+        },
+        "scope_sha256": "e086d95ee947d0c05be2347acd23bb9281a510a6d8455819a5621d4d8ab70aa8"
+      },
+      "rewrite": {
+        "index_ns": 32110198456,
+        "kernel_ns": 1366240280864,
+        "process": {
+          "exit_code": 0,
+          "peak_rss_bytes": 9525194752,
+          "system_ns": 13267976000,
+          "user_ns": 1503074521000,
+          "wall_ns": 1524173026891
+        },
+        "scope_sha256": "f9d4005ec5d1916a1bd81aa0276a7b8e62ff7f3b890ad9915cef064265bb6553"
+      }
+    },
+    "map_sha256": "9357bf8171bf2a7b201de26f969c4e07a0403cd9d443ccc83902cfcf82abba8b",
+    "rolled_back": true,
+    "target_sha256": "1c767310258cf47c43c79d7c5cacc83aa9b4f537a394cf90920b388153c38a1c"
+  },
+  "local_rebuild": false,
+  "objects": {
+    "original": {
+      "bytes": 2364545088,
+      "modules": 803,
+      "parts": 803,
+      "parts_sha256": "ef2f68503705fe6c987a1d9991a5f84bd653de5ee88398501b3f4e1eda397ca6"
+    },
+    "rewrite": {
+      "bytes": 2364623872,
+      "modules": 803,
+      "parts": 803,
+      "parts_sha256": "5ac1f3715c45b2f6e35f534c00ce8425163383b824d693855b5c3299813f57af"
+    }
+  },
+  "probe_sha256": "85495d127fe78c650b5fbc23b9ca3785401426a3832b8dbc609526cb83f55b69",
+  "protocol": {
+    "edition": "grh",
+    "focus": [
+      "Lib.General.Geometry.DenseComplexPoints",
+      "Lib.General.Geometry.LineBundles",
+      "Lib.Shimura.ArcExtension",
+      "Lib.Shimura.Deformation.TangentBound",
+      "Lib.Shimura.IntegralModel.UniversalFamily",
+      "Lib.Shimura.ThetaGroup",
+      "Lib.Shimura.ThetaModuli.FamilyFromPoints",
+      "Lib.Shimura.ThetaModuli.ThetaFamilyRigidity"
+    ],
+    "interface_run": "48959959358",
+    "original": {
+      "graph_run": "48956984652",
+      "run": "48951708709",
+      "scope_sha256": "e086d95ee947d0c05be2347acd23bb9281a510a6d8455819a5621d4d8ab70aa8",
+      "state_sha256": "38366b02fd76a54840a6d11b43e3795ec75557437e69a37966c02d602b7a5681"
+    },
+    "recipe": "grh-lift",
+    "rewrite": {
+      "graph_run": "48959947648",
+      "run": "48955618747",
+      "scope_sha256": "f9d4005ec5d1916a1bd81aa0276a7b8e62ff7f3b890ad9915cef064265bb6553",
+      "state_sha256": "0bc0e39362ef08a380935ebd71bda5b5e1fd9528c6156fd62ccd0fab13e7a8e6"
+    },
+    "upstream": "72fead102f663d5c7a407964a13dc0cf9d977207"
+  },
+  "recipe": "grh-lift",
+  "source_run": "48965626689"
+}
