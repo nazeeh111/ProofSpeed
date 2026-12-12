@@ -226,14 +226,14 @@ def collect(run, folder):
     jobs = list(fetch(run, ROOT / ".work/records"))
     need(len(jobs) in (1, 2, 4), "unexpected job count")
     job, messages = jobs[0]
-    if len(jobs) == 4:
+    if len(jobs) == 4 and "checker-pairs" in messages:
         from bench.checker_pairs import join, restore as restore_checks
         need(all(item["ref"] == meta["head_sha"] for item, _ in jobs), "wrong paired job identity")
         pieces = [restore_checks(rows) for _, rows in jobs]
         need(all(item["name"].endswith(f"/ checker-pairs / part-{p['worker']['part']}")
                  for p, (item, _) in zip(pieces, jobs)), "different checker pair assignment")
         data = join(pieces)
-    elif len(jobs) == 2:
+    elif len(jobs) in (2, 4):
         from bench.module_checks import join, restore as restore_modules
         need(all(item["ref"] == meta["head_sha"] for item, _ in jobs), "wrong kernel job identity")
         pieces = [restore_modules(data) for _, data in jobs]

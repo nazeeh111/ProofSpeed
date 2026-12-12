@@ -33,13 +33,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(inputs.phase == 'checker-pairs' && '[0,1,2,3]' || inputs.phase == 'lean4lean-files' && '[0,1]' || '[0]') }}
+        part: ${{ fromJSON((inputs.phase == 'checker-pairs' || (inputs.phase == 'lean4lean-files' && inputs.edition == 'grh')) && '[0,1,2,3]' || inputs.phase == 'lean4lean-files' && '[0,1]' || '[0]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 355
     env:
       EDITION: ${{ inputs.edition }}
       RECIPE: ${{ inputs.recipe }}
       PHASE: ${{ inputs.phase }}
+      PROOFSPEED_PARTS: ${{ inputs.edition == 'grh' && '4' || '2' }}
       PROOFSPEED_PART: ${{ matrix.part }}
       PREVIOUS: ${{ inputs.previous }}
       REFERENCE: ${{ inputs.reference }}

@@ -1,4 +1,4 @@
-"""Fresh Lean4Lean process per module, with two disjoint runner assignments."""
+"""Fresh Lean4Lean process per module, with disjoint runner assignments."""
 from __future__ import annotations
 
 import os
@@ -16,9 +16,10 @@ PARTS = 2
 PAGE = 55
 
 
-def assignment(edition, part):
-    need(type(part) is int and 0 <= part < PARTS, "invalid module partition")
-    return sorted(plan(edition)[0])[part::PARTS]
+def assignment(edition, part, total=PARTS):
+    need(type(total) is int and total in (2, 4), "unsupported assignment count")
+    need(type(part) is int and 0 <= part < total, "invalid module partition")
+    return sorted(plan(edition)[0])[part::total]
 
 
 def verify_rows(rows, names, expected):
@@ -32,7 +33,7 @@ def verify_rows(rows, names, expected):
 
 def pages(record):
     summary = {k: v for k, v in record.items() if k != "processes"}
-    names = assignment(record["edition"], record["part"])
+    names = assignment(record["edition"], record["part"], record.get("partition_count", PARTS))
     need([row["module"] for row in record["processes"]] == names, "bad module order")
     packets = {"modules": {"digest": digest(record), "record": summary}}
     rows = [[row[k] for k in FIELDS] for row in record["processes"]]
@@ -44,7 +45,7 @@ def pages(record):
 def restore(messages):
     head = messages["modules"]
     record = dict(head["record"])
-    names = assignment(record["edition"], record["part"])
+    names = assignment(record["edition"], record["part"], record.get("partition_count", PARTS))
     values = [r for i in range((len(names)+PAGE-1)//PAGE) for r in messages[f"processes.{i}"]]
     record["processes"] = [{"module": n, **dict(zip(FIELDS, xs, strict=True))}
                            for n, xs in zip(names, values, strict=True)]
@@ -61,7 +62,9 @@ def aggregate(rows):
 
 def join(items):
     ordered = sorted(items, key=lambda r: r["part"])
-    need([r["part"] for r in ordered] == list(range(PARTS)), "incomplete Lean4Lean partitions")
+    need(bool(ordered), "no Lean4Lean partitions")
+    total = ordered[0].get("partition_count", PARTS)
+    need(total in (2, 4) and [r["part"] for r in ordered] == list(range(total)), "incomplete Lean4Lean partitions")
     def common(part):
         return {k: v for k, v in part.items() if k not in ("part", "job", "host", "processes")}
     result = common(ordered[0])
@@ -77,10 +80,11 @@ def validate(record, graph):
     need(record["kernel"] == "lean4lean" and record["scope"] == "per-module", "invalid kernel scope")
     expected = {m["module"]: m["replay_commands"] for m in graph["tree"]["modules"]}
     parts = record["partitions"]
-    need([p["part"] for p in parts] == list(range(PARTS)) and
-         len({p["job"] for p in parts}) == PARTS, "incomplete or repeated kernel jobs")
+    total = record.get("partition_count", PARTS)
+    need(total in (2, 4) and [p["part"] for p in parts] == list(range(total)) and
+         len({p["job"] for p in parts}) == total, "incomplete or repeated kernel jobs")
     for p in parts:
-        verify_rows(p["processes"], assignment(record["edition"], p["part"]), expected)
+        verify_rows(p["processes"], assignment(record["edition"], p["part"], total), expected)
     rows = [r for part in parts for r in part["processes"]]
     need(record["result"] == aggregate(rows), "incorrect process sum or memory maximum")
 
@@ -90,14 +94,19 @@ def run(target, binary, graph, record, out):
     need(len(checker_groups(modules)) == len(modules), "overlapping module name prefixes")
     expected = {m["module"]: m["replay_commands"] for m in modules}
     record["scope"] = "per-module"
-    parts = [int(os.environ["PROOFSPEED_PART"])] if "PROOFSPEED_PART" in os.environ else range(PARTS)
+    total = int(os.environ.get("PROOFSPEED_PARTS", PARTS))
+    need(total in (2, 4), "unknown number of module workers")
+    record["partition_count"] = total
+    parts = [int(os.environ["PROOFSPEED_PART"])] if "PROOFSPEED_PART" in os.environ else range(total)
     saved = []
     for part in parts:
         data = {**record, "part": part, "job": f"part-{part}",
                 "host": {"system": platform.system(), "machine": platform.machine(),
                          "cpu_count": os.cpu_count()}, "processes": []}
-        names = assignment(record["edition"], part)
+        names = assignment(record["edition"], part, total)
         for i, name in enumerate(names):
+            if total == 4 and i % 50 == 0 and "PROOFSPEED_PART" in os.environ:
+                notice(f"progress.{i}", {"part": part, "completed": i, "next": name})
             try:
                 output, cost = target.run("lean4lean", [binary, "--verbose", name])
                 info = local_receipt(output, [name], expected[name])
@@ -111,7 +120,7 @@ def run(target, binary, graph, record, out):
         save(out / f"modules-{part}.json", data)
         saved.append(data)
     target.check_stable()
-    if len(saved) == PARTS:
+    if len(saved) == total:
         result = join(saved)
         validate(result, graph)
         save(out / "independent.json", result)

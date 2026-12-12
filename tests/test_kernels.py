@@ -64,6 +64,11 @@ class Lean4LeanPrefixes(unittest.TestCase):
 
 class ProcessSeries(unittest.TestCase):
     def test_exact_partition_and_peaks(self):
+        for total in [2, 4]:
+            with self.subTest(workers=total):
+                self.check_partition(total)
+
+    def check_partition(self, total):
         import json
         from bench.graph import BASE
         from bench.module_checks import assignment, join, pages, restore, validate as verify_series
@@ -72,15 +77,17 @@ class ProcessSeries(unittest.TestCase):
         graph = read(BASE / "48956984652.json")
         commands = {r["module"]: r["replay_commands"] for r in graph["tree"]["modules"]}
         pieces = []
-        for part in [0, 1]:
-            names = assignment("grh", part)
+        for part in range(total):
+            names = assignment("grh", part, total)
             rows = [{"module": n, "declarations": commands[n], "wall_ns": 92202315678,
                      "peak_rss_bytes": 15506445252 + i, "user_ns": 84133473321,
                      "system_ns": 1700550000, "exit_code": 0} for i, n in enumerate(names)]
             piece = {"part": part, "kernel": "lean4lean", "scope": "per-module", "job": f"part-{part}",
                      "processes": rows, "host": {}, "edition": "grh", "binary_sha256": "a"*64}
+            if total == 4:
+                piece["partition_count"] = total
             packets = pages(piece)
-            self.assertLessEqual(len(packets), 10)
+            self.assertLessEqual(len(packets) + (5 if total == 4 else 0), 10)
             for data in packets.values():
                 self.assertLess(len(json.dumps(data, separators=(",", ":")).encode()), 4000)
             self.assertEqual(restore(packets), piece)
@@ -90,7 +97,7 @@ class ProcessSeries(unittest.TestCase):
             pieces.append(piece)
         complete = join(pieces)
         verify_series(complete, graph)
-        self.assertEqual(complete["result"]["peak_rss_bytes"], 15506445252 + 401)
+        self.assertEqual(complete["result"]["peak_rss_bytes"], 15506445252 + (802 // total))
         self.assertEqual(complete["result"]["wall_ns"], 92202315678 * 803)
         with self.assertRaises(Rejected):
             join(pieces[:1])
