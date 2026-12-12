@@ -17,6 +17,7 @@ import tarfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.cases import ROOT
 from bench.recheck import require
+from bench.evidence import distribution
 from proofspeed_cli import __version__
 from proofspeed_cli.run import digest, read, save, sha
 
@@ -113,7 +114,7 @@ def build(out, work):
         archive(ref, paths, out / arc_name(name))
     for name in PROOFS:
         case = ROOT / "checked" / name.capitalize()
-        report = read(case / "proofspeed/report.json")
+        report = distribution(name, case)
         require(report["performance_evidence"]["case"] == name and
                 report["verification"]["candidate"][0]["export"]["sha256"] == replay[name]["export_sha256"],
                 "export disagrees with published checks")

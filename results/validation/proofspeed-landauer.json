@@ -1,0 +1,459 @@
+{
+  "data": {
+    "blocks": {
+      "original": {
+        "measurements": [
+          {
+            "export": {
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "bytes": 6866865,
+              "declaration_count": 2158,
+              "exit_code": 0,
+              "format": "3.1.0",
+              "peak_rss_bytes": 768090112,
+              "sha256": "9c664025257a8576dcb34aa1be66a79a8433a764a57235c6d0554f453c11cee5",
+              "system_ns": 197944000,
+              "theorem_count": 1003,
+              "user_ns": 412954000,
+              "wall_ns": 610688700
+            },
+            "lean": {
+              "count": 28,
+              "exit_code": 0,
+              "import_ns": 75544612,
+              "kernel_allocations": 99306,
+              "kernel_ns": 10605405,
+              "peak_rss_bytes": 453857280,
+              "read_ns": 68591,
+              "replayed": 27,
+              "system_ns": 84964000,
+              "user_ns": 95053000,
+              "wall_ns": 179586719
+            },
+            "lean4lean": {
+              "accepted": true,
+              "declarations": 27,
+              "exit_code": 0,
+              "peak_rss_bytes": 442155008,
+              "system_ns": 361489000,
+              "user_ns": 153430000,
+              "wall_ns": 515410229
+            },
+            "leanchecker": {
+              "accepted": true,
+              "exit_code": 0,
+              "peak_rss_bytes": 130662400,
+              "system_ns": 13996000,
+              "user_ns": 575846000,
+              "wall_ns": 590014825
+            },
+            "nanoda": {
+              "accepted": true,
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "declarations": 2158,
+              "exit_code": 0,
+              "peak_rss_bytes": 26202112,
+              "pretty_printer_errors": 0,
+              "system_ns": 15031000,
+              "user_ns": 267560000,
+              "wall_ns": 282963203
+            },
+            "position": 1,
+            "round": 1
+          },
+          {
+            "export": {
+              "bytes": 6866865,
+              "exit_code": 0,
+              "peak_rss_bytes": 767942656,
+              "sha256": "9c664025257a8576dcb34aa1be66a79a8433a764a57235c6d0554f453c11cee5",
+              "system_ns": 208018000,
+              "user_ns": 393057000,
+              "wall_ns": 602693609
+            },
+            "lean": {
+              "count": 28,
+              "exit_code": 0,
+              "import_ns": 75321452,
+              "kernel_allocations": 99306,
+              "kernel_ns": 10327975,
+              "peak_rss_bytes": 457506816,
+              "read_ns": 63454,
+              "replayed": 27,
+              "system_ns": 81418000,
+              "user_ns": 93646000,
+              "wall_ns": 174908614
+            },
+            "lean4lean": {
+              "accepted": true,
+              "declarations": 27,
+              "exit_code": 0,
+              "peak_rss_bytes": 442363904,
+              "system_ns": 352203000,
+              "user_ns": 159280000,
+              "wall_ns": 511277069
+            },
+            "leanchecker": {
+              "accepted": true,
+              "exit_code": 0,
+              "peak_rss_bytes": 130666496,
+              "system_ns": 10997000,
+              "user_ns": 574853000,
+              "wall_ns": 586050432
+            },
+            "nanoda": {
+              "accepted": true,
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "declarations": 2158,
+              "exit_code": 0,
+              "peak_rss_bytes": 26202112,
+              "pretty_printer_errors": 0,
+              "system_ns": 14004000,
+              "user_ns": 268077000,
+              "wall_ns": 282638614
+            },
+            "position": 1,
+            "round": 2
+          },
+          {
+            "export": {
+              "bytes": 6866865,
+              "exit_code": 0,
+              "peak_rss_bytes": 768012288,
+              "sha256": "9c664025257a8576dcb34aa1be66a79a8433a764a57235c6d0554f453c11cee5",
+              "system_ns": 202302000,
+              "user_ns": 389656000,
+              "wall_ns": 591614425
+            },
+            "lean": {
+              "count": 28,
+              "exit_code": 0,
+              "import_ns": 75360551,
+              "kernel_allocations": 99306,
+              "kernel_ns": 10323309,
+              "peak_rss_bytes": 458592256,
+              "read_ns": 66748,
+              "replayed": 27,
+              "system_ns": 82445000,
+              "user_ns": 88891000,
+              "wall_ns": 170790445
+            },
+            "lean4lean": {
+              "accepted": true,
+              "declarations": 27,
+              "exit_code": 0,
+              "peak_rss_bytes": 441593856,
+              "system_ns": 358812000,
+              "user_ns": 146163000,
+              "wall_ns": 504785106
+            },
+            "leanchecker": {
+              "accepted": true,
+              "exit_code": 0,
+              "peak_rss_bytes": 130654208,
+              "system_ns": 15012000,
+              "user_ns": 577484000,
+              "wall_ns": 592686530
+            },
+            "nanoda": {
+              "accepted": true,
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "declarations": 2158,
+              "exit_code": 0,
+              "peak_rss_bytes": 26202112,
+              "pretty_printer_errors": 0,
+              "system_ns": 17004000,
+              "user_ns": 264074000,
+              "wall_ns": 281902944
+            },
+            "position": 1,
+            "round": 3
+          },
+          {
+            "export": {
+              "bytes": 6866865,
+              "exit_code": 0,
+              "peak_rss_bytes": 768000000,
+              "sha256": "9c664025257a8576dcb34aa1be66a79a8433a764a57235c6d0554f453c11cee5",
+              "system_ns": 196181000,
+              "user_ns": 414623000,
+              "wall_ns": 610547156
+            },
+            "lean": {
+              "count": 28,
+              "exit_code": 0,
+              "import_ns": 76044532,
+              "kernel_allocations": 99306,
+              "kernel_ns": 10292676,
+              "peak_rss_bytes": 456388608,
+              "read_ns": 65908,
+              "replayed": 27,
+              "system_ns": 87367000,
+              "user_ns": 86095000,
+              "wall_ns": 173865867
+            },
+            "lean4lean": {
+              "accepted": true,
+              "declarations": 27,
+              "exit_code": 0,
+              "peak_rss_bytes": 442310656,
+              "system_ns": 365004000,
+              "user_ns": 136144000,
+              "wall_ns": 501333265
+            },
+            "leanchecker": {
+              "accepted": true,
+              "exit_code": 0,
+              "peak_rss_bytes": 130748416,
+              "system_ns": 14013000,
+              "user_ns": 574567000,
+              "wall_ns": 588742922
+            },
+            "nanoda": {
+              "accepted": true,
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "declarations": 2158,
+              "exit_code": 0,
+              "peak_rss_bytes": 26202112,
+              "pretty_printer_errors": 0,
+              "system_ns": 13028000,
+              "user_ns": 271595000,
+              "wall_ns": 284983106
+            },
+            "position": 1,
+            "round": 4
+          },
+          {
+            "export": {
+              "bytes": 6866865,
+              "exit_code": 0,
+              "peak_rss_bytes": 768069632,
+              "sha256": "9c664025257a8576dcb34aa1be66a79a8433a764a57235c6d0554f453c11cee5",
+              "system_ns": 201902000,
+              "user_ns": 403874000,
+              "wall_ns": 605789173
+            },
+            "lean": {
+              "count": 28,
+              "exit_code": 0,
+              "import_ns": 74667196,
+              "kernel_allocations": 99306,
+              "kernel_ns": 10420623,
+              "peak_rss_bytes": 457924608,
+              "read_ns": 65998,
+              "replayed": 27,
+              "system_ns": 81932000,
+              "user_ns": 90686000,
+              "wall_ns": 172192715
+            },
+            "lean4lean": {
+              "accepted": true,
+              "declarations": 27,
+              "exit_code": 0,
+              "peak_rss_bytes": 442019840,
+              "system_ns": 369509000,
+              "user_ns": 135002000,
+              "wall_ns": 504215697
+            },
+            "leanchecker": {
+              "accepted": true,
+              "exit_code": 0,
+              "peak_rss_bytes": 130637824,
+              "system_ns": 15000000,
+              "user_ns": 576022000,
+              "wall_ns": 591199296
+            },
+            "nanoda": {
+              "accepted": true,
+              "axioms": [
+                "Classical.choice",
+                "Quot.sound",
+                "propext"
+              ],
+              "declarations": 2158,
+              "exit_code": 0,
+              "peak_rss_bytes": 26202112,
+              "pretty_printer_errors": 0,
+              "system_ns": 13019000,
+              "user_ns": 269399000,
+              "wall_ns": 282749904
+            },
+            "position": 1,
+            "round": 5
+          }
+        ],
+        "sha256": "7946745fe8fa58869576a764114e8fbf97f3c2b01d8310f07bf9e5a375da6a0f"
+      }
+    },
+    "decision": {
+      "accepted": false,
+      "affected_count": 0,
+      "case": "landauer",
+      "changed": [],
+      "changed_count": 0,
+      "edit_count": 0,
+      "failure": null,
+      "measurement_sha256": "3d8f588f7993671f84710340dac5cb63b6c5d0e443933b7a8c00ff773774d963",
+      "original": {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "closure_count": 2088,
+        "compile": {
+          "exit_code": 0,
+          "peak_rss_bytes": 503902208,
+          "system_ns": 71378000,
+          "user_ns": 191011000,
+          "wall_ns": 260908299
+        },
+        "consumer": {
+          "process": {
+            "exit_code": 0,
+            "peak_rss_bytes": 483266560,
+            "system_ns": 78299000,
+            "user_ns": 90345000,
+            "wall_ns": 168768309
+          },
+          "sha256": "00e3f8deb843517aaec9b22d2fef015b575ab7cce85ad2fbd470d5bd9d482088"
+        },
+        "declarations": 28,
+        "frontend": {
+          "elaboration_ns": 116449491,
+          "header_ns": 1003521,
+          "load_ns": 103977572,
+          "process": {
+            "exit_code": 0,
+            "peak_rss_bytes": 501538816,
+            "system_ns": 91329000,
+            "user_ns": 236907000,
+            "wall_ns": 324300181
+          }
+        },
+        "source": {
+          "bytes": 4675,
+          "lines": 122,
+          "olean_bytes": 143064,
+          "sha256": "975ae33d21f4e1fdca1d329a4c3f02494ba2ce271e994c6b5dc49e99b2efb41b"
+        },
+        "theorem_nodes": 3449,
+        "theorems": 19,
+        "type_nodes": 772,
+        "unfolds": 2109,
+        "value_nodes": 3792
+      },
+      "output_sha256": "975ae33d21f4e1fdca1d329a4c3f02494ba2ce271e994c6b5dc49e99b2efb41b",
+      "plan": null,
+      "proposals": 0,
+      "reasons": [
+        "no applicable proof-body rewrite"
+      ],
+      "search": {
+        "matches": 0,
+        "process": {
+          "exit_code": 0,
+          "peak_rss_bytes": 498106368,
+          "system_ns": 85815000,
+          "user_ns": 371202000,
+          "wall_ns": 454189151
+        },
+        "sites": 7
+      }
+    },
+    "environment": {
+      "cache": {
+        "checkpoint": "not used for acceptance",
+        "imports": "prebuilt",
+        "page_cache": "uncontrolled",
+        "process": "fresh",
+        "threads": 1
+      },
+      "case": "landauer",
+      "commit": "d958d0b22abf875ba6ff612ceec3a2a93df8f70a",
+      "engine_sha256": {
+        "lean4lean": "acbcb1573597b5b14adcd1c61ac77f7e58dde750de5a684768b426260f1509fb",
+        "leanchecker": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+        "nanoda": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8"
+      },
+      "host": {
+        "cpu_count": 4,
+        "machine": "x86_64",
+        "python": "3.12.3",
+        "system": "Linux"
+      },
+      "input": {
+        "adapter": "standalone",
+        "license": "MIT",
+        "module": "PhysProofSoC.LandauerTile",
+        "repo": "mischa-thisness/physproof-system",
+        "rev": "5d8c7ba274bd4877c326615eb013c3ac647444c2",
+        "sha256": "975ae33d21f4e1fdca1d329a4c3f02494ba2ce271e994c6b5dc49e99b2efb41b",
+        "source": "silicon/PhysProofSoC/LandauerTile.lean",
+        "upstream_lean": "4.36.0"
+      },
+      "kernel": "7.0.0-1020-azure",
+      "lean": "4.36.0",
+      "measurement_sha256": "fb24b95d7803cef004d11ef2e19ecaeeb12b53b72081039417779cb6e37a6aea",
+      "module": "PhysProofSoC.LandauerTile",
+      "pins": {
+        "lake-manifest.json": "6a660140e3a4b3f30301e84f6d823b6c3078cf514eb24d73d296d1b169f60bdc",
+        "lakefile.toml": "d8f0c2fb8e7f6f00d39424246f172e3c61c28c624815867541bb6e6c3605a21f",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      },
+      "proofspeed": "0.1.0",
+      "schema": 1,
+      "workflow_run": "48940705036"
+    },
+    "package_check": {
+      "axioms": [
+        "'PhysProofSoC.LandauerTile.bitErasures_le_64' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "build": {
+        "exit_code": 0,
+        "peak_rss_bytes": 513871872,
+        "system_ns": 97646000,
+        "user_ns": 242522000,
+        "wall_ns": 337034439
+      },
+      "import": {
+        "exit_code": 0,
+        "peak_rss_bytes": 485203968,
+        "system_ns": 88274000,
+        "user_ns": 121312000,
+        "wall_ns": 208419304
+      },
+      "measurement_sha256": "5addc5b4bb4c5ec98895cbc0d686303da0126ffcaf86eff985c97fb4676c6fe7"
+    }
+  },
+  "job": {
+    "conclusion": "success",
+    "id": 150532854186,
+    "name": "proofspeed-landauer",
+    "ref": "c1f978b5527eb889f9c588947f2b1bcd0555330d"
+  },
+  "reader_run": 48943188315,
+  "repository": "nazeeh111/ProofSpeed",
+  "schema": 1,
+  "source_run": 48940705036
+}

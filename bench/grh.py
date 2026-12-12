@@ -10,7 +10,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from proofspeed_cli.check import independent, public_roots, tools, validate_log
+from proofspeed_cli.check import independent, lean4lean_count, public_roots, tools
 from proofspeed_cli.compiler import describe, inspect_source
 from proofspeed_cli.optimize import proposals
 from proofspeed_cli.project import Project
@@ -86,7 +86,7 @@ def measure(project, out, repeats, full_export):
                 def other_kernel():
                     path = tools(p, ["lean4lean"])["lean4lean"]
                     log, cost = p.run("lean4lean", [path, module], env=build.env)
-                    return {**cost, "checked": validate_log("lean4lean", log),
+                    return {**cost, "checked": lean4lean_count(log, sample.get("lean", {})),
                             "sha256": sha(path)}
 
                 phase("lean", replay, sample)

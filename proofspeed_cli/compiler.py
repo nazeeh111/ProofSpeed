@@ -9,7 +9,7 @@ import tempfile
 import time
 
 from . import __version__
-from .check import check_changed_export, paired, public_roots, regression, tools
+from .check import check_changed_export, paired, public_roots, regression, required_checkers, tools
 from .optimize import affected, annotate, apply, check_hint_ranges, hinted, proposals
 from .package import emit
 from .project import Project, path_entry
@@ -145,9 +145,7 @@ def build_package(project: Project, destination: Path, work: Path, *, engines,
         else:
             try:
                 print(f"Testing {len(edits)} rewrites in {len(report['affected'])} declarations", flush=True)
-                if not {"lean4lean", "nanoda"}.intersection(engines):
-                    raise Rejected("checker", "an independent implementation is required")
-                paths = tools(project, engines)
+                paths = tools(project, required_checkers(engines))
                 report["checkers"] = {n: sha(p) for n, p in paths.items()}
                 edits, result, report["plan"] = plan(project, data, original, profile, edits, run)
                 report["edits"] = [asdict(edit) for edit in edits]
@@ -179,18 +177,37 @@ def build_package(project: Project, destination: Path, work: Path, *, engines,
                 report["reasons"].append(f"{exc.stage} rejected the candidate")
                 report["failure"] = {"stage": exc.stage, "metrics": exc.metrics}
                 print(str(exc), flush=True)
+        publish(project, report, data, candidate, destination,
+                built if report["accepted"] else original, original, consumer, journal)
+    return report
+
+
+def publish(project, report, data, candidate, destination, selected, original, consumer, journal):
+    """A journal may report acceptance only after the checked package is published."""
+    def checkpoint(state):
+        pending = {**report, "accepted": False, "publication": state}
+        pending["declarations"] = declaration_map(pending)
+        save(journal, pending)
+
+    checkpoint("staging")
+    try:
         report["declarations"] = declaration_map(report)
-        save(journal, report)
-        output = candidate if report["accepted"] else data
         try:
-            emit(project, report, data, output, destination, built if report["accepted"] else original, consumer)
+            output = candidate if report["accepted"] else data
+            emit(project, report, data, output, destination, selected, consumer)
         except Rejected as exc:
             if not report["accepted"]:
                 raise
             report["accepted"] = False
             report["reasons"].append(f"{exc.stage} failed while verifying the emitted package")
             report["declarations"] = declaration_map(report)
+            checkpoint("fallback")
             print(str(exc), flush=True)
             emit(project, report, data, data, destination, original, consumer)
-        save(journal, report)
-    return report
+    except BaseException as exc:
+        report["accepted"] = False
+        report.pop("staged", None)
+        report["reasons"].append(f"publication failed ({getattr(exc, 'stage', type(exc).__name__)})")
+        checkpoint("failed")
+        raise
+    save(journal, {**report, "publication": "published"})

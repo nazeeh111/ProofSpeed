@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 import tempfile
 
-from .check import public_roots, sample, tools
+from .check import public_roots, required_checkers, sample, tools
 from .package import package_files
 from .project import Build, Project, module_path, safe_file
 from .run import Rejected, read, sha
@@ -43,8 +43,7 @@ def write_export(file, target):
 def verify(project: Project, package: Path, work: Path, engines,
            consumer: Path | None = None, export: Path | None = None):
     """Require a caller-supplied reference. Never treat a packaged backup as authority."""
-    if not {"lean4lean", "nanoda"}.intersection(engines):
-        raise Rejected("checker", "an independent implementation is required")
+    engines = required_checkers(engines)
     root = package.resolve()
     path = Path("proofspeed/state.json")
     state = read(safe_file(root, path))

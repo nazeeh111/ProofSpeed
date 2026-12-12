@@ -15,7 +15,8 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.cases import CASES, HERE, attribute, prepare
 from bench.compare import ENGINES
-from proofspeed_cli.check import check_changed_export, paired, public_roots, regression, tools
+from bench.evidence import development
+from proofspeed_cli.check import check_changed_export, paired, public_roots, tools
 from proofspeed_cli.compiler import declaration_map, describe, inspect_source
 from proofspeed_cli.optimize import Edit, apply
 from proofspeed_cli.package import emit
@@ -28,17 +29,7 @@ def reproduce(case, record, out, work, checkout=None):
     data = doc["data"]
     decision = data["decision"]
     env = data["environment"]
-    if (env["case"] != case or env["input"] != CASES[case] or not decision["accepted"]
-            or decision["reasons"] or not data["package_check"]):
-        raise Rejected("evidence", "case does not have a checked acceptance")
-    samples = {n: data["blocks"][n]["measurements"] for n in ["original", "candidate"]}
-    check_changed_export(samples)
-    if len(samples["original"]) < 3 or regression(samples["original"], samples["candidate"]):
-        raise Rejected("evidence", "recorded performance does not clear the gate")
-    for rows in samples.values():
-        for row in rows:
-            if any(not row[k]["accepted"] for k in ENGINES):
-                raise Rejected("evidence", "incomplete checker record")
+    development(case, doc)
     work.mkdir(parents=True, exist_ok=True)
     root, upstream = prepare(case, work, checkout)
     module = CASES[case]["module"]

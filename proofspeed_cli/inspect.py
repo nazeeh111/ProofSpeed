@@ -9,7 +9,7 @@ from .check import paired, public_roots, tools
 from .compiler import describe, profile
 from .package import package_files
 from .project import Build, Project
-from .run import Rejected, save, sha
+from .run import Rejected, save, sha, write_report
 
 
 def measure_original(project: Project, data, work, engines, repeat):
@@ -84,6 +84,11 @@ def explanations(data, *, name=None, top=8, part="original", source=None):
             span = row["span"]
             excerpt = raw[span["body_start"]:span["body_end"]].decode()
             lines.append("  " + excerpt[:320].replace("\n", "\n  ") + ("…" if len(excerpt) > 320 else ""))
+            sites = [(t["tactic"], 1 + raw.count(b"\n", 0, t["start"]))
+                     for t in span.get("tactics", []) if span["body_start"] <= t["start"] < span["body_end"]]
+            if sites:
+                names = ", ".join(f"{kind} L{line}" for kind, line in sites[:top])
+                lines.append("  Parsed tactics  " + names + ("…" if len(sites) > top else ""))
         if diag:
             lines.append(f"  Diagnostic recheck  {diag['allocations']:,} allocations  "
                          f"{diag['unfolds']:,} unfolds")
@@ -123,7 +128,7 @@ def survey(project, work, dest, *, fresh=False):
             record = {"failed": exc.stage, "metrics": exc.metrics}
             print(f"{name}  rejected by {exc.stage}", flush=True)
         result["modules"][name] = record
-        save(dest, result)
+        write_report(dest, "survey", result)
     result["complete"] = not any("failed" in r for r in result["modules"].values())
-    save(dest, result)
+    write_report(dest, "survey", result)
     return result

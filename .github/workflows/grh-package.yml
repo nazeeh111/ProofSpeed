@@ -1,0 +1,35 @@
+name: Rebuild a measured GRH package
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        type: choice
+        description: An accepted module with a recorded gate
+        options: [grh-compact-geometry, grh-pullbacks, grh-compact-pullbacks]
+        default: grh-compact-geometry
+permissions:
+  contents: read
+jobs:
+  recheck:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      PACKAGE: ${{ inputs.package }}
+      LEAN_NUM_THREADS: "3"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install pinned tools and fetch the precise edition
+        run: bench/grh-tools.sh "$PACKAGE"
+      - name: Rebuild measured source and check the contract and closure
+        run: |
+          ulimit -s unlimited
+          python3 bench/geometry/rebuild.py "$PACKAGE" "$GRH_PROJECT" "$RUNNER_TEMP/checked"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ inputs.package }}
+          path: |
+            ${{ runner.temp }}/checked/*.tar.gz
+            ${{ runner.temp }}/checked/verification.json
+          if-no-files-found: error

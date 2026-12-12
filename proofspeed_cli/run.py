@@ -110,3 +110,21 @@ def last_json(stage: str, text: str) -> dict:
         return data
     except (ValueError, IndexError) as exc:
         raise Rejected(stage, "missing structured result") from exc
+
+
+def report_target(path: Path, kind: str):
+    """Allow a new report or an earlier output of the same CLI command."""
+    if path.is_symlink() or path.exists() and not path.is_file():
+        raise Rejected("output", "report path must be a regular file")
+    if path.exists():
+        try:
+            prior = read(path)
+        except (ValueError, OSError):
+            prior = None
+        if not isinstance(prior, dict) or prior.get("proofspeed_report") != kind:
+            raise Rejected("output", "refusing to replace an existing input or unrelated report")
+
+
+def write_report(path: Path, kind: str, data):
+    report_target(path, kind)
+    save(path, {**data, "proofspeed_report": kind})

@@ -13,6 +13,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.cases import CASES, HERE, ROOT, prepare
 from bench.compare import ENGINES
+from bench.evidence import distribution
 from proofspeed_cli.check import nanoda_config, nanoda_receipt, validate_log, verify_export
 from proofspeed_cli.package import rollback
 from proofspeed_cli.run import digest, read, save, sha
@@ -34,9 +35,8 @@ def verify_one(case, work, checkout, assets=None):
     module = CASES[case]["module"]
     library = ROOT / "checked" / case.capitalize()
     package = library / "proofspeed"
-    state, report = read(package / "state.json"), read(package / "report.json")
+    state, report = read(package / "state.json"), distribution(case, library)
     evidence = ROOT / "results/recheck" / f"proofspeed-{case}.json"
-    require(report["performance_evidence"]["sha256"] == sha(evidence), "wrong evidence file")
     print(f"Verifying {module} against pinned source", flush=True)
     receipt = work / (case + "-receipt.json")
     closure = work / (case + ".ndjson.gz")
@@ -60,7 +60,8 @@ def verify_one(case, work, checkout, assets=None):
     with gzip.open(assets / closure.name if assets else closure, "rb") as f, raw.open("xb") as output:
         shutil.copyfileobj(f, output)
     meta = verify_export(raw, roots, data["lean"])
-    require(meta["sha256"] == data["checks"]["export"]["sha256"] == object_sha,
+    require(meta["sha256"] == data["checks"]["export"]["sha256"] ==
+            report["verification"]["candidate"][0]["export"]["sha256"],
             "downloaded closure differs from the rebuilt export")
     config = work / (case + "-nanoda.json")
     save(config, nanoda_config(raw))

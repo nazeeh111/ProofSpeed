@@ -10,7 +10,7 @@ from .inspect import explanations, measure_original, measurements_text, survey
 from .package import rollback
 from .project import Project, path_entry
 from .verify import verify
-from .run import Rejected, read, save
+from .run import Rejected, read, report_target, write_report
 
 
 def positive(s):
@@ -79,9 +79,12 @@ def main(argv=None):
             return 0
         work = (args.work or args.project / ".proofspeed").resolve()
         path_entry(work)
+        if args.command in {"survey", "profile", "verify"}:
+            target = args.json or (work / "survey.json" if args.command == "survey" else None)
+            if target:
+                report_target(target, args.command)
         project = Project(args.project, args.module, args.timeout)
         if args.command == "survey":
-            target = args.json or work / "survey.json"
             report = survey(project, work, target, fresh=args.fresh)
             print(f"Index written to {target}")
             return 0 if report["complete"] else 1
@@ -91,7 +94,7 @@ def main(argv=None):
             data = verify(project, args.package, work, args.engine or ["nanoda", "leanchecker"],
                           args.check, args.export)
             if args.json:
-                save(args.json, data)
+                write_report(args.json, args.command, data)
             print(f"Verified {args.module} with {len(data['axioms'])} public theorem roots")
             for name, axioms in data["axioms"].items():
                 print(f"  {name}  {', '.join(axioms) or 'axiom-free'}")
@@ -106,7 +109,7 @@ def main(argv=None):
                 data["measurements"] = measure_original(project, data, work, args.engine, args.repeat)
                 print(measurements_text(data["measurements"]))
             if args.json:
-                save(args.json, data)
+                write_report(args.json, args.command, data)
             return 0
         if args.hints and (args.only or args.passes):
             raise Rejected("hints", "--hints selects whole proofs and cannot be combined with --pass or --only")

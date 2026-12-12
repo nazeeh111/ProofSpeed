@@ -16,16 +16,18 @@ FOUNDATIONS = ["Classical.choice", "Quot.sound", "propext"]
 def validate_log(engine: str, text: str) -> int:
     # Require an explicit success receipt in addition to a zero process status.
     if re.search(r"found a problem|incompatible header|panicked|uncaught exception|"
-                 r"failed to|^error:", text, re.I | re.M):
+                 r"failed to|^error:|pretty printer errors?|skipp(?:ed|ing) exported", text, re.I | re.M):
         raise Rejected(engine, text[-1000:])
     patterns = {
         "lean4lean": r"^checked ([1-9]\d*) declarations\s*$",
         "nanoda": r"^Checked ([1-9]\d*) declarations with no errors\s*$",
         "leanchecker": r"^Lean default kernel accepts the solution\s*$",
     }
-    hit = re.search(patterns[engine], text, re.M | re.I)
-    if not hit:
+    hits = list(re.finditer(patterns[engine], text, re.M | re.I))
+    if len(hits) != 1 or (engine in {"nanoda", "lean4lean"} and
+                          len(re.findall(r"^checked\b", text, re.M | re.I)) != 1):
         raise Rejected(engine, f"no positive checker receipt in {text[-600:]!r}")
+    hit = hits[0]
     return int(hit[1]) if hit.groups() else 1
 
 
@@ -88,6 +90,13 @@ def _export_metadata(path, roots, version):
             "axioms": sorted(axioms), "roots": roots}
 
 
+def required_checkers(requested):
+    """Every distributed export must go through a checker that reads those bytes."""
+    if not {"nanoda", "lean4lean"}.intersection(requested):
+        raise Rejected("checker", "an independent implementation is required")
+    return list(requested) if {"nanoda", "leanchecker"}.intersection(requested) else [*requested, "leanchecker"]
+
+
 def tools(project: Project, requested: list[str]):
     paths = {}
     for name in requested:
@@ -118,8 +127,16 @@ def nanoda_receipt(text, metadata):
     return {"declarations": count, "axioms": axioms, "pretty_printer_errors": 0}
 
 
+def lean4lean_count(text, kernel):
+    actual = validate_log("lean4lean", text)
+    expected = kernel.get("replay_commands")
+    if not expected or actual != expected:
+        raise Rejected("lean4lean", f"expected {expected} kernel declarations, checked {actual}")
+    return actual
+
+
 def independent(project: Project, build: Build, roots: list[str],
-                paths: dict, *, validate=True) -> dict:
+                paths: dict, *, validate=True, kernel=None) -> dict:
     if not roots:
         raise Rejected("export", "no public theorem roots")
     receipt = {}
@@ -137,7 +154,8 @@ def independent(project: Project, build: Build, roots: list[str],
         args = {"lean4lean": [path, project.module], "leanchecker": [path, "--from-export", export],
                 "nanoda": [path, config]}[name]
         text, cost = project.run(name, args, env=build.env)
-        result = validate_log(name, text)
+        result = (lean4lean_count(text, kernel or {}) if name == "lean4lean"
+                  else validate_log(name, text))
         if name != "leanchecker":
             cost["declarations"] = result
             if result < len(roots):
@@ -151,7 +169,7 @@ def independent(project: Project, build: Build, roots: list[str],
 
 def sample(project, build, roots, paths, *, validate):
     kernel, cost = project.json("replay", [project.probe, "replay", build.olean], env=build.env)
-    return {"lean": {**cost, **kernel}, **independent(project, build, roots, paths, validate=validate)}
+    return {"lean": {**cost, **kernel}, **independent(project, build, roots, paths, validate=validate, kernel=kernel)}
 
 
 def paired(project, builds, roots, paths, repeats, save_sample=None):
@@ -195,6 +213,20 @@ def regression(before, after):
     """
     if not before or len(before) != len(after):
         return ["unpaired samples"]
+    keys = set(before[0]) - {"round", "position"}
+    if "lean" not in keys or any(set(row) - {"round", "position"} != keys for row in before + after):
+        return ["missing measurement"]
+    for row in before + after:
+        for name in keys:
+            metrics = ["wall_ns", "peak_rss_bytes"]
+            if name == "lean":
+                metrics.extend(["kernel_ns", "kernel_allocations"])
+            phase = row[name]
+            if not isinstance(phase, dict) or any(type(phase.get(k)) is not int or phase[k] < 0
+                                                  for k in metrics):
+                return ["invalid measurement"]
+            if phase.get("exit_code", 0) or phase.get("accepted", True) is not True:
+                return ["failed measurement"]
     reasons = []
     for name in before[0]:
         if name in {"round", "position"}:

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from types import SimpleNamespace
 
-from proofspeed_cli.check import check_changed_export, independent, nanoda_receipt, verify_export
+from proofspeed_cli.check import check_changed_export, independent, lean4lean_count, nanoda_receipt, required_checkers, verify_export
 from proofspeed_cli.project import PINS, path_entry
 from proofspeed_cli.run import Rejected
 
@@ -31,12 +31,30 @@ class Synthetic:
 
 
 class Receipts(unittest.TestCase):
+    def test_module_counts_must_cover_replay_commands(self):
+        # A module may have nine roots but eighteen replay operations. An
+        # inductive generates additional constructor and recursor constants.
+        for info, n in [({"replay_commands": 18}, 9), ({"replay_commands": 384}, 386), ({}, 18)]:
+            with self.assertRaisesRegex(Rejected, "lean4lean"):
+                lean4lean_count(f"checked {n} declarations", info)
+        self.assertEqual(lean4lean_count("checked 384 declarations",
+                          {"replay_commands": 384, "replayed": 386}), 384)
+
+    def test_export_checker_is_mandatory_with_only_module_checker(self):
+        self.assertEqual(required_checkers(["lean4lean"]), ["lean4lean", "leanchecker"])
+        self.assertEqual(required_checkers(["nanoda"]), ["nanoda"])
+        with self.assertRaisesRegex(Rejected, "independent"):
+            required_checkers(["leanchecker"])
+
     def test_axiom_receipt_must_match_the_export(self):
         metadata = {"declaration_count": 7, "axioms": ["Quot.sound", "propext"]}
         declarations = "axiom propext {a b : Prop} : _\naxiom Quot.sound.{u} {_ : Sort u} : _\n"
         log = declarations + "Checked 7 declarations with no errors\n"
         self.assertEqual(nanoda_receipt(log, metadata)["axioms"], metadata["axioms"])
-        for bad in [log.replace("propext", "newAxiom"),
+        for bad in [log + "1 pretty printer errors\n",
+                    log + "Checked 8 declarations with no errors\n",
+                    log + "Checked 7 declarations with failures\n",
+                    log.replace("propext", "newAxiom"),
                     log.replace("Checked 7", "Checked 6"),
                     log.replace("errors", "errors, skipping exported but unpermitted axioms"),
                     log.replace("errors", "typechecker errors, 1 pretty printer errors")]:
