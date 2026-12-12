@@ -33,6 +33,7 @@ def parser():
     p = sub.add_parser("profile", parents=[common], help="report source locations and kernel unfoldings")
     p.add_argument("--json", type=Path)
     p.add_argument("--fresh", action="store_true")
+    p.add_argument("--definitions", action="store_true", help="also recheck safe definition bodies for unfold counts")
     p.add_argument("--top", type=positive, default=8)
     p.add_argument("--engine", action="append", choices=["nanoda", "lean4lean", "leanchecker"],
                    help="also time fresh replay, export and this checker (repeatable)")
@@ -149,7 +150,7 @@ def main(argv=None):
                 print(f"  {name}  {', '.join(axioms) or 'axiom-free'}")
             return 0
         if args.command == "profile":
-            data, hit = profile(project, work, fresh=args.fresh)
+            data, hit = profile(project, work, fresh=args.fresh, definitions=args.definitions)
             p = data["profile"]
             print(f"{project.module}  {p['count']} declarations  {p['closure_count']:,} in closure"
                   f"  {p['kernel_ns']/1e6:.3f} ms kernel replay" + ("  [checkpoint]" if hit else ""))

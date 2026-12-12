@@ -198,8 +198,9 @@ class Project:
                   "objects": [sha(p) for p in sorted(base.parent.glob(base.name + "*")) if p.is_file()]}
         return digest(json.dumps(hashes, sort_keys=True).encode()), hashes
 
-    def source_profile(self, path: Path):
-        return self.json("frontend", [self.probe, "source", path, self.module, *self.args])
+    def source_profile(self, path: Path, *, definitions=False):
+        mode = "source-definitions" if definitions else "source"
+        return self.json("frontend", [self.probe, mode, path, self.module, *self.args])
 
     def link_imports(self, lib: Path):
         """Lean resolves the entire first package prefix in one search root.
@@ -255,8 +256,9 @@ class Project:
         if obj.is_symlink() or not obj.is_file() or obj.resolve() not in files:
             raise Rejected("resolve", "Lean did not select the exact staged object")
 
-    def profile(self, build: Build):
-        data, cost = self.json("profile", [self.probe, "profile", build.olean], env=build.env)
+    def profile(self, build: Build, *, definitions=False):
+        mode = "profile-definitions" if definitions else "profile"
+        data, cost = self.json("profile", [self.probe, mode, build.olean], env=build.env)
         if data.get("lean_commit") != PINS[self.version]:
             raise Rejected("pin", "inconsistent kernel version")
         data["process"] = cost

@@ -31,7 +31,7 @@ on:
       phase:
         type: choice
         description: Build the project, replay its graph or use a separate kernel
-        options: [build, replay, nanoda, lean4lean, interfaces, pairs, effects, library, exports, lean4lean-files, checker-pairs, checker-split, lean4lean-scan]
+        options: [build, replay, nanoda, lean4lean, interfaces, pairs, effects, library, exports, lean4lean-files, checker-pairs, checker-split, lean4lean-scan, definitions]
         default: build
 permissions:
   contents: read
@@ -93,7 +93,7 @@ jobs:
           extra=()
           if [[ -n "$PREVIOUS" ]]; then extra=(--resume "$RUNNER_TEMP/previous"); fi
           case "$PHASE" in
-            replay) extra+=(--replay) ;;
+            replay|definitions) extra+=("--$PHASE") ;;
             interfaces) extra+=(--reference "$RUNNER_TEMP/reference") ;;
             pairs|effects|library|exports|checker-pairs) extra+=("--$PHASE" "$RUNNER_TEMP/reference") ;;
             checker-split) extra+=(--checker-pairs "$RUNNER_TEMP/reference") ;;
@@ -132,6 +132,7 @@ jobs:
             ${{ runner.temp }}/observed/paired.json
             ${{ runner.temp }}/observed/effects.json
             ${{ runner.temp }}/observed/diagnostic.json
+            ${{ runner.temp }}/observed/definition.json
             ${{ runner.temp }}/observed/declarations.json
             ${{ runner.temp }}/observed/library.json
             ${{ runner.temp }}/observed/exports.json

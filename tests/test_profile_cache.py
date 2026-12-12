@@ -58,3 +58,13 @@ class ProfileCache(unittest.TestCase):
         self.path.symlink_to(self.project.file)
         with self.assertRaisesRegex(Rejected, "symbolic link"):
             profile(self.project, self.work)
+
+    def test_definition_diagnostics_have_their_own_checkpoint(self):
+        default, _ = profile(self.project, self.work)
+        extended, reused = profile(self.project, self.work, definitions=True)
+        self.assertFalse(reused)
+        self.assertTrue(extended["inputs"]["definitions"])
+        self.assertNotIn("definitions", default["inputs"])
+        self.assertEqual(profile(self.project, self.work), (default, True))
+        self.assertEqual(profile(self.project, self.work, definitions=True), (extended, True))
+        self.assertEqual(self.project.compile.call_count, 2)

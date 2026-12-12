@@ -28,6 +28,9 @@ bin/proofspeed profile examples/Triangles Bench.Counts --json .work/profile.json
 bin/proofspeed explain .work/profile.json --name Counts.edges \
   --source examples/Triangles/Bench/Counts.lean
 bin/proofspeed survey examples/Triangles Bench --work .work/survey
+bin/proofspeed profile examples/Triangles Bench.Counts --definitions --json .work/values.json
+bin/proofspeed explain .work/values.json --name Counts.pairs \
+  --source examples/Triangles/Bench/Counts.lean
 ```
 
 `profile` reports loading, frontend execution, replay, declaration costs,
@@ -38,6 +41,15 @@ package report, with `--candidate` for the trial. A source excerpt is shown
 only when its digest matches the profile. Generated helpers are attributed
 by dependency edges. Unfold counts identify frequent reductions. They do
 not measure how many nanoseconds each reduction cost.
+
+Pass `--definitions` to profile safe definitions alongside theorems. Their
+diagnostics include the declaration line when available and a separate
+kernel recheck of the value. Lean can spend significant time checking
+proofs inside a structure-valued definition. This flag leaves every
+definition frozen. Its source locations are separate from editable spans,
+and its checkpoints are separate from theorem-only profiles. Opaque
+values, partial functions and compiler-only code do not get definition
+diagnostics.
 
 `survey` walks the local imports of a Lake target. Its index is written
 after every module. A rejected module is marked failed and makes the
@@ -225,9 +237,11 @@ theorem twice : 21 + 21 = 42 := by decide
 #print axioms twice
 ```
 
-The diagnostic adds no declarations to the live environment. It rechecks a
-theorem under a fresh diagnostic name. The checked source packages themselves
-need no ProofSpeed dependency.
+The diagnostic also accepts a safe definition, for example
+`def advance (n : Nat) := n + 1` followed by `#proofspeed advance`. It checks a copy of the value under a fresh name
+in a temporary kernel environment. It reports transitive axioms and a
+source line when available. No declaration is added to the live
+environment. The checked libraries need no ProofSpeed dependency.
 
 ## Toolchain and project limits
 

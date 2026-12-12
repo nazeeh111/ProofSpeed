@@ -201,13 +201,20 @@ def compareModules (before after : Input) : IO Json := do
       if !old.contains ax then throw (IO.userError s!"{n} gains axiom {ax}")
   return differences
 
-/-- Recheck the same theorem, under a fresh name, with stock unfolding counters.
-    The timed replay uses the original names and has diagnostics disabled. -/
-def diagnose (env : Kernel.Environment) (ci : ConstantInfo) : IO Json := do
-  let .thmInfo v := ci | return .null
+/-- Recheck the same value under a fresh name with stock unfolding counters.
+    The timed replay uses the original names and has diagnostics disabled.
+    Definition diagnostics must be requested separately. The original types,
+    bodies, reducibility hints and safety flags are left intact. -/
+def diagnose (env : Kernel.Environment) (ci : ConstantInfo) (definitions := false) : IO Json := do
   let name := Name.str ci.name "_proofSpeedProbe"
+  let decl? : Option Declaration := match ci with
+    | .thmInfo v => some (.thmDecl {v with name, all := [name]})
+    | .defnInfo v =>
+      if definitions && v.safety == .safe then some (.defnDecl {v with name, all := [name]})
+      else none
+    | _ => none
+  let some decl := decl? | return .null
   if (env.find? name).isSome then throw (IO.userError s!"diagnostic name collision {name}")
-  let decl := Declaration.thmDecl {v with name, all := [name]}
   let env := env.resetDiag.enableDiag true
   let start ← IO.monoNanosNow
   let hb ← IO.getNumHeartbeats
@@ -287,7 +294,7 @@ def liftHint? (env : Kernel.Environment) (input : Input) (ci : ConstantInfo) : O
         ("map", toJson bridge.name.toString), ("law", toJson base.name.toString)]
   none
 
-def replayModule (file : System.FilePath) (detail : Bool) : IO Json := do
+def replayModule (file : System.FilePath) (detail : Bool) (definitions := false) : IO Json := do
   let t0 ← IO.monoNanosNow
   let input ← readInput file
   let t1 ← IO.monoNanosNow
@@ -326,7 +333,7 @@ def replayModule (file : System.FilePath) (detail : Bool) : IO Json := do
       ("axioms", namesJson (graph.axioms.getD ci.name {})),
       ("extensionality", toJson (extensionality? checked ci)),
       ("lifting", toJson (liftHint? checked input ci)),
-      ("diagnostic", ← diagnose checked ci)])
+      ("diagnostic", ← diagnose checked ci definitions)])
   return Json.mkObj (times ++ [("declarations", .arr rows), ("closure_count", toJson graph.size),
     ("imports", toJson (input.header.imports.map fun i => i.module.toString)),
     ("lean", toJson Lean.versionString), ("lean_commit", toJson Lean.githash)])

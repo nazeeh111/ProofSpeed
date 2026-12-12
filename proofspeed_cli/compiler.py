@@ -29,9 +29,14 @@ def describe(project):
                 performance_guard="median-and-paired-v1")
 
 
-def inspect_source(project, build):
-    frontend, frontend_cost = project.source_profile(build.source)
-    data = annotate(project.profile(build), frontend)
+def inspect_source(project, build, *, definitions=False):
+    frontend, frontend_cost = project.source_profile(build.source, definitions=definitions)
+    data = annotate(project.profile(build, definitions=definitions), frontend)
+    if definitions:
+        places = {d["name"]: d for d in frontend.pop("definition_locations")}
+        for row in data["declarations"]:
+            if row["kind"] == "definition" and row.get("diagnostic"):
+                row["definition_location"] = places.get(row["name"])
     frontend.pop("spans")
     return dict(profile=data, source=build.stats(), compile=build.compile,
                 frontend={**frontend, "process": frontend_cost})
@@ -55,8 +60,11 @@ def cached_profile(path, inputs):
     return None
 
 
-def profile(project: Project, work: Path, *, fresh=False):
+def profile(project: Project, work: Path, *, fresh=False, definitions=False):
     key, inputs = project.fingerprint()
+    if definitions:
+        inputs = {**inputs, "definitions": True}
+        key = profile_digest(inputs)
     checkpoint = work / "profiles" / (key + ".json")
     if checkpoint.is_symlink():
         raise Rejected("checkpoint", "refusing a symbolic link in the profile cache")
@@ -71,7 +79,7 @@ def profile(project: Project, work: Path, *, fresh=False):
                                                    project.cached_olean, build.olean])
         if reference["changed"]:
             raise Rejected("baseline", "profile and Lake build differ")
-        data = {**describe(project), **inspect_source(project, build), "inputs": inputs,
+        data = {**describe(project), **inspect_source(project, build, definitions=definitions), "inputs": inputs,
                 "baseline": reference}
         save(checkpoint, {**data, "checkpoint_sha256": profile_digest(data)})
     return data, False
@@ -82,7 +90,7 @@ def explain(data, limit=8):
     for r in sorted(rows, key=lambda d: -d["diagnostic"]["allocations"])[:limit]:
         diag = r["diagnostic"]
         top = ", ".join(f"{i['constant']} × {i['count']}" for i in diag["reductions"][:4])
-        where = r.get("span") or {}
+        where = r.get("span") or r.get("definition_location") or {}
         lines = r.get("owner_lines") or [where.get("line", "?")]
         loc = ", ".join("L" + str(line) for line in lines)
         print(f"  {r['name']}  {loc}  {diag['allocations']:,} allocations"

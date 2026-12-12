@@ -55,6 +55,19 @@ private def locations (env : Environment) (ctx : Parser.InputContext)
         break
   return entries
 
+/-- Locations for explanation only. These never enter the set of editable spans. -/
+private def definitionLocations (env : Environment) : CoreM (Array Json) := do
+  let names := env.constants.foldStage2 (fun acc n c => match c with
+    | .defnInfo v => if v.safety == .safe then acc.push n else acc
+    | _ => acc) #[]
+  let mut entries := #[]
+  for n in names do
+    let some r ← findDeclarationRanges? n | continue
+    let pos := r.selectionRange.pos
+    entries := entries.push <| Json.mkObj [("name", toJson n.toString),
+      ("line", toJson pos.line), ("column", toJson pos.column)]
+  return entries
+
 private def frontendOptions (args : List String) : IO Options := do
   let mut opts : Options := {}
   for arg in args do
@@ -66,7 +79,7 @@ private def frontendOptions (args : List String) : IO Options := do
     else throw (IO.userError s!"expected boolean or natural number option {arg}")
   return opts.setBool "Elab.async".toName false
 
-unsafe def sourceProfile (file mod : String) (args : List String) : IO Json := do
+unsafe def sourceProfile (file mod : String) (args : List String) (definitions := false) : IO Json := do
   let input ← IO.FS.readFile file
   if input.contains '\r' then throw (IO.userError "use LF newlines for byte-accurate edits")
   let opts ← frontendOptions args
@@ -87,7 +100,12 @@ unsafe def sourceProfile (file mod : String) (args : List String) : IO Json := d
     throw (IO.userError "frontend rejected source")
   let (spans, _) ← (locations env ctx state.commands).toIO
     {fileName := file, fileMap := ctx.fileMap, options := opts} {env}
-  return Json.mkObj [
+  let mut extra := []
+  if definitions then
+    let (defs, _) ← (definitionLocations env).toIO
+      {fileName := file, fileMap := ctx.fileMap, options := opts} {env}
+    extra := [("definition_locations", Json.arr defs)]
+  return Json.mkObj <| extra ++ [
     ("header_ns", toJson (t1-t0)), ("load_ns", toJson (t2-t1)),
     ("elaboration_ns", toJson (t3-t2)), ("spans", .arr spans)]
 

@@ -76,7 +76,7 @@ def measurements_text(data):
 
 def locations(row):
     return ", ".join("L" + str(n) for n in (row.get("owner_lines") or
-                    [(row.get("span") or {}).get("line", "?")]))
+                    [(row.get("span") or row.get("definition_location") or {}).get("line", "?")]))
 
 
 def explanations(data, *, name=None, top=8, part="original", source=None):
@@ -95,6 +95,7 @@ def explanations(data, *, name=None, top=8, part="original", source=None):
         if sha(source) != section["source"]["sha256"]:
             raise Rejected("explain", "source digest differs from the measured source")
         raw = source.read_bytes()
+    raw_lines = raw.split(b"\n") if source else []
     lines = [f"{data['module']}  {part}  {prof['count']} declarations  "
              f"{prof['closure_count']:,} reachable constants"]
     frontend = section.get("frontend")
@@ -124,6 +125,11 @@ def explanations(data, *, name=None, top=8, part="original", source=None):
             if sites:
                 names = ", ".join(f"{kind} L{line}" for kind, line in sites[:top])
                 lines.append("  Parsed tactics  " + names + ("…" if len(sites) > top else ""))
+        if source and row.get("definition_location"):
+            line = row["definition_location"]["line"]
+            if type(line) is not int or not 1 <= line <= len(raw_lines):
+                raise Rejected("explain", "definition location outside the source")
+            lines.append("  " + raw_lines[line - 1].decode()[:320])
         if diag:
             lines.append(f"  Diagnostic recheck  {diag['allocations']:,} allocations  "
                          f"{diag['unfolds']:,} unfolds")
