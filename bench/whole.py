@@ -103,7 +103,8 @@ def import_main(project, out):
             "lean": {**process, **kernel}, "lean4lean": {**charge, "declarations": count, "sha256": sha(other)}}
 
 
-def run(project, out, case, resume=None, budget=275, *, keep=False, replay=False, kernel=None, reference=None, graph=None):
+def run(project, out, case, resume=None, budget=275, *, keep=False, replay=False, kernel=None,
+        reference=None, graph=None, pairs=None):
     need(project.name in TARGET, "unknown project")
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
     need(head == PIN["rev"], "wrong source revision")
@@ -139,10 +140,13 @@ def run(project, out, case, resume=None, budget=275, *, keep=False, replay=False
     existing = set(built())
     if resume:
         need(len(existing) == current["resumed"], "incomplete checkpoint")
-    if replay or kernel or reference:
+    if replay or kernel or reference or pairs:
         need(resume and case != "base" and state["recipe"] == case and state["complete"]
              and len(existing) == len(modules), "a complete matching graph is required for replay")
-        if reference:
+        if pairs:
+            from bench.paired import run as compare_times
+            compare_times(project, out, state, sha(resume / "state.json"), pairs.resolve())
+        elif reference:
             from bench.interfaces import run as compare_builds
             compare_builds(project, out, state, sha(resume / "state.json"), reference.resolve())
         elif kernel:
@@ -217,7 +221,7 @@ def launch(args):
     with tempfile.TemporaryDirectory(dir=out, ignore_cleanup_errors=True) as tmp:
         project = source if args.disposable else local_copy(source, Path(tmp))
         run(project, out, args.case, args.resume, keep=args.keep, replay=args.replay,
-            kernel=args.kernel, reference=args.reference, graph=args.graph)
+            kernel=args.kernel, reference=args.reference, graph=args.graph, pairs=args.pairs)
 
 
 if __name__ == "__main__":
@@ -234,6 +238,7 @@ if __name__ == "__main__":
     modes.add_argument("--replay", action="store_true", help="time a completed graph from --resume")
     modes.add_argument("--kernel", choices=["nanoda", "lean4lean"], help="independent graph check")
     modes.add_argument("--reference", type=Path, help="compare all interfaces with an original build")
+    modes.add_argument("--pairs", type=Path, help="alternate fresh graph replays with an original build")
     args = cli.parse_args()
     try:
         launch(args)

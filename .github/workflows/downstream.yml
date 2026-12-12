@@ -17,12 +17,12 @@ on:
         required: false
       reference:
         type: string
-        description: Original full build run ID for an interface comparison
+        description: Original full build run ID for interfaces or paired graph checks
         required: false
       phase:
         type: choice
         description: Build the project, replay its graph or use a separate kernel
-        options: [build, replay, nanoda, lean4lean, interfaces]
+        options: [build, replay, nanoda, lean4lean, interfaces, pairs]
         default: build
 permissions:
   contents: read
@@ -61,7 +61,7 @@ jobs:
             test "$(jq -r .source_run "$folder/state.json")" = "$run"
           }
           fetch_checkpoint "$PREVIOUS" "$RUNNER_TEMP/previous"
-          if [[ "$PHASE" == interfaces ]]; then
+          if [[ "$PHASE" == interfaces || "$PHASE" == pairs ]]; then
             fetch_checkpoint "$REFERENCE" "$RUNNER_TEMP/reference"
           fi
       - name: Compile batches or recheck the public results
@@ -72,6 +72,7 @@ jobs:
           case "$PHASE" in
             replay) extra+=(--replay) ;;
             interfaces) extra+=(--reference "$RUNNER_TEMP/reference") ;;
+            pairs) extra+=(--pairs "$RUNNER_TEMP/reference") ;;
             nanoda|lean4lean) extra+=(--kernel "$PHASE") ;;
             build) extra+=(--keep) ;;
           esac
@@ -91,6 +92,7 @@ jobs:
             ${{ runner.temp }}/observed/graph.json
             ${{ runner.temp }}/observed/independent.json
             ${{ runner.temp }}/observed/interfaces.json
+            ${{ runner.temp }}/observed/paired.json
           if-no-files-found: error
           compression-level: 0
           retention-days: 1

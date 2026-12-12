@@ -98,3 +98,35 @@ the declared scope and verifies the canonical measurement digest for the
 stock graph. The [public tables](../bench/project_tables.py) join results
 by build identity. Single, unpaired readings on different machines cannot
 support a whole-project performance guarantee.
+
+## Alternate two complete graphs on one host
+
+After a complete build and structural comparison, run the following
+follow-up experiment. Use the same recipe as the second build.
+
+```sh
+python3 bench/whole.py "$project" .work/pairs grh-lift \
+  --resume .work/after --pairs .work/before
+```
+
+The [paired runner](../bench/paired.py) checks the graph scope against
+the recorded experiment for this recipe. A local rerun uses your own two
+builds and marks the record accordingly. Each process loads prebuilt
+external objects and replays *all* local modules in dependency order.
+The two trees use the same external packages. Four consecutive pairs
+alternate the leading version, beginning with the original. There is no
+discarded warm-up, cache flush or outlier removal. Peak RSS is measured
+separately for every process.
+
+The runner also sums replay work in the modules where compiled proof
+values differ, selected by the interface comparison before timing. This
+includes downstream elaboration changes even in unedited files. The
+subtotal is part of the complete graph time. Its allocation digest covers
+the ordered module names and allocation counts for the entire graph.
+A different allocation digest is reported even if the replay succeeds.
+
+These are follow-up measurements on development inputs. The same-host
+comparison is separate from the module selection rule. Repeated checking
+of fixed objects cannot establish how variable a fresh elaboration would
+be. The [project results](projects.md) distinguish these pairs from
+single observations on different machines.

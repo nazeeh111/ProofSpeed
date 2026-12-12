@@ -161,6 +161,20 @@ def reference(folder, run):
 
 
 def check_link(data, folder):
+    if "pairs" in data:
+        from bench.paired import validate
+        def referenced(run, key):
+            obj = read(folder / f"{run}.json")
+            need(obj["source_run"] == run and key in obj, "unrelated protocol receipt")
+            return obj
+        need(data["local_rebuild"] is False, "local run in published comparison")
+        settings = data["protocol"]
+        sides = [{"build": reference(folder, settings[label]["run"]),
+                  "graph": referenced(settings[label]["graph_run"], "tree")}
+                 for label in ["original", "rewrite"]]
+        sides[1]["interfaces"] = referenced(settings["interface_run"], "interfaces")
+        validate(data, *sides)
+        return
     if "interfaces" in data:
         from bench.interfaces import validate
         validate(data, reference(folder, data["reference_run"]), reference(folder, data["build_run"]))
@@ -190,7 +204,10 @@ def collect(run, folder):
     jobs = list(fetch(run, ROOT / ".work/records"))
     need(len(jobs) == 1, "unexpected job count")
     job, messages = jobs[0]
-    if "interfaces" in messages:
+    if "paired" in messages:
+        from bench.paired import restore as restore_pairs
+        data = restore_pairs(messages)
+    elif "interfaces" in messages:
         from bench.interfaces import restore as restore_interfaces
         data = restore_interfaces(messages)
     elif "independent" in messages:
@@ -204,7 +221,7 @@ def collect(run, folder):
     path = folder / f"{run}.json"
     need(not path.exists() or read(path) == data, "another receipt is already recorded")
     save(path, data)
-    part = "interfaces" if "interfaces" in data else data.get("kernel", "replay")
+    part = next((k for k in ("pairs", "interfaces") if k in data), data.get("kernel", "replay"))
     print(run, data["edition"], data["recipe"], data.get("built", part),
           data.get("complete", True))
 
