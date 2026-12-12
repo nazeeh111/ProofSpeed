@@ -1,0 +1,28 @@
+{
+  "archive_sha256": "2689b84f6a2ead68d939dcbbb435ead5e3a782589f12b5ba6d13d3993edb85ff",
+  "commit": "e5a037ce11a4adafd94e3f75891c351da5715a0a",
+  "downstream": {
+    "contract": {
+      "changed": [],
+      "checked": 104
+    },
+    "module": "Lib.General.Geometry.ProjectiveSpace",
+    "process": {
+      "exit_code": 0,
+      "peak_rss_bytes": 7735779328,
+      "system_ns": 1660029000,
+      "user_ns": 12356661000,
+      "wall_ns": 13985358282
+    },
+    "sha256": "08fa15f80521788b2256d28de6eac2214c86a8ee4e33da7dc0cc6754c393c851"
+  },
+  "export_sha256": "db8ea2d18f2288ea9d5109075665f762ceddb00aea7433a68cbc68daa0492282",
+  "import_run": 48947399253,
+  "lean4lean": 189,
+  "leanchecker": true,
+  "local_modules": 3,
+  "name": "grh-pullbacks",
+  "nanoda": 46098,
+  "roots": 101,
+  "source_sha256": "8f34fa3a8bf7e2c4034b1dd0176e848a67bfbeff7e9de63c0784fc524af7426e"
+}

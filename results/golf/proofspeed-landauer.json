@@ -1,0 +1,138 @@
+{
+  "data": {
+    "blocks": {
+      "golf": {
+        "measurements": {
+          "case": "landauer",
+          "failed_process": {
+            "exit_code": 1,
+            "peak_rss_bytes": 102699008,
+            "system_ns": 22997000,
+            "user_ns": 60963000,
+            "wall_ns": 83286786
+          },
+          "kind": "golf",
+          "layout": {
+            "candidate": "f25addfa101c13d57eaebfcd2b61f5b9fe6fdbf145e5253f5af4f7c273c61d1c",
+            "lean_parser": "4.35.0",
+            "lines": 1,
+            "normalized_parse": true,
+            "original": "975ae33d21f4e1fdca1d329a4c3f02494ba2ce271e994c6b5dc49e99b2efb41b",
+            "pack": "aggressive",
+            "pin": {
+              "rev": "18efe4cdfb90f3a4d895aca766377f3c61f831dc",
+              "url": "https://github.com/user8485720/grh-golf-entry.git"
+            },
+            "size": 2505
+          },
+          "original": {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "closure_count": 2088,
+            "compile": {
+              "exit_code": 0,
+              "peak_rss_bytes": 503898112,
+              "system_ns": 99552000,
+              "user_ns": 230278000,
+              "wall_ns": 327450155
+            },
+            "consumer": {
+              "process": {
+                "exit_code": 0,
+                "peak_rss_bytes": 483205120,
+                "system_ns": 94961000,
+                "user_ns": 110954000,
+                "wall_ns": 205855338
+              },
+              "sha256": "00e3f8deb843517aaec9b22d2fef015b575ab7cce85ad2fbd470d5bd9d482088"
+            },
+            "declarations": 28,
+            "frontend": {
+              "elaboration_ns": 150049686,
+              "header_ns": 895619,
+              "load_ns": 122563662,
+              "process": {
+                "exit_code": 0,
+                "peak_rss_bytes": 502759424,
+                "system_ns": 111386000,
+                "user_ns": 286210000,
+                "wall_ns": 393996852
+              }
+            },
+            "source": {
+              "bytes": 4675,
+              "lines": 122,
+              "olean_bytes": 143064,
+              "sha256": "975ae33d21f4e1fdca1d329a4c3f02494ba2ce271e994c6b5dc49e99b2efb41b"
+            },
+            "theorem_nodes": 3449,
+            "theorems": 19,
+            "type_nodes": 772,
+            "unfolds": 2109,
+            "value_nodes": 3792
+          },
+          "stage": "contract",
+          "status": "rejected"
+        },
+        "sha256": "8d3a7f4580c3bfa136d2c8eb7e67ce4feb5beed62319dab5ff2e705e024cd779"
+      }
+    },
+    "environment": {
+      "cache": {
+        "checkpoint": "not used for acceptance",
+        "imports": "prebuilt",
+        "page_cache": "uncontrolled",
+        "process": "fresh",
+        "threads": 1
+      },
+      "case": "landauer",
+      "commit": "bd1e585e5d26d30995da5ad23f68c18c3d5ab5da",
+      "engine_sha256": {
+        "lean4lean": "acbcb1573597b5b14adcd1c61ac77f7e58dde750de5a684768b426260f1509fb",
+        "leanchecker": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+        "nanoda": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8"
+      },
+      "host": {
+        "cpu_count": 4,
+        "machine": "x86_64",
+        "python": "3.12.3",
+        "system": "Linux"
+      },
+      "input": {
+        "adapter": "standalone",
+        "license": "MIT",
+        "module": "PhysProofSoC.LandauerTile",
+        "repo": "mischa-thisness/physproof-system",
+        "rev": "5d8c7ba274bd4877c326615eb013c3ac647444c2",
+        "sha256": "975ae33d21f4e1fdca1d329a4c3f02494ba2ce271e994c6b5dc49e99b2efb41b",
+        "source": "silicon/PhysProofSoC/LandauerTile.lean",
+        "upstream_lean": "4.36.0"
+      },
+      "kernel": "7.0.0-1020-azure",
+      "lean": "4.36.0",
+      "measurement_sha256": "4699bb31b7de8b580b57fa2c1646468db73f35f969c3205efdfb1907d8769e0e",
+      "module": "PhysProofSoC.LandauerTile",
+      "pins": {
+        "lake-manifest.json": "6a660140e3a4b3f30301e84f6d823b6c3078cf514eb24d73d296d1b169f60bdc",
+        "lakefile.toml": "d8f0c2fb8e7f6f00d39424246f172e3c61c28c624815867541bb6e6c3605a21f",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      },
+      "proofspeed": "0.1.0",
+      "schema": 1,
+      "workflow_run": "48946688653"
+    }
+  },
+  "job": {
+    "conclusion": "success",
+    "id": 150550813219,
+    "name": "proofspeed-landauer",
+    "ref": "e5a037ce11a4adafd94e3f75891c351da5715a0a"
+  },
+  "reader_run": 48947803978,
+  "repository": "nazeeh111/ProofSpeed",
+  "schema": 1,
+  "source_run": 48946688653
+}

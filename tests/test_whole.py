@@ -3,7 +3,8 @@ import unittest
 
 from bench.whole import plan, TARGET, STATEMENTS, PIN
 from bench.geometry.rebuild import recipe
-from bench.geometry.archives import registered
+from bench.geometry.archives import registered, validate_import
+from proofspeed_cli.run import read, Rejected
 from bench.corpus import closure
 from bench.figure import figure
 
@@ -28,6 +29,27 @@ class PublicResults(unittest.TestCase):
             self.assertTrue(doc["data"]["decision"]["accepted"])
             self.assertEqual(len(samples["candidate"]), 3)
         self.assertTrue(registered())
+
+    def test_grh_importer(self):
+        from copy import deepcopy
+        index = registered()
+        base = Path(__file__).resolve().parents[1] / "results/imports"
+        for file in base.glob("*.json"):
+            receipt = read(file)
+            info = index[file.stem + ".tar.gz"]
+            validate_import(info, receipt)
+            for key in ("proof", "hash", "client", "incomplete"):
+                bad = deepcopy(receipt)
+                if key == "proof":
+                    bad["downstream"]["contract"]["changed"] = ["changed"]
+                elif key == "hash":
+                    bad["export_sha256"] = "0" * 64
+                elif key == "client":
+                    bad["downstream"]["sha256"] = "0" * 64
+                else:
+                    bad["nanoda"] -= 1
+                with self.assertRaises(Rejected):
+                    validate_import(info, bad)
 
     def test_release_figure_matches_receipt(self):
         self.assertEqual((Path(__file__).resolve().parents[1] / "docs/replay.svg").read_text(), figure())

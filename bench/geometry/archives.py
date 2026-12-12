@@ -50,7 +50,7 @@ def binding(info):
     return info
 
 
-def collect(run):
+def package_job(run):
     meta = api(f"actions/runs/{run}")
     need(meta["path"] == ".github/workflows/grh-package.yml" and meta["head_branch"] == "main"
          and meta["event"] == "workflow_dispatch" and meta["conclusion"] == "success",
@@ -60,8 +60,13 @@ def collect(run):
     receipts = [json.loads(r["message"]) for r in api(f"check-runs/{jobs[0]['id']}/annotations?per_page=100")
                 if r["title"] == "ProofSpeed GRH package" and r["annotation_level"] == "notice"]
     need(len(receipts) == 1, "missing package receipt")
-    info = binding(receipts[0])
-    need(meta["head_sha"] == info["packager"] and str(run) == str(info["package_run"]),
+    return meta["head_sha"], receipts[0]
+
+
+def collect(run):
+    commit, record = package_job(run)
+    info = binding(record)
+    need(commit == info["packager"] and str(run) == str(info["package_run"]),
          "job identity mismatch")
     file = FOLDER / (info["package"] + ".json")
     need(not file.exists() or read(file) == info, "another package is already recorded")
@@ -76,6 +81,40 @@ def registered():
         need(path.stem == info["package"], "incorrect package filename")
         result[info["archive"]] = info
     return result
+
+
+def validate_import(info, record):
+    client = record["downstream"]
+    edition = info["package"].rsplit("-", 1)[0]
+    files = read(ROOT / "results/grh/sources.json")["editions"][edition]["modules"]
+    source = files[client["module"]]
+    need(info["package"] == record["name"] and info["module"] in source["imports"] and
+         source["sha256"] == client["sha256"], "not the original importer")
+    need(all(info[k] == record[k] for k in ("source_sha256", "export_sha256", "lean4lean",
+                                             "leanchecker", "nanoda", "local_modules", "roots")),
+         "downstream trial verified a different package")
+    need(client["contract"]["changed"] == [] and client["contract"]["checked"] > 0 and
+         client["process"]["exit_code"] == 0 and client["process"]["peak_rss_bytes"] > 0 and
+         client["process"]["wall_ns"] > 0, "incomplete downstream check")
+    need(record["archive_sha256"] == info["archive_sha256"] and str(record["import_run"]).isdigit()
+         and re.fullmatch("[0-9a-f]{40}", record["commit"]), "missing identity")
+    return record
+
+
+def collect_import(run):
+    commit, record = package_job(run)
+    info = registered()[record["name"] + ".tar.gz"]
+    record.update(commit=commit, import_run=run, archive_sha256=info["archive_sha256"])
+    validate_import(info, record)
+    path = ROOT / "results/imports" / (info["package"] + ".json")
+    need(not path.exists() or read(path) == record, "another downstream check is already recorded")
+    save(path, record)
+    print(record["name"], record["downstream"]["module"], record["downstream"]["contract"])
+
+
+def downstream_checks(packages):
+    return {archive: validate_import(info, read(ROOT / "results/imports" / (info["package"] + ".json")))
+            for archive, info in packages.items()}
 
 
 def validate(path, info):
@@ -133,12 +172,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--collect", type=int)
+    mode.add_argument("--collect-import", type=int, nargs="+")
     mode.add_argument("--fetch", type=Path)
     mode.add_argument("--list", action="store_true")
     parser.add_argument("--only", choices=CASES)
     args = parser.parse_args()
     if args.collect:
         collect(args.collect)
+    elif args.collect_import:
+        for run in args.collect_import:
+            collect_import(run)
     elif args.fetch:
         fetch(args.fetch, args.only)
     else:

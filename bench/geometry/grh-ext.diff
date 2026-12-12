@@ -1,0 +1,16 @@
+# ProofSpeed changed the pullback proofs in this patch.
+--- a/grh/src/Lib/General/Geometry/LineBundles.lean
++++ b/grh/src/Lib/General/Geometry/LineBundles.lean
+@@ -616,10 +616,10 @@
+   IsUnit.of_mul_eq_one (K.transition j i A t) (transition_mul_transition K hi hj)
+ 
+ @[simp]
+-lemma pull_comp : K.pull (q ≫ p) = (K.pull p).pull q := rfl
++lemma pull_comp : K.pull (q ≫ p) = (K.pull p).pull q := by apply _root_.New.LineBundle.ext <;> (try funext) <;> (first | (simp <;> rfl) | rfl)
+ 
+ @[simp]
+-lemma pull_id : K.pull (𝟙 X) = K := rfl
++lemma pull_id : K.pull (𝟙 X) = K := by apply _root_.New.LineBundle.ext <;> (try funext) <;> (first | (simp <;> rfl) | rfl)
+ 
+ /-- Let `π : Y ⟶ X` be flat, surjective and quasi-compact, and let `u` be a section of the
+ pullback of `M ⊗ L⁻¹` along `π` whose value at a point of `Y` depends only on its image in `X`.

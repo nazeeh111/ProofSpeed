@@ -1,0 +1,87 @@
+--- a/grh-compact/src/Lib/General/Geometry/ProjectiveSpace.lean
++++ b/grh-compact/src/Lib/General/Geometry/ProjectiveSpace.lean
+@@ -22,9 +22,19 @@
+ lemma LineBundle.isUnit_transition {t} : LandsIn t (K.opens i) → LandsIn t (K.opens j) →
+   IsUnit (K.transition i j A t) := by grind [K.5, → K.6]
+ 
+-@[simp] lemma LineBundle.pull_comp : K.pull (q ≫ p) = (K.pull p).pull q := rfl
+-
+-@[simp] lemma LineBundle.pull_id : K.pull (𝟙 X) = K := rfl
++@[simp] lemma LineBundle.pull_comp : K.pull (q ≫ p) = (K.pull p).pull q := by
++  -- ProofSpeed changed this proof. See UPSTREAM.txt.
++  apply LineBundle.ext
++  · exact funext fun i ↦ Scheme.Hom.comp_preimage q p (K.opens i)
++  · exact funext fun i ↦ funext fun j ↦ funext fun R ↦ funext fun t ↦
++      congrArg (K.transition i j R) (Category.assoc t q p).symm
++
++@[simp] lemma LineBundle.pull_id : K.pull (𝟙 X) = K := by
++  -- ProofSpeed changed this proof. See UPSTREAM.txt.
++  apply LineBundle.ext
++  · exact funext fun i ↦ Scheme.Hom.id_preimage (K.opens i)
++  · exact funext fun i ↦ funext fun j ↦ funext fun R ↦ funext fun t ↦
++      congrArg (K.transition i j R) (Category.comp_id t)
+ 
+ /-- For π: Y → X flat, surjective, quasi-compact, sections s of L and u of π*(M ⊗ L⁻¹), u
+ constant on fibres of π, some section r of M, r_i zero off U_i, has r_i(πt) =
+@@ -116,9 +126,17 @@
+ 
+ @[simp] lemma Pic.pull_picClass : pull p K.picClass = (K.pull p).picClass := rfl
+ 
+-lemma Pic.pull_comp c : pull (q ≫ p) c = pull q (pull p c) := c.out_eq ▸ rfl
+-
+-@[simp] lemma Pic.pull_id c : pull (𝟙 X) c = c := c.out_eq ▸ rfl
++lemma Pic.pull_comp c : pull (q ≫ p) c = pull q (pull p c) := by
++  -- ProofSpeed changed this proof. See UPSTREAM.txt.
++  obtain ⟨ι, L⟩ := c
++  change Pic.pull (q ≫ p) (LineBundle.picClass L) = Pic.pull q (Pic.pull p (LineBundle.picClass L))
++  simp only [Pic.pull_picClass, LineBundle.pull_comp]
++
++@[simp] lemma Pic.pull_id c : pull (𝟙 X) c = c := by
++  -- ProofSpeed changed this proof. See UPSTREAM.txt.
++  obtain ⟨ι, L⟩ := c
++  change Pic.pull (𝟙 X) (LineBundle.picClass L) = LineBundle.picClass L
++  simp only [Pic.pull_picClass, LineBundle.pull_id]
+ 
+ lemma Pic.eq_zero_of_isLocalRing (c : Pic (Spec A)) [IsLocalRing A] : c = 0 := c.ind' fun _ ↦
+     (exists_landsIn _ (𝟙 _)).elim fun i h ↦
+@@ -223,13 +241,33 @@
+ A-valued point of projective space. -/
+ lemma ProjSpace.exists_isHomogCoords {S : Scheme} {ι : Type} {A : CommRingCat} {i : ι} {v : ι →
+   A} (b : _ ⟶ S) (h : IsUnit (v i)) : ∃ s, s ≫ snd = b ∧
+-  ((hyperplaneBundle ι).pull fst).IsHomogCoords s v := ⟨_, lift_snd .., by
+-  rw [IsHomogCoords.pull_iff, lift_fst]; convert!
+-    (isLinearSystem_hyperplaneBundle.2 (landsIn_fromSpec (isAffineOpen_chart i) (Spec.map
+-    ((basicOpenIsoAway _ _ (X_mem_homogeneousSubmodule i) .refl).2 ≫ ofHom
+-    ((awayLift (eval₂Hom (castRingHom _) v) (X i) (by simpa)).comp (algebraMap ..)))))).smul
+-    h; ext; dsimp [hyperplaneBundle, coordRatio]; erw [ofSection_map_fromSpec,
+-    comp_apply, Iso.hom_inv_id_apply, awayLift_mk (v := h.unit.2), mul_left_comm] <;> simp⟩
++  ((hyperplaneBundle ι).pull fst).IsHomogCoords s v := by
++  -- ProofSpeed adaptation of the two GRH editions. Share the chart map and
++  -- evaluate its sections before transporting the coordinate predicate.
++  let ev : MvPolynomial ι ℤ →+* A := eval₂Hom (castRingHom A) v
++  have hinv : ev (X i) * (v i)⁻¹ʳ = 1 := by simp [ev, Ring.mul_inverse_cancel _ h]
++  let ψ : HomogeneousLocalization.Away (homogeneousSubmodule ι ℤ) (X i) →+* A :=
++    (awayLift ev (X i) (.of_mul_eq_one _ hinv)).comp (algebraMap _ (Localization.Away (X i)))
++  let e := basicOpenIsoAway _ _ (X_mem_homogeneousSubmodule i) .refl
++  let φ : Γ(ProjSpace ι, (hyperplaneBundle ι).opens i) ⟶ A := e.inv ≫ ofHom ψ
++  let x : Spec A ⟶ ProjSpace ι := Spec.map φ ≫ (isAffineOpen_chart i).fromSpec
++  have hx : LandsIn x ((hyperplaneBundle ι).opens i) :=
++    landsIn_fromSpec (isAffineOpen_chart i) (Spec.map φ)
++  have coord (j : ι) : v i * (hyperplaneBundle ι).transition i j A x = v j := by
++    let f : HomogeneousLocalization.Away (homogeneousSubmodule ι ℤ) (X i) :=
++      Away.isLocalizationElem (X_mem_homogeneousSubmodule i) (X_mem_homogeneousSubmodule j)
++    let c := awayToSection (homogeneousSubmodule ι ℤ) (X i) f
++    have heval : ψ f = ev (X j ^ 1) * (v i)⁻¹ʳ ^ 1 := awayLift_mk ev (X i) (X j ^ 1) _ hinv 1
++    have hs : (hyperplaneBundle ι).transition i j A x = φ c :=
++      ofSection_map_fromSpec (isAffineOpen_chart i) c φ
++    rw [hs]
++    change v i * ψ (e.inv (e.hom f)) = v j
++    simp [heval, ev, mul_left_comm (v i), Ring.mul_inverse_cancel _ h]
++  have vector : v = v i • fun j : ι ↦ (hyperplaneBundle ι).transition i j A x :=
++    funext fun j ↦ by rw [Pi.smul_apply, smul_eq_mul, coord]
++  refine ⟨lift x b, lift_snd x b, ?_⟩
++  rw [IsHomogCoords.pull_iff, lift_fst, vector]
++  exact (isLinearSystem_hyperplaneBundle.2 hx).smul h
+ 
+ /-- L is a linear system, s: X → S is proper, and morphisms to X with the same composite to S
+ and the same homogeneous coordinates under L are equal. -/

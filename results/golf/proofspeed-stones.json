@@ -1,0 +1,138 @@
+{
+  "data": {
+    "blocks": {
+      "golf": {
+        "measurements": {
+          "case": "stones",
+          "failed_process": {
+            "exit_code": 1,
+            "peak_rss_bytes": 114147328,
+            "system_ns": 28803000,
+            "user_ns": 59523000,
+            "wall_ns": 88307347
+          },
+          "kind": "golf",
+          "layout": {
+            "candidate": "8dde6298ae3fff62762fe8c7685ebc144db21de76d9fa38cb1f68782941a1474",
+            "lean_parser": "4.35.0",
+            "lines": 20,
+            "normalized_parse": true,
+            "original": "247cc3e1d97a281623557d250b9813edb8f2a51a87e317c9848112db28032070",
+            "pack": "aggressive",
+            "pin": {
+              "rev": "18efe4cdfb90f3a4d895aca766377f3c61f831dc",
+              "url": "https://github.com/user8485720/grh-golf-entry.git"
+            },
+            "size": 28350
+          },
+          "original": {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "closure_count": 3780,
+            "compile": {
+              "exit_code": 0,
+              "peak_rss_bytes": 2525134848,
+              "system_ns": 473307000,
+              "user_ns": 51241253000,
+              "wall_ns": 51646258751
+            },
+            "consumer": {
+              "process": {
+                "exit_code": 0,
+                "peak_rss_bytes": 762929152,
+                "system_ns": 146491000,
+                "user_ns": 196659000,
+                "wall_ns": 343417576
+              },
+              "sha256": "5cfd80228a1bba0898a4461120ed9e2b0cd94163fb881e4f0607e54c4383caac"
+            },
+            "declarations": 389,
+            "frontend": {
+              "elaboration_ns": 52937932476,
+              "header_ns": 907220,
+              "load_ns": 216053479,
+              "process": {
+                "exit_code": 0,
+                "peak_rss_bytes": 2674290688,
+                "system_ns": 494295000,
+                "user_ns": 52957662000,
+                "wall_ns": 53416955036
+              }
+            },
+            "source": {
+              "bytes": 34458,
+              "lines": 722,
+              "olean_bytes": 6120048,
+              "sha256": "247cc3e1d97a281623557d250b9813edb8f2a51a87e317c9848112db28032070"
+            },
+            "theorem_nodes": 292460,
+            "theorems": 314,
+            "type_nodes": 20111,
+            "unfolds": 4684132,
+            "value_nodes": 296956
+          },
+          "stage": "contract",
+          "status": "rejected"
+        },
+        "sha256": "95506dd75cc0d165b5ca515e4c80f69fd973c72deb8e0cae3ddf9b33a227e71b"
+      }
+    },
+    "environment": {
+      "cache": {
+        "checkpoint": "not used for acceptance",
+        "imports": "prebuilt",
+        "page_cache": "uncontrolled",
+        "process": "fresh",
+        "threads": 1
+      },
+      "case": "stones",
+      "commit": "bd1e585e5d26d30995da5ad23f68c18c3d5ab5da",
+      "engine_sha256": {
+        "lean4lean": "acbcb1573597b5b14adcd1c61ac77f7e58dde750de5a684768b426260f1509fb",
+        "leanchecker": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+        "nanoda": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8"
+      },
+      "host": {
+        "cpu_count": 4,
+        "machine": "x86_64",
+        "python": "3.12.3",
+        "system": "Linux"
+      },
+      "input": {
+        "adapter": "project",
+        "license": "MIT",
+        "module": "SteppingStones.Core",
+        "repo": "idyllic47/stepping-stones-upper-bound-lean4",
+        "rev": "565a19388949c3a22f3e039f1e433101ce2cecef",
+        "sha256": "247cc3e1d97a281623557d250b9813edb8f2a51a87e317c9848112db28032070",
+        "source": "SteppingStones/Core.lean",
+        "upstream_lean": "4.36.0"
+      },
+      "kernel": "7.0.0-1020-azure",
+      "lean": "4.36.0",
+      "measurement_sha256": "7464c527f906bea836fa7a7a64c6ce08a86e9a820928eb9f1f853d95113549b1",
+      "module": "SteppingStones.Core",
+      "pins": {
+        "lake-manifest.json": "efc33134c90425a1b202db2a7cb8a87f8babc5438d0fb792bc4eddbb6e318927",
+        "lakefile.toml": "11d10ee061cc3290638f44fb9c5d2a80ebfb78ca4159c81600a8c33c68a78232",
+        "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+      },
+      "proofspeed": "0.1.0",
+      "schema": 1,
+      "workflow_run": "48946688653"
+    }
+  },
+  "job": {
+    "conclusion": "success",
+    "id": 150550813216,
+    "name": "proofspeed-stones",
+    "ref": "e5a037ce11a4adafd94e3f75891c351da5715a0a"
+  },
+  "reader_run": 48947803978,
+  "repository": "nazeeh111/ProofSpeed",
+  "schema": 1,
+  "source_run": 48946688653
+}

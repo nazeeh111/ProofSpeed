@@ -1,0 +1,28 @@
+{
+  "archive_sha256": "37a6df9b2d018709c1e0d87af4a7e61f90fc4aff80bb2d923a894aa3a458b9f9",
+  "commit": "e5a037ce11a4adafd94e3f75891c351da5715a0a",
+  "downstream": {
+    "contract": {
+      "changed": [],
+      "checked": 43
+    },
+    "module": "Lib.General.Geometry.TensorPowers",
+    "process": {
+      "exit_code": 0,
+      "peak_rss_bytes": 7687946240,
+      "system_ns": 1055108000,
+      "user_ns": 16207659000,
+      "wall_ns": 17257458681
+    },
+    "sha256": "4326891b06b0d98c4fc6e515a657735600d7a3cd52b8ee422a530adecdd66a74"
+  },
+  "export_sha256": "0e4f334fb627ebcc416419671b256ce641bd15df743af284b91062963d9650a8",
+  "import_run": 48947406658,
+  "lean4lean": 143,
+  "leanchecker": true,
+  "local_modules": 4,
+  "name": "grh-compact-pullbacks",
+  "nanoda": 49247,
+  "roots": 49,
+  "source_sha256": "ad4b862bbacd92a87ea7d9edc965e6717e96a64143d92fcbfcc89d3e9fbe052c"
+}
