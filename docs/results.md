@@ -33,6 +33,7 @@ measured inside the Lean process. Timing components overlap.
 | [GRH project · pairs](../results/downstream/48965143185.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired Nanoda | 3 | 13 | Observed |
 | [GRH project · pairs](../results/downstream/48963073286.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired graph replay | 4 | 13 | Observed |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | 1 | 13 | Partial. Missing comparable Lean4Lean measurement |
+| [GRH project · pairs](../results/downstream/48965066330.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired Nanoda | 3 | 13 | Observed |
 | [GRH project · pairs](../results/downstream/48963086268.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired graph replay | 4 | 13 | Observed |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 1 | 15 | Observed |
 | [GRH project · pairs](../results/downstream/48963905323.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired graph replay | 4 | 15 | Observed |
@@ -127,6 +128,7 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH project · pairs](../results/downstream/48965143185.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired Nanoda | — | — | 220,504.95 → 214,455.33 |
 | [GRH project · pairs](../results/downstream/48963073286.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired graph replay | 956,300.87 → 929,601.00 | 1,049,377.39 → 1,019,017.98 | — |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | 1,123,759.42 → 948,297.11 | 1,268,667.03 → 1,052,158.84 | 227,801.61 → 225,843.75 |
+| [GRH project · pairs](../results/downstream/48965066330.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired Nanoda | — | — | 277,574.46 → 276,533.79 |
 | [GRH project · pairs](../results/downstream/48963086268.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired graph replay | 1,364,858.33 → 1,315,489.95 | 1,495,129.68 → 1,431,011.89 | — |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 1,243,529.42 → 1,511,841.75 | 1,416,959.12 → 1,739,283.33 | 294,720.91 → 323,395.77 |
 | [GRH project · pairs](../results/downstream/48963905323.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired graph replay | 1,293,139.90 → 1,295,946.30 | 1,466,323.24 → 1,471,034.08 | — |
@@ -183,6 +185,7 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48956989280.json) | Readable · pullbacks · Complete builds | — | 1,598,020.17 → 1,509,072.41 | — |
 | [GRH project · pairs](../results/downstream/48965143185.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired Nanoda | — | 1,517,607.03 → 1,506,288.29 | — |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | — | 1,598,020.17 → 1,431,247.71 | — |
+| [GRH project · pairs](../results/downstream/48965066330.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired Nanoda | — | 1,792,684.92 → 1,777,336.60 | — |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | — | 1,886,779.31 → 2,003,353.38 | — |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | — | 1,886,779.31 → 2,117,957.98 | — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 314.89 → 313.80 | 3.13 → 3.15 | 38.12 → 38.52 |
@@ -245,6 +248,7 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH project · pairs](../results/downstream/48965143185.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired Nanoda | — | — | — | 5,731.81 → 5,731.87 | — | 12,237.40 → 12,182.16 |
 | [GRH project · pairs](../results/downstream/48963073286.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired graph replay | 9,964.38 → 9,135.93 | — | — | — | — | — |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | 9,734.14 → 9,087.64 | — | — | 5,731.68 → 5,731.92 | — | 12,376.43 → 12,374.57 |
+| [GRH project · pairs](../results/downstream/48965066330.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired Nanoda | — | — | — | 5,731.78 → 5,731.89 | — | 12,304.18 → 12,303.52 |
 | [GRH project · pairs](../results/downstream/48963086268.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired graph replay | 9,879.17 → 9,096.81 | — | — | — | — | — |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 9,976.18 → 9,923.00 | — | 7,623.45 → 7,627.73 | 7,036.58 → 7,045.57 | — | 13,073.00 → 12,970.76 |
 | [GRH project · pairs](../results/downstream/48963905323.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired graph replay | 10,025.13 → 10,036.90 | — | — | — | — | — |
@@ -304,8 +308,8 @@ A failed candidate can have no time even when source compilation was attempted.
 | [GRH project · pairs](../results/downstream/48963086268.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired graph replay | 477,124 → 477,130 | 30,050,271 → 30,050,904 | 88,749,503 → 88,752,337 | 93,474,569 → 93,477,403 |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 112,827 → 112,837 | 7,420,187 → 7,420,808 | 89,870,075 → 89,872,854 | 96,856,964 → 96,859,743 |
 | [GRH project · pairs](../results/downstream/48963905323.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired graph replay | 112,827 → 112,837 | 7,420,187 → 7,420,808 | 89,870,075 → 89,872,854 | 96,856,964 → 96,859,743 |
-| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 112,827 → 112,865 | 7,420,187 → 7,422,467 | 89,870,075 → — | 96,856,964 → — |
-| [GRH project · pairs](../results/downstream/48963482312.json) · [interfaces](../results/downstream/48960550145.json) | Compact · combined · Paired graph replay | 112,827 → 112,865 | 7,420,187 → 7,422,467 | 89,870,075 → — | 96,856,964 → — |
+| [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 112,827 → 112,865 | 7,420,187 → 7,422,467 | 89,870,075 → 89,871,320 | 96,856,964 → 96,858,209 |
+| [GRH project · pairs](../results/downstream/48963482312.json) · [interfaces](../results/downstream/48960550145.json) | Compact · combined · Paired graph replay | 112,827 → 112,865 | 7,420,187 → 7,422,467 | 89,870,075 → 89,871,320 | 96,856,964 → 96,858,209 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · ProofSpeed | 75 → — | 3,366 → — | 325 → — | 635 → — |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Layout only | 75 → 55 | 3,366 → 3,346 | 325 → 325 | 635 → 635 |
 | [Cantor](../results/first-run/proofspeed-cantor.json) | First run · Same-model refactor | 75 → — | 3,366 → — | 325 → — | 635 → — |

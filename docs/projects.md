@@ -58,6 +58,7 @@ contains these inventories independently of the source distribution.
 | --- | ---: | ---: | ---: | ---: | --- |
 | [Readable · lift](../results/downstream/48965626689.json) | 54,308 | 88,749,503 → 88,752,337 | 93,474,569 → 93,477,403 | 0 | Pending |
 | [Readable · pullbacks](../results/downstream/48972206047.json) | 54,308 | 88,749,503 → 88,751,709 | 93,474,569 → 93,476,775 | 0 | Module only |
+| [Compact · combined](../results/downstream/48972218920.json) | 43,426 | 89,870,075 → 89,871,320 | 96,856,964 → 96,858,209 | 0 | Module only |
 | [Compact · lift](../results/downstream/48965626960.json) | 43,426 | 89,870,075 → 89,872,854 | 96,856,964 → 96,859,743 | 0 | Pending |
 
 ¹ Count of local entries with a strict decrease in the transitive axiom
@@ -117,6 +118,7 @@ peak RSS. These runs use different machines from the stock graph pairs.
 
 | Comparison | Export seconds | Export MiB | Nanoda seconds | Nanoda MiB | Faster Nanoda checks |
 | --- | ---: | ---: | ---: | ---: | ---: |
+| [Readable · lift](../results/downstream/48965066330.json) | 277.57 → 276.53 | 12,304.18 → 12,303.52 | 1,792.68 → 1,777.34 | 5,731.78 → 5,731.89 | 2 / 3 |
 | [Readable · pullbacks](../results/downstream/48965143185.json) | 220.50 → 214.46 | 12,237.40 → 12,182.16 | 1,517.61 → 1,506.29 | 5,731.81 → 5,731.87 | 1 / 3 |
 
 Negative changes mean faster checks. The summary compares the two medians.
@@ -124,6 +126,7 @@ The other columns show each pair’s change from its own original, in order.
 
 | Comparison | Export medians | Export pairs | Nanoda medians | Nanoda pairs |
 | --- | ---: | ---: | ---: | ---: |
+| [Readable · lift](../results/downstream/48965066330.json) | −0.37% | −7.96%, −2.51%, +4.00% | −0.86% | +0.71%, −1.78%, −0.14% |
 | [Readable · pullbacks](../results/downstream/48965143185.json) | −2.74% | −1.45%, +1.89%, −2.74% | −0.75% | +2.42%, −2.90%, +1.36% |
 
 ## Single observations on separate runners
@@ -308,6 +311,27 @@ See [how to reproduce](project-checks.md#inspect-proof-changes-in-unedited-clien
 | `New.Pic.pull_id` | 146 → 315 | 192,511 → 38 | `New.LineBundle.pull_id` |
 | `New.LineBundle.pull_id` | 30 → 177 | 192,491 → 76,653 | — |
 | [`New.Variety.IsSectionLift.comp`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/Shimura/ThetaGroup.lean#L241) | 22,987 → 23,427 | 113,563 → 33,925 | `New.LineBundle.pull_comp`, `New.LineBundle.pull_id` |
+
+### [Compact · combined](../results/downstream/48972218920.json)
+
+| Changed proof | Value nodes | Unfolds | New direct references |
+| --- | ---: | ---: | --- |
+| [`isLinear_and_pairing_eq_of_reduction`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Shimura/Uniformisation/LiftedIsogenies.lean#L164) | 26,181 → 26,209 | 1,508,281 → 429,636 | `LineBundle.pull_comp` |
+| `ProjSpace.exists_isHomogCoords` | 3,674 → 2,768 | 687,980 → 8,343 | — |
+| [`ThetaObject.IsRigid.eq_of_hom`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Shimura/Uniformisation/LiftedIsogenies.lean#L137) | 6,513 → 6,551 | 1,097,748 → 433,852 | `LineBundle.pull_comp` |
+| [`exists_thetaFamily_of_points`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Shimura/ThetaModuli/FamilyFromPoints.lean#L78) | 94,966 → 95,267 | 950,261 → 558,141 | `LineBundle.pull_comp` |
+| [`IsSeparatingFamily.exists_map_of_coords`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/General/Geometry/SeparatingPoints.lean#L79) | 3,192 → 3,201 | 206,062 → 1,960 | `LineBundle.pull_comp` |
+| [`exists_sections_of_translation_stable`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Shimura/ThetaGroup/ComplexComparison.lean#L69) | 26,126 → 26,138 | 207,035 → 14,562 | `LineBundle.pull_id` |
+| [`IsTranslationLift.pow`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Shimura/ThetaGroup/ThetaStructure.lean#L19) | 1,443 → 1,466 | 433,444 → 239,034 | `LineBundle.pull_id` |
+| [`ThetaFamily.IsPointOf.eq_iff`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Shimura/IntegralModel/UniversalPoints.lean#L196) | 38,556 → 38,612 | 245,090 → 51,615 | `LineBundle.pull_id` |
+| `Pic.pull_comp` | 267 → 436 | 196,362 → 74 | `LineBundle.pull_comp` |
+| `LineBundle.pull_comp` | 53 → 269 | 196,300 → 103 | — |
+| `Pic.pull_id` | 185 → 303 | 192,533 → 38 | `LineBundle.pull_id` |
+| `LineBundle.pull_id` | 30 → 177 | 192,491 → 76,653 | — |
+| `LineBundle.exists_picClass_eq_pull_hyperplane` | 15,485 → 15,734 | 89,619 → 9,742 | `LineBundle.pull_comp` |
+| [`IsSectionLift.comp`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Shimura/ThetaGroup/SectionLifts.lean#L171) | 28,370 → 28,997 | 114,043 → 34,446 | `LineBundle.pull_comp`, `LineBundle.pull_id` |
+| [`locallyQuasiFinite_of_pull_picClass`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Shimura/ThetaGroup/SectionLifts.lean#L23) | 3,653 → 3,777 | 91,033 → 11,928 | `LineBundle.pull_comp` |
+| [`exists_isPullbackVia`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact/src/Lib/Shimura/ThetaGroup/SectionLifts.lean#L134) | 21,110 → 21,144 | 209,200 → 209,200 | `LineBundle.pull_id` |
 
 ### [Compact · lift](../results/downstream/48963901234.json)
 
