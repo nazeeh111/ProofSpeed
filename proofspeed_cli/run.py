@@ -97,7 +97,7 @@ def measure(stage: str, argv: list, cwd: Path, env: dict, *,
             raise Rejected(stage, f"timeout after {timeout}s", metrics)
         if proc.returncode:
             raise Rejected(stage, (text + err)[-2400:] or f"exit {proc.returncode}", metrics)
-        if stage in {"lean4lean", "nanoda", "leanchecker"}:
+        if stage in {"lean4lean", "nanoda", "leanchecker", "search"}:
             text += err
         return text, metrics
 

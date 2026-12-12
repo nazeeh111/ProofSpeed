@@ -13,6 +13,8 @@ from .check import paired, public_roots, regression, tools
 from .optimize import affected, annotate, apply, proposals
 from .package import emit
 from .project import Project
+from .plan import plan
+from .search import search
 from .run import Rejected, read, save, sha
 
 
@@ -54,7 +56,9 @@ def explain(data, limit=8):
         diag = r["diagnostic"]
         top = ", ".join(f"{i['constant']} × {i['count']}" for i in diag["reductions"][:4])
         where = r.get("span") or {}
-        print(f"  {r['name']}  L{where.get('line', '?')}  {diag['allocations']:,} allocations"
+        lines = r.get("owner_lines") or [where.get("line", "?")]
+        loc = ", ".join("L" + str(line) for line in lines)
+        print(f"  {r['name']}  {loc}  {diag['allocations']:,} allocations"
               f"  {r['value_nodes']} nodes  {diag['unfolds']:,} unfolds  {top}")
 
 
@@ -73,7 +77,9 @@ def declaration_map(report):
                         dependencies_before=d["local_dependencies"],
                         dependencies_after=dest[name]["local_dependencies"],
                         source=d.get("span"), emitted_source=dest[name].get("span"),
-                        changed=changed, rule=rules.get(name) if changed else None,
+                        owners=d.get("owners", []), changed=changed,
+                        rule=(rules.get(name) or next((rules[o] for o in d.get("owners", []) if o in rules), None))
+                        if changed else None,
                         original_nodes=d["value_nodes"], emitted_nodes=dest[name]["value_nodes"],
                         kernel_replayed=d["kernel_replayed"]))
     return out
@@ -86,7 +92,10 @@ def build_package(project: Project, destination: Path, work: Path, *, engines,
     data = project.file.read_bytes()
     work.mkdir(parents=True, exist_ok=True)
     report = describe(project)
-    report.update(accepted=False, reasons=[], edits=[], rounds=repeats)
+    report.update(accepted=False, reasons=[], edits=[], rounds=repeats, policy={
+        "min_kernel_gain": 0.05, "require_lower_kernel_allocations": True,
+        "time_tolerance": {"relative": 0.10, "absolute_ns": 5000000},
+        "rss_tolerance": {"relative": 0.05, "absolute_bytes": 1048576}})
     with tempfile.TemporaryDirectory(dir=work, ignore_cleanup_errors=True) as temp:
         run = Path(temp)
         journal = work / ("run-" + str(time.time_ns()) + ".json")
@@ -98,7 +107,12 @@ def build_package(project: Project, destination: Path, work: Path, *, engines,
         roots = public_roots(profile)
         save(journal, report)
         edits = proposals(data, profile, only=only, passes=passes)
-        report["edits"] = [asdict(edit) for edit in edits]
+        if not passes or "certificate" in passes:
+            extra, report["search"] = search(project, data, profile, run / "discovery",
+                                             {e.name for e in edits}, only)
+            edits += extra
+        report["proposals"] = [asdict(edit) for edit in edits]
+        report["edits"] = report["proposals"]
         report["affected"] = affected(profile, {x.name for x in edits})
         candidate = apply(data, edits)
         if not edits:
@@ -110,12 +124,14 @@ def build_package(project: Project, destination: Path, work: Path, *, engines,
                     raise Rejected("checker", "an independent implementation is required")
                 paths = tools(project, engines)
                 report["checkers"] = {n: sha(p) for n, p in paths.items()}
-                built = project.compile(candidate, run / "candidate")
-                report["contract"] = project.compare(original, built)
-                if not report["contract"]["changed"]:
-                    raise Rejected("contract", "identical elaborated proofs")
-                if not set(report["contract"]["changed"]).issubset(set(report["affected"])):
-                    raise Rejected("contract", "unrelated proof changed")
+                edits, result, report["plan"] = plan(project, data, original, profile, edits, run)
+                report["edits"] = [asdict(edit) for edit in edits]
+                if not result:
+                    raise Rejected("contract", "no group passed the structural and kernel checks")
+                built, report["contract"], report["affected"] = result
+                candidate = apply(data, edits)
+                if built.source.read_bytes() != candidate:
+                    raise Rejected("contract", "compiled source changed")
                 report["candidate"] = inspect_source(project, built)
                 if public_roots(report["candidate"]["profile"]) != roots:
                     raise Rejected("contract", "changed public theorem roots")

@@ -17,6 +17,20 @@ private partial def values (s : Syntax) : Array (Nat × Nat) := Id.run do
   for a in s.getArgs do out := out ++ values a
   return out
 
+/-- Find concrete tactic nodes in the parsed proof, excluding trivia. -/
+private partial def tactics (s : Syntax) : Array Json := Id.run do
+  let args : Array Syntax := s.getArgs
+  if let some (Syntax.atom _ word) := args[0]? then
+    if ["omega", "linarith", "nlinarith", "ring", "grind", "simp", "simp_all",
+        "aesop", "norm_num", "decide", "positivity", "rw"].contains word then
+      if let some a := s.getPos? then
+        if let some b := s.getTailPos? then
+          return #[Json.mkObj [("tactic", toJson word), ("start", toJson a.byteIdx),
+            ("end", toJson b.byteIdx)]]
+  let mut out := #[]
+  for a in s.getArgs do out := out ++ tactics a
+  return out
+
 private def locations (env : Environment) (ctx : Parser.InputContext)
     (cmds : Array Syntax) : CoreM (Array Json) := do
   let names := env.constants.foldStage2 (fun acc n c => if c.isTheorem then acc.push n else acc) #[]
@@ -25,18 +39,19 @@ private def locations (env : Environment) (ctx : Parser.InputContext)
     let some lo := cmd.getPos? | continue
     let some hi := cmd.getTailPos? | continue
     let #[(a,b)] := values cmd | continue
-    ranges := ranges.push (lo.byteIdx, hi.byteIdx, a, b)
+    ranges := ranges.push (lo.byteIdx, hi.byteIdx, a, b, tactics cmd)
   let mut entries := #[]
   for n in names do
     let some r ← findDeclarationRanges? n | continue
     let selection := r.selectionRange.pos
     let atName := (ctx.fileMap.ofPosition selection).byteIdx
-    for (start, stop, a, b) in ranges do
+    for (start, stop, a, b, sites) in ranges do
       if start ≤ atName && atName < a && a < b && b ≤ stop then
         entries := entries.push <| Json.mkObj [
           ("name", toJson n.toString), ("line", toJson selection.line),
           ("column", toJson selection.column), ("start", toJson start),
-          ("end", toJson stop), ("body_start", toJson a), ("body_end", toJson b)]
+          ("end", toJson stop), ("body_start", toJson a), ("body_end", toJson b),
+          ("tactics", .arr sites)]
         break
   return entries
 

@@ -38,7 +38,7 @@ def parser():
                    help="repeat to require multiple checkers (default nanoda and leanchecker)")
     c.add_argument("--repeat", type=positive, default=3)
     c.add_argument("--only", action="append", help="target a fully qualified theorem name")
-    c.add_argument("--pass", dest="passes", action="append", choices=["share", "symmetry", "lemma", "decide"])
+    c.add_argument("--pass", dest="passes", action="append", choices=["share", "symmetry", "lemma", "decide", "certificate"])
     c.add_argument("--require-change", action="store_true", help="exit 2 on a safe fallback")
     r = sub.add_parser("rollback", help="restore the original proof file in an emitted package")
     r.add_argument("package", type=Path)

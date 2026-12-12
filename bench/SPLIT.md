@@ -1,0 +1,26 @@
+# Evaluation split
+
+The [cohort](cohort.json) fixes both source revisions and input bytes.
+Optimization development used the synthetic triangular count, one Raft
+log-continuity module and Batteries finite-index lemmas. GRH has its own
+[paired protocol](pins.json). None of those files contributes to a held-out
+aggregate.
+
+The three held-out repositories are disjoint from one another and from development
+by owner and project. They exercise diagonalization, bit erasure accounting and
+a discrete geometric bound. Their selected files share no nonstandard import
+closure with development. Selection used repository metadata, pin, licensing,
+import counts, file sizes and theorem counts. The Lean standard library is
+common infrastructure. This is a small structural split, without a claim of
+random sampling or independence from model training data.
+
+For each held-out module, keep the upstream source as the baseline. Compare
+the frozen compiler with layout compaction, one same-model manual refactoring
+and applicable suggestions from tryAtEachStep with exact?. Report missing
+suggestions, unchanged proofs, invalid candidates and regressions. Include
+every selected module. Do not tune the optimizer on these outcomes.
+
+The two standalone adapters compile unmodified files under the recorded module
+names in dependency-free Lake projects. Raft's project pins Lean 4.28.0, so the
+measurement is a source port to 4.36.0. Landauer has no imports and its original
+monorepo uses a local package path. The adapter needs only the standard library.

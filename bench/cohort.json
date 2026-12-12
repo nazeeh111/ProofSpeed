@@ -1,0 +1,50 @@
+{
+  "lean": "4.36.0",
+  "development": {
+    "counts": {
+      "module": "Bench.Counts", "root": "examples/Triangles", "role": "synthetic calibration"
+    },
+    "raft": {
+      "repo": "dsyme/raft-lean-squad",
+      "rev": "ab7a184fbdfe22ac3b894e92791fb9f324e2ccbc",
+      "source": "formal-verification/lean/FVSquad/IsContinuousEnts.lean",
+      "module": "FVSquad.IsContinuousEnts",
+      "sha256": "db4930a0781bd62e0519ddf44344f046b016aa8b610358db4f50ca9fb9e38283",
+      "upstream_lean": "4.28.0", "adapter": "standalone", "license": "Apache-2.0"
+    },
+    "fin": {
+      "repo": "leanprover-community/batteries",
+      "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+      "source": "Batteries/Data/Fin/Lemmas.lean",
+      "module": "Batteries.Data.Fin.Lemmas",
+      "sha256": "ffc206ac6950a9938933d10fde6575e546681f35bb9de133ea12eaa8050cb023",
+      "upstream_lean": "4.36.0", "adapter": "project", "license": "Apache-2.0"
+    }
+  },
+  "held_out": {
+    "cantor": {
+      "repo": "keithadler/cantor-diagonal",
+      "rev": "6657a93956b8a0acee1154bf5bd23728fc111c70",
+      "source": "Cantor/Diagonal.lean",
+      "module": "Cantor.Diagonal",
+      "sha256": "c0c0b2347b22025d5a34ad2ada830bf3d4da68f36b4b3c8d579908b966b46160",
+      "upstream_lean": "4.36.0", "adapter": "project", "license": "MIT"
+    },
+    "landauer": {
+      "repo": "mischa-thisness/physproof-system",
+      "rev": "5d8c7ba274bd4877c326615eb013c3ac647444c2",
+      "source": "silicon/PhysProofSoC/LandauerTile.lean",
+      "module": "PhysProofSoC.LandauerTile",
+      "sha256": "975ae33d21f4e1fdca1d329a4c3f02494ba2ce271e994c6b5dc49e99b2efb41b",
+      "upstream_lean": "4.36.0", "adapter": "standalone", "license": "MIT"
+    },
+    "stones": {
+      "repo": "idyllic47/stepping-stones-upper-bound-lean4",
+      "rev": "565a19388949c3a22f3e039f1e433101ce2cecef",
+      "source": "SteppingStones/Core.lean",
+      "module": "SteppingStones.Core",
+      "sha256": "247cc3e1d97a281623557d250b9813edb8f2a51a87e317c9848112db28032070",
+      "upstream_lean": "4.36.0", "adapter": "project", "license": "MIT"
+    }
+  }
+}

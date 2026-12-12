@@ -5,6 +5,8 @@ from pathlib import Path
 from proofspeed_cli.check import regression, validate_log
 from proofspeed_cli.optimize import Edit, apply, compact
 from proofspeed_cli.package import rollback
+from proofspeed_cli.plan import isolate
+from proofspeed_cli.search import identify
 from proofspeed_cli.project import Project, module_path
 from proofspeed_cli.run import Rejected, digest, save
 
@@ -62,6 +64,29 @@ class Guards(unittest.TestCase):
             self.assertEqual((root / "stage/Lib/Data/Base.olean").read_bytes(), b"import")
             self.assertTrue((root / "stage/Lib/Math").is_dir())
             self.assertEqual(list((root / "stage/Lib/Data").glob("Target.*")), [])
+
+    def test_partial_fallback_checks_union(self):
+        inputs = [Edit(s, i, i + 1, s, "test", "") for i, s in enumerate("abcd")]
+        tested = []
+
+        def check(edits, n):
+            names = "".join(e.name for e in edits)
+            tested.append(names)
+            if "c" in names or ("b" in names and "d" in names):
+                raise Rejected("contract", "invalid proof")
+            return names
+
+        accepted, result, meta = isolate(inputs, check)
+        self.assertEqual(result, "ab")
+        self.assertEqual([e.name for e in accepted], ["a", "b"])
+        self.assertIn("abd", tested)
+        self.assertEqual([e["name"] for e in meta["rejected"]], ["c", "d"])
+
+    def test_last_trial_and_replay(self):
+        self.assertEqual(identify("X0_0\nX0_1\nX1_0", "X"), {0: 1, 1: 0})
+        with self.assertRaises(Rejected):
+            isolate([Edit("x", 0, 1, "", "", "")],
+                    lambda *_: (_ for _ in ()).throw(Rejected("pin", "changed")))
 
     def test_rollback_is_guarded(self):
         with tempfile.TemporaryDirectory() as tmp:

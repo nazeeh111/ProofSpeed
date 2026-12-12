@@ -29,8 +29,33 @@ def apply(data: bytes, edits: list[Edit]):
 
 def annotate(profile: dict, source: dict):
     spans = {r["name"]: r for r in source["spans"]}
-    for row in profile["declarations"]:
-        row["span"] = spans.get(row["name"])
+    rows = {r["name"]: r for r in profile["declarations"]}
+    for name, row in rows.items():
+        row["span"] = spans.get(name)
+        row["owners"] = []
+    # A tactic may put almost all its work into a generated helper. Attribute
+    # only actual edges, never a guessed source location from a name alone.
+    for owner in spans.keys() & rows.keys():
+        pending = list(rows[owner]["local_dependencies"])
+        seen = set()
+        while pending:
+            dep = pending.pop()
+            if dep in seen:
+                continue
+            seen.add(dep)
+            helper = rows[dep]
+            if not helper["internal"] or helper["kind"] != "theorem" or dep in spans:
+                continue
+            helper["owners"].append(owner)
+            pending.extend(helper["local_dependencies"])
+    for row in rows.values():
+        row["owners"].sort()
+        row["owner_lines"] = [spans[k]["line"] for k in row["owners"]]
+        if row["diagnostic"]:
+            row["closure_allocations"] = row["diagnostic"]["allocations"]
+    for row in rows.values():
+        for owner in row["owners"]:
+            rows[owner]["closure_allocations"] += row["diagnostic"]["allocations"]
     return profile
 
 
@@ -61,7 +86,9 @@ def proposals(data: bytes, profile: dict, *, only=None, passes=None):
         previous = typed.get(d["type_hash"])
         candidate = None
         if previous:
-            candidate = ("share", "@_root_." + previous,
+            term = ("@_root_." + previous if m else
+                    "by apply _root_." + previous + " <;> assumption")
+            candidate = ("share", term,
                          "reuse a preceding proof of the same kernel type")
         elif reverse in equalities:
             candidate = ("symmetry", "Eq.symm _root_." + equalities[reverse],
@@ -101,6 +128,7 @@ def compact(target, body):
 def affected(profile: dict, names: set[str]):
     """Reverse dependency cone of an edit, including dependent definitions."""
     found = set(names)
+    found.update(r["name"] for r in profile["declarations"] if names.intersection(r.get("owners", [])))
     while True:
         old = len(found)
         for d in profile["declarations"]:
