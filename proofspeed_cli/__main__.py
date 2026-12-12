@@ -42,6 +42,8 @@ def parser():
     t = sub.add_parser("replay-tree", parents=[common], help="replay the entire local import graph in one process")
     t.add_argument("--json", type=Path, help="save per-module kernel costs and source digests")
     t.add_argument("--top", type=positive, default=8)
+    t.add_argument("--declarations", action="store_true",
+                   help="include all local declaration identities, sizes and transitive axioms in --json")
     t.add_argument("--trace", action="append", default=[],
                    help="list public root theorems whose closure uses this local declaration")
     e = sub.add_parser("explain", help="inspect a profile or compiler report without rebuilding")
@@ -82,6 +84,8 @@ def main(argv=None):
         if args.command == "rollback":
             print("Restored original" if rollback(args.package) else "Already original")
             return 0
+        if args.command == "replay-tree" and args.declarations and not args.json:
+            raise Rejected("usage", "--declarations requires a --json output path")
         work = (args.work or args.project / ".proofspeed").resolve()
         path_entry(work)
         if args.command in {"survey", "profile", "verify", "replay-tree"}:
@@ -90,7 +94,7 @@ def main(argv=None):
                 report_target(target, args.command)
         project = Project(args.project, args.module, args.timeout)
         if args.command == "replay-tree":
-            report = replay_tree(project, args.trace)
+            report = replay_tree(project, args.trace, declarations=args.declarations)
             if args.json:
                 write_report(args.json, args.command, report)
             tree, proc = report["tree"], report["process"]

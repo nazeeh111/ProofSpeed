@@ -119,7 +119,7 @@ def import_main(project, out):
 
 
 def run(project, out, case, resume=None, budget=275, *, keep=False, replay=False, kernel=None,
-        reference=None, graph=None, pairs=None, effects=None):
+        reference=None, graph=None, pairs=None, effects=None, library=None):
     need(project.name in TARGET, "unknown project")
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
     need(head == PIN["rev"], "wrong source revision")
@@ -155,13 +155,13 @@ def run(project, out, case, resume=None, budget=275, *, keep=False, replay=False
     existing = set(built())
     if resume:
         need(len(existing) == current["resumed"], "incomplete checkpoint")
-    if replay or kernel or reference or pairs or effects:
+    if replay or kernel or reference or pairs or effects or library:
         need(resume and case != "base" and state["recipe"] == case and state["complete"]
              and len(existing) == len(modules), "a complete matching graph is required for replay")
-        if pairs or effects:
+        if pairs or effects or library:
             from bench.paired import run as compare_times
             compare_times(project, out, state, sha(resume / "state.json"),
-                          (pairs or effects).resolve(), effects=bool(effects))
+                          (pairs or effects or library).resolve(), effects=bool(effects), library=bool(library))
         elif reference:
             from bench.interfaces import run as compare_builds
             compare_builds(project, out, state, sha(resume / "state.json"), reference.resolve())
@@ -237,7 +237,8 @@ def launch(args):
     with tempfile.TemporaryDirectory(dir=out, ignore_cleanup_errors=True) as tmp:
         project = source if args.disposable else local_copy(source, Path(tmp))
         run(project, out, args.case, args.resume, keep=args.keep, replay=args.replay,
-            kernel=args.kernel, reference=args.reference, graph=args.graph, pairs=args.pairs, effects=args.effects)
+            kernel=args.kernel, reference=args.reference, graph=args.graph, pairs=args.pairs,
+            effects=args.effects, library=args.library)
 
 
 if __name__ == "__main__":
@@ -256,6 +257,7 @@ if __name__ == "__main__":
     modes.add_argument("--reference", type=Path, help="compare all interfaces with an original build")
     modes.add_argument("--pairs", type=Path, help="alternate fresh graph replays with an original build")
     modes.add_argument("--effects", type=Path, help="diagnose changed proof bodies with an original build")
+    modes.add_argument("--library", type=Path, help="assemble full source and axiom map with an original build")
     args = cli.parse_args()
     try:
         launch(args)

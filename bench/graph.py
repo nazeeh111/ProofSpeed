@@ -22,7 +22,7 @@ from bench.receipts import notice
 from bench.whole import PIN, STATEMENTS, TARGET, plan
 from proofspeed_cli.check import FOUNDATIONS
 from proofspeed_cli.inspect import replay_tree
-from proofspeed_cli.project import Project
+from bench.checkpoint import RestoredProject
 from proofspeed_cli.run import read, save, sha
 
 BASE = ROOT / "results/downstream"
@@ -113,7 +113,7 @@ def verify_graph(record):
 
 def measure_graph(project, out, state, state_sha):
     verify_build(state)
-    target = Project(project, "Main", 18000)
+    target = RestoredProject(project, "Main", 18000, expected(project.name, state["recipe"]))
     data = replay_tree(target, tracked(state["edition"]))
     data.update(edition=state["edition"], upstream=state["upstream"], recipe=state["recipe"],
                 build_run=state["source_run"], build_state_sha256=state_sha,
@@ -164,8 +164,10 @@ def reference(folder, run):
 
 
 def check_link(data, folder):
-    if "pairs" in data or "effects" in data:
-        if "effects" in data:
+    if "pairs" in data or "effects" in data or "library" in data:
+        if "library" in data:
+            from bench.bundles import validate
+        elif "effects" in data:
             from bench.effects import validate
         else:
             from bench.paired import validate
@@ -210,7 +212,10 @@ def collect(run, folder):
     jobs = list(fetch(run, ROOT / ".work/records"))
     need(len(jobs) == 1, "unexpected job count")
     job, messages = jobs[0]
-    if "effects" in messages:
+    if "library" in messages:
+        data = messages["library"]["record"]
+        need(messages["library"]["digest"] == digest(data), "complete library digest mismatch")
+    elif "effects" in messages:
         from bench.effects import restore as restore_diagnostics
         data = restore_diagnostics(messages)
     elif "paired" in messages:
@@ -230,7 +235,7 @@ def collect(run, folder):
     path = folder / f"{run}.json"
     need(not path.exists() or read(path) == data, "another receipt is already recorded")
     save(path, data)
-    part = next((k for k in ("pairs", "effects", "interfaces") if k in data), data.get("kernel", "replay"))
+    part = next((k for k in ("pairs", "effects", "library", "interfaces") if k in data), data.get("kernel", "replay"))
     print(run, data["edition"], data["recipe"], data.get("built", part),
           data.get("complete", True))
 

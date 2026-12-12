@@ -123,9 +123,42 @@ private def checkCopies (env : Kernel.Environment) (copies : Array TheoremVal) :
     let .ok _ := env.addDeclCore 0 0 decl none |
       throw (IO.userError s!"kernel rejected repeated proof {value.name}")
 
+/-- A module-qualified name preserves independently generated copies.
+    The closure table uses one proof per name. Check that the direct
+    dependencies of *each* proof give that same axiom set before reporting
+    the result. No runtime-only declaration gets a mathematical receipt. -/
+private def catalog (files : Array (Name × Input)) (graph : Graph) : IO Json := do
+  let mut modules := []
+  for (moduleName, input) in files do
+    let mut rows := #[]
+    for ci in input.data.constants do
+      let logical := !compilerOnly input ci
+      let axioms ← if logical then do
+        let mut actual : NameSet := {}
+        for dep in ci.getUsedConstantsAsSet do
+          actual := actual ++ graph.axioms.getD dep {}
+        unless listNames actual == listNames (graph.axioms.getD ci.name {}) do
+          throw (IO.userError s!"inconsistent axiom dependencies for {moduleName}.{ci.name}")
+        pure (namesJson actual)
+      else pure Json.null
+      let value := ci.value? true
+      let nodes ← match value with
+        | some v => v.numObjs
+        | none => pure 0
+      rows := rows.push (Json.mkObj [
+        ("name", toJson ci.name.toString), ("kind", toJson (kind ci)),
+        ("universes", toJson (ci.levelParams.map toString)), ("axioms", axioms),
+        ("type_hash", toJson (toString (hash ci.type))), ("type_nodes", toJson (← ci.type.numObjs)),
+        ("value_hash", toJson (value.map fun e => toString (hash e))), ("value_nodes", toJson nodes),
+        ("kernel_replayed", toJson logical), ("private", toJson (isPrivateName ci.name)),
+        ("internal", toJson ci.name.isInternal)])
+    modules := (moduleName.toString, Json.arr rows) :: modules
+  return Json.mkObj modules
+
 /-- This is a measurement of actual local replay. It neither issues an
     optimization verdict nor replaces paired, module-level comparison. -/
-def replay (home : System.FilePath) (root : Name) (requested : List String) : IO Json := do
+def replay (home : System.FilePath) (root : Name) (requested : List String)
+    (includeCatalog := false) : IO Json := do
   let t₀ ← IO.monoNanosNow
   let idx ← visit home {module := root} {}
   let some (last, rootInput) := idx.localFiles.back? | throw (IO.userError "no local objects")
@@ -177,14 +210,18 @@ def replay (home : System.FilePath) (root : Name) (requested : List String) : IO
   for n in auditRoots do
     for ax in graph.axioms.getD n {} do used := used.insert ax
   let t₄ ← IO.monoNanosNow
-  return Json.mkObj [
+  let detail ← if includeCatalog then do
+    let data ← catalog idx.localFiles graph
+    pure [("declarations", data), ("index_ns", toJson ((← IO.monoNanosNow) - t₄))]
+  else pure []
+  return Json.mkObj (detail ++ [
     ("root", toJson root.toString), ("modules", .arr modules), ("count", toJson count),
     ("rechecked_duplicates", toJson copiesChecked),
     ("replayed", toJson allRoots.size), ("external_modules", toJson base.header.moduleNames.size),
     ("read_ns", toJson (t₁ - t₀)), ("import_ns", toJson (t₂ - t₁)),
     ("kernel_ns", toJson kernel), ("kernel_allocations", toJson work),
     ("closure_count", toJson graph.size), ("axioms", namesJson used),
-    ("audit_ns", toJson (t₄ - t₃)), ("used_by", uses)]
+    ("audit_ns", toJson (t₄ - t₃)), ("used_by", uses)])
 
 end Tree
 end ProofSpeed

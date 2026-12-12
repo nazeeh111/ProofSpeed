@@ -22,7 +22,7 @@ on:
       phase:
         type: choice
         description: Build the project, replay its graph or use a separate kernel
-        options: [build, replay, nanoda, lean4lean, interfaces, pairs, effects]
+        options: [build, replay, nanoda, lean4lean, interfaces, pairs, effects, library]
         default: build
 permissions:
   contents: read
@@ -61,7 +61,7 @@ jobs:
             test "$(jq -r .source_run "$folder/state.json")" = "$run"
           }
           fetch_checkpoint "$PREVIOUS" "$RUNNER_TEMP/previous"
-          if [[ "$PHASE" == interfaces || "$PHASE" == pairs || "$PHASE" == effects ]]; then
+          if [[ "$PHASE" == interfaces || "$PHASE" == pairs || "$PHASE" == effects || "$PHASE" == library ]]; then
             fetch_checkpoint "$REFERENCE" "$RUNNER_TEMP/reference"
           fi
       - name: Compile batches or recheck the public results
@@ -72,7 +72,7 @@ jobs:
           case "$PHASE" in
             replay) extra+=(--replay) ;;
             interfaces) extra+=(--reference "$RUNNER_TEMP/reference") ;;
-            pairs|effects) extra+=("--$PHASE" "$RUNNER_TEMP/reference") ;;
+            pairs|effects|library) extra+=("--$PHASE" "$RUNNER_TEMP/reference") ;;
             nanoda|lean4lean) extra+=(--kernel "$PHASE") ;;
             build) extra+=(--keep) ;;
           esac
@@ -89,7 +89,7 @@ jobs:
         run: python3 bench/graph.py emit "$RUNNER_TEMP/observed/$REPORT.json" 1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: ${{ inputs.edition }}-${{ inputs.phase == 'build' && 'objects' || 'timings' }}
+          name: ${{ inputs.edition }}-${{ inputs.phase == 'build' && 'objects' || inputs.phase == 'library' && 'library' || 'timings' }}
           path: |
             ${{ runner.temp }}/observed/objects.tar.zst
             ${{ runner.temp }}/observed/state.json
@@ -98,6 +98,8 @@ jobs:
             ${{ runner.temp }}/observed/interfaces.json
             ${{ runner.temp }}/observed/paired.json
             ${{ runner.temp }}/observed/effects.json
+            ${{ runner.temp }}/observed/library.json
+            ${{ runner.temp }}/observed/*-full.tar.gz
           if-no-files-found: error
           compression-level: 0
-          retention-days: 1
+          retention-days: ${{ inputs.phase == 'library' && 14 || 1 }}

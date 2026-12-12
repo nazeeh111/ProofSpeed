@@ -13,11 +13,11 @@ import tempfile
 
 from bench.collect import digest
 from bench.evidence import need
-from bench.graph import tracked, verify_build, verify_graph
+from bench.graph import expected, tracked, verify_build, verify_graph
 from bench.receipts import notice
 from bench.whole import PIN, TARGET, local_copy
 from proofspeed_cli.inspect import replay_tree
-from proofspeed_cli.project import Project
+from bench.checkpoint import RestoredProject
 from proofspeed_cli.run import read, save, sha
 
 ORDER = ("original", "rewrite", "rewrite", "original") * 2
@@ -110,7 +110,7 @@ def restore(messages):
     return data
 
 
-def run(project, out, state, state_sha, reference, *, effects=False):
+def run(project, out, state, state_sha, reference, *, effects=False, library=False):
     from bench.projects import project_runs
     runs = project_runs()
     candidates = [case for case in runs.values() if case["build"]["recipe"] == state["recipe"]]
@@ -134,14 +134,19 @@ def run(project, out, state, state_sha, reference, *, effects=False):
     with tempfile.TemporaryDirectory(dir=out, ignore_cleanup_errors=True) as tmp:
         baseline = local_copy(project, Path(tmp))
         subprocess.run(["tar", "--zstd", "-xf", cache, ".lake/build/lib/lean"], cwd=baseline, check=True)
-        targets = {s: Project(path, "Main", 18_000, build=False)
-                   for s, path in [("original", baseline), ("rewrite", project)]}
+        targets = {s: RestoredProject(path, "Main", 18_000, expected(project.name, case))
+                   for s, path, case in [("original", baseline, "original"),
+                                         ("rewrite", project, state["recipe"])]}
         for target in targets.values():
             target.require_resolution("Main", target.cached_olean, target.env, out)
         record = {"source_run": os.environ.get("GITHUB_RUN_ID"), "commit": os.environ.get("GITHUB_SHA"),
                   "protocol": settings, "build_run": settings["rewrite"]["run"],
                   "local_rebuild": not published, "recipe": state["recipe"],
                   "edition": project.name, "probe_sha256": sha(targets["original"].probe)}
+        if library:
+            from bench.bundles import run as package
+            package(out, record, targets, before, after)
+            return
         if effects:
             from bench.effects import run as diagnose
             diagnose(out, record, targets, before, after)

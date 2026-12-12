@@ -69,6 +69,7 @@ files can be regenerated using [the reproduction steps](project-checks.md).
 | Build | Export bytes | Export process | Nanoda declarations | Nanoda process |
 | --- | ---: | ---: | ---: | ---: |
 | [Readable · original](../results/downstream/48955913224.json) | 4,486,595,522 | 227.80 s · 12,376 MiB | 222,117 | 1,598.02 s · 5,732 MiB |
+| [Readable · lift](../results/downstream/48959953730.json) | 4,486,718,478 | 225.84 s · 12,375 MiB | 222,120 | 1,431.25 s · 5,732 MiB |
 | [Readable · pullbacks](../results/downstream/48955838938.json) | 4,486,699,108 | 227.59 s · 12,382 MiB | 222,121 | 1,509.07 s · 5,732 MiB |
 
 ## How much work changed downstream?

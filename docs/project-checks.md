@@ -90,6 +90,13 @@ a separate set of work paths, and `grh-compact-lift` or
 the five supplied terms. The readable manually supplied alternative is
 `grh-pullbacks`. The case name is bound to the source digest in the trial.
 
+For a relocated checkpoint, Lake's trace may contain an absolute path
+on the original machine. The [benchmark adapter](../bench/checkpoint.py)
+requires one source with the exact package and relative path, the
+pinned file SHA-256 and the [Lake input hash](../bench/TraceInputs.lean)
+recomputed on the new host. The trace remains untouched. Local compilation
+continues to require resolution to the actual input path.
+
 The [manual workflow](../.github/workflows/downstream.yml) uses the same
 commands. Each checkpoint is retained for one day. The committed JSON
 receipts keep the numerical data and SHA-256 identifiers after the objects

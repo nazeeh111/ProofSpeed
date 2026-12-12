@@ -21,7 +21,7 @@ def project_runs(folder=BASE):
     for record in records.values():
         if "build_run" not in record:
             continue
-        part = next((k for k in ("pairs", "effects", "interfaces") if k in record), record.get("kernel", "graph"))
+        part = next((k for k in ("pairs", "effects", "library", "interfaces") if k in record), record.get("kernel", "graph"))
         case = result[record["build_run"]]
         need(part not in case, "ambiguous repetition of a full project experiment")
         case[part] = record

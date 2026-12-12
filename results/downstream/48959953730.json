@@ -1,0 +1,52 @@
+{
+  "binary_sha256": "cbf13950fc4a48f635a0beceeb5ed32dd82568b870cfd081b6391c1f2cf02ba5",
+  "build_run": "48955618747",
+  "build_state_sha256": "0bc0e39362ef08a380935ebd71bda5b5e1fd9528c6156fd62ccd0fab13e7a8e6",
+  "commit": "dbc3482d6d31d8f25da86c77371c0601011f1177",
+  "edition": "grh",
+  "kernel": "nanoda",
+  "recipe": "grh-lift",
+  "result": {
+    "export": {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "bytes": 4486718478,
+      "declaration_count": 222120,
+      "exit_code": 0,
+      "format": "3.1.0",
+      "peak_rss_bytes": 12975681536,
+      "roots": [
+        "riemannHypothesis",
+        "riemannZeta_eq_zero_re",
+        "LFunction_ne_zero_of_half_lt_re",
+        "LFunction_eq_zero_re",
+        "LFunction_eq_zero_re_of_isPrimitive"
+      ],
+      "sha256": "3c0195e4f1bfee598bf32c83ea26d4f62c705d4ebd29acfb034b9e2c73db4ca2",
+      "system_ns": 8344178000,
+      "theorem_count": 177378,
+      "user_ns": 205453496000,
+      "wall_ns": 225843748507
+    },
+    "nanoda": {
+      "accepted": true,
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "declarations": 222120,
+      "exit_code": 0,
+      "peak_rss_bytes": 6010355712,
+      "pretty_printer_errors": 0,
+      "system_ns": 26840066000,
+      "user_ns": 1402492152000,
+      "wall_ns": 1431247708204
+    }
+  },
+  "source_run": "48959953730",
+  "upstream": "72fead102f663d5c7a407964a13dc0cf9d977207"
+}

@@ -40,8 +40,10 @@ def extract(decl, refs):
 
 
 def measure(project, module, changes, names, work):
-    p = Project(project, module, 3600, build=False)
-    need(p.traced_source(module) == p.file, "unexpected source")
+    root = project.path if isinstance(project, Project) else project
+    p = Project(root, module, 3600, build=False)
+    source = project if isinstance(project, Project) else p
+    need(source.traced_source(module) == p.file, "unexpected source")
     refs = references(p, names)
     data, hit = profile(p, work, fresh=True)
     need(not hit and not data["baseline"]["changed"], "fresh recompile differs from stored proof")
@@ -110,7 +112,7 @@ def run(out: Path, record, targets, before, after):
     for module, entry in changes.items():
         for label, target in targets.items():
             record["effects"][label][module] = measure(
-                target.path, module, entry["changed"], names, out / label)
+                target, module, entry["changed"], names, out / label)
             save(out / "effects.json", record)
             print("Recompiled and diagnosed", label, module, flush=True)
     validate(record, before, after)

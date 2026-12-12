@@ -12,10 +12,11 @@ from .project import Build, Project
 from .run import Rejected, save, sha, write_report
 
 
-def replay_tree(project, trace=()):
+def replay_tree(project, trace=(), *, declarations=False):
     """Load the external environment once, then replay each local file once."""
     home = project.path / ".lake/build/lib/lean"
-    data, process = project.json("tree", [project.probe, "tree", home, project.module, *trace])
+    mode = "index" if declarations else "tree"
+    data, process = project.json("tree", [project.probe, mode, home, project.module, *trace])
     rows = data["modules"]
     order = [r["module"] for r in rows]
     if (not order or order[-1] != project.module or data["root"] != project.module
@@ -25,6 +26,19 @@ def replay_tree(project, trace=()):
     for key in ("kernel_ns", "kernel_allocations", "replayed", "count"):
         if data[key] != sum(row[key] for row in rows):
             raise Rejected("tree", f"inconsistent {key} total")
+    if declarations:
+        catalog = data["declarations"]
+        if set(catalog) != set(order):
+            raise Rejected("tree", "declaration inventory differs from the graph")
+        for row in rows:
+            members = catalog[row["module"]]
+            names = {entry["name"] for entry in members}
+            if len(names) != len(members) or len(members) != row["count"]:
+                raise Rejected("tree", "incomplete or ambiguous declaration inventory")
+            logical = [entry for entry in members if entry["kernel_replayed"]]
+            if len(logical) != row["replayed"] or any(
+                    not set(entry["axioms"]) <= set(FOUNDATIONS) for entry in logical):
+                raise Rejected("tree", "inconsistent per-declaration audit")
     for row in rows:
         source = project.traced_source(row["module"])
         row["source_sha256"] = sha(source)

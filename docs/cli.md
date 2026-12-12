@@ -67,6 +67,20 @@ also includes reading objects, external imports and auditing dependencies.
 Use `survey` for resumable, detailed source profiles. Each `replay-tree`
 call starts a fresh process.
 
+For a complete declaration inventory, use the following command.
+
+```sh
+bin/proofspeed replay-tree checked/Counts Bench.Counts --declarations \
+  --json .work/graph-with-declarations.json
+```
+
+The output groups names by module in `tree.declarations`. It records
+universe parameters, type and value hashes, sizes, transitive axiom names
+and whether each entry was replayed. A runtime-only helper has a null
+axiom field. Independently generated copies remain separate. The inventory
+requires every copy of a theorem to have the same transitive axiom set.
+Index construction takes place after the timed kernel calls.
+
 Repeat `--trace NAME` to find which public theorems of the root module use
 a local declaration in their types or values, transitively. The closure
 includes the root itself. In the released Counts package the proof of
