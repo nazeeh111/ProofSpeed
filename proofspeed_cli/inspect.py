@@ -3,11 +3,12 @@ from __future__ import annotations
 
 from collections import defaultdict
 from pathlib import Path
+import re
 from statistics import median
 import tempfile
 
 from .check import FOUNDATIONS, paired, public_roots, tools
-from .compiler import describe, profile, profile_digest
+from .compiler import declaration_map, describe, profile, profile_digest
 from .optimize import Edit, annotate, apply
 from .package import package_files
 from .project import Build, Project
@@ -138,12 +139,16 @@ def _section(data, part):
     rows = prof["declarations"]
     if not isinstance(rows, list) or len(rows) != _count(prof["count"], "declaration"):
         raise Rejected("explain", f"{part} declaration inventory differs from its count")
+    size = section.get("source", {}).get("bytes")
+    if size is not None:
+        _count(size, "source byte")
     by_name = {}
     for row in rows:
         name = row["name"]
         if not isinstance(name, str) or not name or name in by_name:
             raise Rejected("explain", f"invalid or duplicate {part} declaration name")
         by_name[name] = row
+        _span(row, size)
         _count(row["value_nodes"], "value node")
         diag = row["diagnostic"]
         if diag is not None:
@@ -155,27 +160,105 @@ def _section(data, part):
     return section, by_name
 
 
+_TACTIC_WORD = re.compile(rb"[A-Za-z_][A-Za-z0-9_']*")
+
+
+def _span(row, size):
+    """Validate byte intervals independently of the optional source file."""
+    span = row.get("span")
+    if span is None:
+        return
+    name = row["name"]
+    lo, hi, line = span["body_start"], span["body_end"], span["line"]
+    start, end = span.get("start", 0), span.get("end", hi)
+    if (span.get("name", name) != name or any(type(x) is not int for x in (start, end, lo, hi, line))
+            or not 0 <= start <= lo < hi <= end or line < 1 or (size is not None and end > size)):
+        raise Rejected("explain", f"invalid source span for {name}")
+    tactics = span.get("tactics", [])
+    if not isinstance(tactics, list):
+        raise Rejected("explain", f"expected tactic spans for {name}")
+    # Lean records tactics across the command, including proofs in binder types.
+    previous = span.get("start", lo)
+    for site in tactics:
+        if not isinstance(site, dict):
+            raise Rejected("explain", f"invalid tactic entry for {name}")
+        a, b, label = site.get("start"), site.get("end"), site.get("tactic")
+        if (type(a) is not int or type(b) is not int or not previous <= a < b <= hi or a < lo < b
+                or not isinstance(label, str) or not label):
+            raise Rejected("explain", f"invalid or overlapping tactic span for {name}")
+        previous = b
+
+
 def _source(section, path):
     raw = path.read_bytes()
     if digest(raw) != section["source"]["sha256"]:
         raise Rejected("explain", "source digest differs from the measured source")
+    if section["source"].get("bytes", len(raw)) != len(raw):
+        raise Rejected("explain", "source length differs from the measured source")
+    for row in section["profile"]["declarations"]:
+        span = row.get("span")
+        if not span:
+            continue
+        if span.get("end", span["body_end"]) > len(raw):
+            raise Rejected("explain", f"invalid source span for {row['name']}")
+        for site in span.get("tactics", []):
+            start, end = site["start"], site["end"]
+            if end <= span["body_start"] and b":=" not in raw[end:span["body_start"]]:
+                raise Rejected("explain", f"tactic outside the recorded proof for {row['name']}")
+            label = _TACTIC_WORD.match(raw, start)
+            if (not label or label.end() > end or label[0].decode() != site["tactic"]
+                    or raw[end-1:end].isspace() or (end < len(raw) and raw[end] & 0xc0 == 0x80)):
+                raise Rejected("explain", f"tactic differs from measured source for {row['name']} at byte {start}")
     return raw
 
 
-def _excerpt(row, raw):
+def _excerpt(row, raw, *, complete=False):
     span = row["span"]
-    start, end = span.get("start", 0), span.get("end", len(raw))
     lo, hi, line = span["body_start"], span["body_end"], span["line"]
-    if (span.get("name", row["name"]) != row["name"]
-            or any(type(x) is not int for x in (start, end, lo, hi, line))
-            or not 0 <= start <= lo < hi <= end <= len(raw)
-            or not 1 + raw.count(b"\n", 0, start) <= line <= 1 + raw.count(b"\n", 0, lo)):
+    if not 1 + raw.count(b"\n", 0, span.get("start", 0)) <= line <= 1 + raw.count(b"\n", 0, lo):
         raise Rejected("explain", f"invalid source span for {row['name']}")
     try:
         excerpt = raw[lo:hi].decode()
     except UnicodeDecodeError as exc:
         raise Rejected("explain", f"invalid UTF-8 proof span for {row['name']}") from exc
-    return excerpt[:320] + ("…" if len(excerpt) > 320 else "")
+    return excerpt if complete or len(excerpt) <= 320 else excerpt[:320] + "…"
+
+
+def _check_edits(data, before, after=None):
+    """Reconcile edits with their source owners, even when a helper's value changed."""
+    offset = previous = 0
+    projected = {}
+    edits = sorted(data["edits"], key=lambda edit: edit["start"])
+    if not edits and data["contract"]["changed"]:
+        raise Rejected("explain", "missing edits for changed proofs")
+    for edit in edits:
+        name, a, b = edit["name"], edit["start"], edit["end"]
+        owner = before.get(name)
+        span = owner and owner.get("span")
+        if (not span or type(a) is not int or type(b) is not int or a < previous
+                or not span["body_start"] <= a < b <= span["body_end"]):
+            raise Rejected("explain", f"edit lies outside the recorded proof or overlaps another edit for {name}")
+        if edit["rule"] == "certificate" and "tactics" in span and not any(
+                (a, b) == (site["start"], site["end"]) for site in span["tactics"]):
+            raise Rejected("explain", f"edit differs from the parsed tactic span for {name}")
+        if after is not None:
+            target = after[name].get("span")
+            end = a + offset + len(edit["replacement"].encode())
+            if not target or not target["body_start"] <= a + offset < end <= target["body_end"]:
+                raise Rejected("explain", f"edit differs from the measured source span of candidate {name}")
+            start = projected[name][0] if name in projected else span["body_start"] + offset
+            offset = end - b
+            projected[name] = (start, span["body_end"] + offset)
+        previous = b
+    if after is not None:
+        for name, expected in projected.items():
+            span = after[name]["span"]
+            if (span["body_start"], span["body_end"]) != expected:
+                raise Rejected("explain", f"edits do not match the measured source span for {name}")
+        rules = {row["name"]: row["rule"] for row in declaration_map(data)}
+        for row in data["declarations"]:
+            if "rule" in row and row["rule"] != rules[row["name"]]:
+                raise Rejected("explain", f"edit rule differs from the recorded owner for {row['name']}")
 
 
 def _check_owners(rows):
@@ -215,6 +298,7 @@ def compare_declarations(data, name):
         raise Rejected("explain", f"unknown declaration {name}")
     _check_owners(before)
     _check_owners(after)
+    _check_edits(data, before, after)
     helpers = sorted(key for key in before if name in before[key]["owners"] or name in after[key]["owners"])
     return [{"name": key, "changed": key in changed, "original": before[key], "candidate": after[key]}
             for key in (name, *helpers)]
@@ -249,6 +333,10 @@ def comparison_text(data, *, name, source=None, candidate_source=None):
         if pair["name"] != name:
             sides = [side for side in ("original", "candidate") if name in pair[side]["owners"]]
             lines.append("  Generated helper used in " + " and ".join(sides))
+        elif a["owners"] or b["owners"]:
+            for side in ("original", "candidate"):
+                owners = ", ".join(pair[side]["owners"]) or "none"
+                lines.append(f"  {side.capitalize()} source owners  {owners}")
         lines.append(f"  Value nodes  {a['value_nodes']:,} → {b['value_nodes']:,}")
         for key in ("allocations", "unfolds"):
             values = ["unmeasured" if row["diagnostic"] is None else f"{row['diagnostic'][key]:,}"
@@ -258,7 +346,7 @@ def comparison_text(data, *, name, source=None, candidate_source=None):
         lines.append("  Recorded axioms  " + (axioms[0] if axioms[0] == axioms[1] else " → ".join(axioms)))
         for side, raw in sources.items():
             if pair[side]["span"]:
-                text = _excerpt(pair[side], raw).replace("\n", "\n    ")
+                text = _excerpt(pair[side], raw, complete=True).replace("\n", "\n    ")
                 lines.append(f"  {side.capitalize()} proof\n    {text}")
     lines.append("\nDiagnostic counts are outside timed replay. No rebuild or proof check was run.")
     return "\n".join(lines)
@@ -267,6 +355,8 @@ def comparison_text(data, *, name, source=None, candidate_source=None):
 def explanations(data, *, name=None, top=8, part="original", source=None):
     """Show attribution evidence without eliding expensive generated helpers."""
     section, by_name = _section(data, part)
+    if part == "original" and data.get("accepted") is True and "edits" in data:
+        _check_edits(data, by_name)
     prof = section["profile"]
     rows = prof["declarations"]
     if name and name not in by_name:
@@ -296,12 +386,13 @@ def explanations(data, *, name=None, top=8, part="original", source=None):
             lines.append("  Generated helper used by " + ", ".join(row["owners"]))
         if source and row.get("span"):
             span = row["span"]
-            lines.append("  " + _excerpt(row, raw).replace("\n", "\n  "))
-            sites = [(t["tactic"], 1 + raw.count(b"\n", 0, t["start"]))
-                     for t in span.get("tactics", []) if span["body_start"] <= t["start"] < span["body_end"]]
-            if sites:
-                names = ", ".join(f"{kind} L{line}" for kind, line in sites[:top])
-                lines.append("  Parsed tactics  " + names + ("…" if len(sites) > top else ""))
+            lines.append("  " + _excerpt(row, raw, complete=bool(name)).replace("\n", "\n  "))
+            for label, body in (("Header tactics", False), ("Parsed tactics", True)):
+                sites = [(t["tactic"], 1 + raw.count(b"\n", 0, t["start"]))
+                         for t in span.get("tactics", []) if (t["start"] >= span["body_start"]) == body]
+                if sites:
+                    names = ", ".join(f"{kind} L{line}" for kind, line in sites[:top])
+                    lines.append(f"  {label}  " + names + ("…" if len(sites) > top else ""))
         if source and not row.get("span") and position(row):
             line = position(row)["line"]
             if type(line) is not int or not 1 <= line <= len(raw_lines):

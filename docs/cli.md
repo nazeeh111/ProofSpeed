@@ -120,6 +120,20 @@ measurement digest. Its last 154 bytes contain the attribution notice.
 Restore the packaged revision if a file differs. A damaged profile checkpoint
 can be rebuilt with `profile --fresh`.
 
+For a named declaration, `--source` shows the whole recorded proof body.
+The overview still limits excerpts to 320 characters. The inspector checks
+the order and byte ranges of recorded tactics and matches their names
+against the supplied bytes. Tactics in the declaration header appear
+separately. A certificate edit has to match its recorded tactic site when
+that metadata exists. Edits must lie inside the named source proof and
+project to the candidate proof after earlier replacements shift its bytes.
+
+A source edit can change only a generated helper's value hash. For its
+recorded owners, repeat the comparison with
+`--name FVSquad.IsContinuousEnts.ICE4_gap_false._proof_1_2`. The owner
+lists follow graph edges. Source checks do not reparse a file in Lean
+or recover omitted metadata in older profiles.
+
 The paired view needs an accepted report and a fully qualified name.
 It checks the recorded Lean versions, declaration map and value hashes,
 then follows the dependency edges on **both** sides. A helper whose caller

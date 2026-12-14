@@ -4,12 +4,12 @@ from copy import deepcopy
 from io import StringIO
 from pathlib import Path
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from proofspeed_cli.__main__ import main
 from proofspeed_cli.compiler import profile_digest
 from proofspeed_cli.inspect import compare_declarations, comparison_text, explanations
-from proofspeed_cli.run import Rejected, read
+from proofspeed_cli.run import Rejected, digest, read
 
 
 CHECKED = Path(__file__).resolve().parents[1] / "checked"
@@ -118,3 +118,67 @@ class Comparisons(unittest.TestCase):
         with self.assertRaisesRegex(Rejected, "accepted"):
             compare_declarations(report, THEOREM)
         self.assertIn(HELPER, explanations(report, part="candidate", name=THEOREM))
+
+    def test_truncated_or_mislabelled_tactics_refuse_before_any_output(self):
+        for case in ("truncated", "relocated", "misnamed", "short_token", "wrong_owner", "partial_edit"):
+            data = read(REPORT)
+            original = data["original"]
+            row = next(d for d in original["profile"]["declarations"] if d["name"] == THEOREM)
+            span = row["span"]
+            simp, omega = span["tactics"]
+            if case == "truncated":
+                span["body_end"] = simp["end"]
+            elif case == "relocated":
+                omega["start"] = simp["start"]
+            elif case == "misnamed":
+                omega["tactic"] = "simp"
+            elif case == "short_token":
+                omega["end"] -= 1
+            elif case == "wrong_owner":
+                data["edits"][0]["name"] = THEOREM.replace("ICE4_gap", "ICE5_overlap")
+            else:
+                data["edits"][0]["start"] += 1
+            recorded = next(d for d in data["declarations"] if d["name"] == THEOREM)
+            recorded["source"] = deepcopy(span)
+            for pair in (False, True):
+                if not pair and case in ("wrong_owner", "partial_edit"):
+                    continue
+                report = data if pair else {"module": data["module"], **original}
+                options = ["--compare", "--candidate-source", str(CANDIDATE)] if pair else []
+                with self.subTest(case=case, pair=pair), patch(
+                    "proofspeed_cli.__main__.read", return_value=report
+                ), redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err:
+                    code = main(["explain", str(REPORT), "--name", THEOREM,
+                                 "--source", str(ORIGINAL), *options])
+                    self.assertEqual(code, 1)
+                    self.assertFalse(out.getvalue())
+                    self.assertRegex(err.getvalue(), "tactic|edit")
+
+    def test_generated_helper_keeps_its_source_owner_on_both_sides(self):
+        data = read(REPORT)
+        text = comparison_text(data, name=HELPER, source=ORIGINAL, candidate_source=CANDIDATE)
+        for side in ("Original", "Candidate"):
+            self.assertIn(f"{side} source owners  {THEOREM}", text)
+        changed = next(row for row in data["declarations"] if row["name"] == HELPER)
+        changed["rule"] = "share"
+        with self.assertRaisesRegex(Rejected, "rule"):
+            compare_declarations(data, THEOREM)
+
+    def test_multibyte_header_tactic_and_long_named_proof(self):
+        text = ("theorem α : (by decide : 1 = 1) = rfl := by\n  -- " + "β" * 330 + "\n  simp").encode()
+        header, body, simp = text.index(b"decide"), text.rindex(b"by"), text.rindex(b"simp")
+        row = dict(name="α", local_dependencies=[], axioms=[], diagnostic=None, value_nodes=2,
+                   span={"line": 1, "start": 0, "body_start": body, "body_end": len(text),
+                         "tactics": [{"tactic": "decide", "start": header, "end": header+6},
+                                     {"tactic": "simp", "start": simp, "end": len(text)}]})
+        profile = dict(module="Example", profile=dict(count=1, closure_count=2, declarations=[row],
+                                                       import_ns=0, read_ns=0, kernel_ns=0),
+                       source={"sha256": digest(text)})
+        source = Mock()
+        source.read_bytes.return_value = text
+        shown = explanations(profile, name="α", source=source)
+        self.assertIn("Header tactics  decide L1", shown)
+        self.assertIn("Parsed tactics  simp L3", shown)
+        self.assertIn("\n    simp", shown)
+        del row["span"]["tactics"]
+        self.assertIn("\n    simp", explanations(profile, name="α", source=source))
