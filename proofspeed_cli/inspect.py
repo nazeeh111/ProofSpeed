@@ -7,10 +7,12 @@ from statistics import median
 import tempfile
 
 from .check import FOUNDATIONS, paired, public_roots, tools
-from .compiler import describe, profile
+from .compiler import describe, profile, profile_digest
+from .optimize import Edit, annotate, apply
 from .package import package_files
 from .project import Build, Project
-from .run import Rejected, save, sha, write_report
+from .run import Rejected, digest, save, sha, write_report
+from .verify import check_map
 
 
 def replay_tree(project, trace=(), *, declarations=False):
@@ -114,8 +116,19 @@ def provenance(rows, selected):
     return result
 
 
-def explanations(data, *, name=None, top=8, part="original", source=None):
-    """Show attribution evidence without eliding expensive generated helpers."""
+def _count(value, field):
+    if type(value) is not int or value < 0:
+        raise Rejected("explain", f"invalid {field} count")
+    return value
+
+
+def _section(data, part):
+    if not isinstance(data, dict):
+        raise Rejected("explain", "expected a profile or compiler report")
+    if "checkpoint_sha256" in data:
+        payload = {k: v for k, v in data.items() if k != "checkpoint_sha256"}
+        if profile_digest(payload) != data["checkpoint_sha256"]:
+            raise Rejected("explain", "checkpoint checksum differs, rerun profile --fresh")
     section = data.get(part)
     if not isinstance(section, dict) or "profile" not in section:
         if "profile" not in data or part != "original":
@@ -123,13 +136,142 @@ def explanations(data, *, name=None, top=8, part="original", source=None):
         section = data
     prof = section["profile"]
     rows = prof["declarations"]
-    by_name = {d["name"]: d for d in rows}
+    if not isinstance(rows, list) or len(rows) != _count(prof["count"], "declaration"):
+        raise Rejected("explain", f"{part} declaration inventory differs from its count")
+    by_name = {}
+    for row in rows:
+        name = row["name"]
+        if not isinstance(name, str) or not name or name in by_name:
+            raise Rejected("explain", f"invalid or duplicate {part} declaration name")
+        by_name[name] = row
+        _count(row["value_nodes"], "value node")
+        diag = row["diagnostic"]
+        if diag is not None:
+            _count(diag["allocations"], "allocation")
+            unfolds = _count(diag["unfolds"], "unfold")
+            # Only the most frequent reductions may have been recorded.
+            if sum(_count(item["count"], "reduction") for item in diag["reductions"]) > unfolds:
+                raise Rejected("explain", f"reduction counts exceed unfolds for {name}")
+    return section, by_name
+
+
+def _source(section, path):
+    raw = path.read_bytes()
+    if digest(raw) != section["source"]["sha256"]:
+        raise Rejected("explain", "source digest differs from the measured source")
+    return raw
+
+
+def _excerpt(row, raw):
+    span = row["span"]
+    start, end = span.get("start", 0), span.get("end", len(raw))
+    lo, hi, line = span["body_start"], span["body_end"], span["line"]
+    if (span.get("name", row["name"]) != row["name"]
+            or any(type(x) is not int for x in (start, end, lo, hi, line))
+            or not 0 <= start <= lo < hi <= end <= len(raw)
+            or not 1 + raw.count(b"\n", 0, start) <= line <= 1 + raw.count(b"\n", 0, lo)):
+        raise Rejected("explain", f"invalid source span for {row['name']}")
+    try:
+        excerpt = raw[lo:hi].decode()
+    except UnicodeDecodeError as exc:
+        raise Rejected("explain", f"invalid UTF-8 proof span for {row['name']}") from exc
+    return excerpt[:320] + ("…" if len(excerpt) > 320 else "")
+
+
+def _check_owners(rows):
+    # Repeat the compiler's dependency walk on private row copies, including
+    # helpers that acquired or lost a caller in the candidate.
+    copies = [row.copy() for row in rows.values()]
+    annotate({"declarations": copies}, {"spans": [r["span"] for r in copies if r["span"]]})
+    for derived in copies:
+        name = derived["name"]
+        if any(derived[key] != rows[name][key] for key in ("owners", "owner_lines")):
+            raise Rejected("explain", f"helper attribution differs from dependencies for {name}")
+        if derived.get("closure_allocations") != rows[name].get("closure_allocations"):
+            raise Rejected("explain", f"inconsistent diagnostic allocation total for {name}")
+
+
+def compare_declarations(data, name):
+    """Pair one declaration and its helper group in an accepted, recorded report."""
+    if not name:
+        raise Rejected("usage", "--compare requires --name")
+    if not isinstance(data, dict) or data.get("accepted") is not True or data.get("reasons") != []:
+        raise Rejected("explain", "comparison needs an accepted compiler report, use --candidate for a trial")
+    original, before = _section(data, "original")
+    candidate, after = _section(data, "candidate")
+    a, b = original["profile"], candidate["profile"]
+    if (a["lean"] != data["lean"] or a["lean"] != b["lean"]
+            or not a["lean_commit"] or a["lean_commit"] != b["lean_commit"]):
+        raise Rejected("explain", "compiler versions differ between profiles")
+    contract = data["contract"]
+    changed = contract["changed"]
+    if (not isinstance(changed, list) or len(set(changed)) != len(changed)
+            or _count(contract["checked"], "contract") != len(before)):
+        raise Rejected("explain", "incomplete or ambiguous change record")
+    check_map(data["declarations"], a, b, changed, False, data["module"])
+    if set(changed) != {key for key in before if before[key]["value_hash"] != after[key]["value_hash"]}:
+        raise Rejected("explain", "recorded changes differ from declaration value hashes")
+    if name not in before:
+        raise Rejected("explain", f"unknown declaration {name}")
+    _check_owners(before)
+    _check_owners(after)
+    helpers = sorted(key for key in before if name in before[key]["owners"] or name in after[key]["owners"])
+    return [{"name": key, "changed": key in changed, "original": before[key], "candidate": after[key]}
+            for key in (name, *helpers)]
+
+
+def comparison_text(data, *, name, source=None, candidate_source=None):
+    if (source is None) != (candidate_source is None):
+        raise Rejected("usage", "provide both --source and --candidate-source or neither")
+    pairs = compare_declarations(data, name)
+    lines = [f"{data['module']}  Recorded comparison  original → candidate"]
+    if data.get("verification_only"):
+        lines.append("Packaged verification profile. Timing evidence is separate.")
+    sources = {}
+    if source is not None:
+        sources = {"original": _source(data["original"], source),
+                   "candidate": _source(data["candidate"], candidate_source)}
+        edited = apply(sources["original"], [Edit(**edit) for edit in data["edits"]])
+        notice = 0
+        if data.get("verification_only"):
+            evidence = data["performance_evidence"]
+            notice = _count(evidence["release_notice_bytes"], "release notice byte")
+            if digest(edited) != evidence["measured_source"]:
+                raise Rejected("explain", "recorded edits differ from the measured source digest")
+        if not sources["candidate"].startswith(edited) or len(sources["candidate"]) != len(edited) + notice:
+            raise Rejected("explain", "recorded edits do not reproduce the candidate")
+        lines.append(f"Reapplied edits match {len(edited):,} bytes" +
+                     (f" before the {notice:,}-byte release notice." if notice else "."))
+    for pair in pairs:
+        a, b = pair["original"], pair["candidate"]
+        label = "value hash changed" if pair["changed"] else "value hash unchanged"
+        lines.append(f"\n{pair['name']}  {locations(a)} → {locations(b)}  {label}")
+        if pair["name"] != name:
+            sides = [side for side in ("original", "candidate") if name in pair[side]["owners"]]
+            lines.append("  Generated helper used in " + " and ".join(sides))
+        lines.append(f"  Value nodes  {a['value_nodes']:,} → {b['value_nodes']:,}")
+        for key in ("allocations", "unfolds"):
+            values = ["unmeasured" if row["diagnostic"] is None else f"{row['diagnostic'][key]:,}"
+                      for row in (a, b)]
+            lines.append(f"  Diagnostic {key}  " + " → ".join(values))
+        axioms = [", ".join(row["axioms"]) or "none" for row in (a, b)]
+        lines.append("  Recorded axioms  " + (axioms[0] if axioms[0] == axioms[1] else " → ".join(axioms)))
+        for side, raw in sources.items():
+            if pair[side]["span"]:
+                text = _excerpt(pair[side], raw).replace("\n", "\n    ")
+                lines.append(f"  {side.capitalize()} proof\n    {text}")
+    lines.append("\nDiagnostic counts are outside timed replay. No rebuild or proof check was run.")
+    return "\n".join(lines)
+
+
+def explanations(data, *, name=None, top=8, part="original", source=None):
+    """Show attribution evidence without eliding expensive generated helpers."""
+    section, by_name = _section(data, part)
+    prof = section["profile"]
+    rows = prof["declarations"]
     if name and name not in by_name:
         raise Rejected("explain", f"unknown declaration {name}")
-    if source:
-        if sha(source) != section["source"]["sha256"]:
-            raise Rejected("explain", "source digest differs from the measured source")
-        raw = source.read_bytes()
+    raw = _source(section, source) if source else b""
     raw_lines = raw.split(b"\n") if source else []
     lines = [f"{data['module']}  {part}  {prof['count']} declarations  "
              f"{prof['closure_count']:,} reachable constants"]
@@ -154,8 +296,7 @@ def explanations(data, *, name=None, top=8, part="original", source=None):
             lines.append("  Generated helper used by " + ", ".join(row["owners"]))
         if source and row.get("span"):
             span = row["span"]
-            excerpt = raw[span["body_start"]:span["body_end"]].decode()
-            lines.append("  " + excerpt[:320].replace("\n", "\n  ") + ("…" if len(excerpt) > 320 else ""))
+            lines.append("  " + _excerpt(row, raw).replace("\n", "\n  "))
             sites = [(t["tactic"], 1 + raw.count(b"\n", 0, t["start"]))
                      for t in span.get("tactics", []) if span["body_start"] <= t["start"] < span["body_end"]]
             if sites:

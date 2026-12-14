@@ -6,7 +6,7 @@ from pathlib import Path
 
 from . import __version__
 from .compiler import build_package, explain, profile
-from .inspect import explanations, measure_original, measurements_text, replay_tree, survey
+from .inspect import comparison_text, explanations, measure_original, measurements_text, replay_tree, survey
 from .package import rollback
 from .project import Project, path_entry
 from .verify import verify
@@ -52,7 +52,12 @@ def parser():
     e.add_argument("report", type=Path)
     e.add_argument("--name", help="one declaration and its generated theorem helpers")
     e.add_argument("--top", type=positive, default=5)
-    e.add_argument("--candidate", action="store_true")
+    side = e.add_mutually_exclusive_group()
+    side.add_argument("--candidate", action="store_true", help="inspect just the candidate")
+    side.add_argument("--compare", action="store_true",
+                      help="pair --name and its helpers in a recorded accepted report")
+    e.add_argument("--candidate-source", type=Path,
+                   help="candidate file to pair with --source in a comparison")
     e.add_argument("--source", type=Path, help="show excerpts from this exact measured source")
     c = sub.add_parser("compile", parents=[common], help="write a separate checked Lake package")
     c.add_argument("-o", "--out", required=True, type=Path)
@@ -87,8 +92,19 @@ def main(argv=None):
     args = parser().parse_args(argv)
     try:
         if args.command == "explain":
-            print(explanations(read(args.report), name=args.name, top=args.top,
-                               part="candidate" if args.candidate else "original", source=args.source))
+            report = read(args.report)
+            try:
+                if args.compare:
+                    text = comparison_text(report, name=args.name, source=args.source,
+                                           candidate_source=args.candidate_source)
+                else:
+                    if args.candidate_source:
+                        raise Rejected("usage", "--candidate-source requires --compare")
+                    text = explanations(report, name=args.name, top=args.top,
+                                        part="candidate" if args.candidate else "original", source=args.source)
+            except (AttributeError, IndexError, TypeError, KeyError) as exc:
+                raise Rejected("explain", f"incomplete or invalid report ({exc})") from exc
+            print(text)
             return 0
         if args.command == "rollback":
             print("Restored original" if rollback(args.package) else "Already original")
