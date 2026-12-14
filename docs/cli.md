@@ -95,6 +95,61 @@ Profiles are for diagnosis. Compiling always obtains new acceptance samples.
 An explicit JSON destination may be a new file or an earlier report of the
 same command. Other existing files and symbolic links are refused.
 
+## Compare a theorem and its helpers
+
+In the current checkout, try a recorded comparison before installing Lean.
+
+```sh
+bin/proofspeed explain checked/Raft/proofspeed/report.json --compare \
+  --name FVSquad.IsContinuousEnts.ICE4_gap_false
+```
+
+Read left to right from original to candidate. The caller stays at 42
+diagnostic unfolds. Its generated helper drops from 903 to 3 and its
+recorded axiom list becomes empty. The caller still has dependencies on
+axioms. Counts belong to individual declarations and cannot be summed
+across callers that share a helper. An unmeasured diagnostic has no
+numeric value.
+
+To read both proofs, append `--source checked/Raft/proofspeed/original.txt`
+and `--candidate-source checked/Raft/FVSquad/IsContinuousEnts.lean` to the
+command. Each excerpt comes from the same byte snapshot as its digest
+check. The command reapplies the recorded edits in memory. In this release
+the first 5,064 bytes of the distributed candidate match the recorded
+measurement digest. Its last 154 bytes contain the attribution notice.
+Restore the packaged revision if a file differs. A damaged profile checkpoint
+can be rebuilt with `profile --fresh`.
+
+For an accepted compiler report, both single-side views check the complete
+map and projected edit ranges even when inspecting only one source. With
+`--source` the original view reapplies edits against the recorded digest.
+The candidate view checks the emitted bytes at every replacement. Standalone
+profiles and rejected trials remain inspectable without a paired map.
+
+For a named declaration, `--source` shows the whole recorded proof body.
+The overview still limits excerpts to 320 characters. The inspector checks
+the order and byte ranges of recorded tactics and matches their names
+against the supplied bytes. Tactics in the declaration header appear
+separately. A certificate edit has to match its recorded tactic site when
+that metadata exists. Edits must lie inside the named source proof and
+project to the candidate proof after earlier replacements shift its bytes.
+
+A source edit can change only a generated helper's value hash. For its
+recorded owners, repeat the comparison with
+`--name FVSquad.IsContinuousEnts.ICE4_gap_false._proof_1_2`. The owner
+lists follow graph edges. Source checks do not reparse a file in Lean
+or recover omitted metadata in older profiles.
+
+The paired view needs an accepted report and a fully qualified name.
+It checks the recorded Lean versions, declaration map and value hashes,
+then follows the dependency edges on **both** sides. A helper whose caller
+changed can therefore appear on only one side of the ownership relation.
+Use `--candidate` alone for a trial. Python callers can use
+`proofspeed_cli.inspect.compare_declarations(report, name)` for the paired
+rows. These are checks of recorded data. A matching value hash cannot
+establish theorem validity. [Rebuild and verify](#verify-or-roll-back)
+against the original project to check the package independently.
+
 ## Follow a generated proof
 
 An equation compiler can generate a costly auxiliary proof without a

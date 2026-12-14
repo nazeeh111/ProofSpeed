@@ -3,14 +3,17 @@ from __future__ import annotations
 
 from collections import defaultdict
 from pathlib import Path
+import re
 from statistics import median
 import tempfile
 
 from .check import FOUNDATIONS, paired, public_roots, tools
-from .compiler import describe, profile
+from .compiler import declaration_map, describe, profile, profile_digest
+from .optimize import Edit, annotate, apply
 from .package import package_files
 from .project import Build, Project
-from .run import Rejected, save, sha, write_report
+from .run import Rejected, digest, save, sha, write_report
+from .verify import check_map
 
 
 def replay_tree(project, trace=(), *, declarations=False):
@@ -114,8 +117,19 @@ def provenance(rows, selected):
     return result
 
 
-def explanations(data, *, name=None, top=8, part="original", source=None):
-    """Show attribution evidence without eliding expensive generated helpers."""
+def _count(value, field):
+    if type(value) is not int or value < 0:
+        raise Rejected("explain", f"invalid {field} count")
+    return value
+
+
+def _section(data, part):
+    if not isinstance(data, dict):
+        raise Rejected("explain", "expected a profile or compiler report")
+    if "checkpoint_sha256" in data:
+        payload = {k: v for k, v in data.items() if k != "checkpoint_sha256"}
+        if profile_digest(payload) != data["checkpoint_sha256"]:
+            raise Rejected("explain", "checkpoint checksum differs, rerun profile --fresh")
     section = data.get(part)
     if not isinstance(section, dict) or "profile" not in section:
         if "profile" not in data or part != "original":
@@ -123,13 +137,265 @@ def explanations(data, *, name=None, top=8, part="original", source=None):
         section = data
     prof = section["profile"]
     rows = prof["declarations"]
-    by_name = {d["name"]: d for d in rows}
+    if not isinstance(rows, list) or len(rows) != _count(prof["count"], "declaration"):
+        raise Rejected("explain", f"{part} declaration inventory differs from its count")
+    size = section.get("source", {}).get("bytes")
+    if size is not None:
+        _count(size, "source byte")
+    by_name = {}
+    for row in rows:
+        name = row["name"]
+        if not isinstance(name, str) or not name or name in by_name:
+            raise Rejected("explain", f"invalid or duplicate {part} declaration name")
+        by_name[name] = row
+        _span(row, size)
+        _count(row["value_nodes"], "value node")
+        diag = row["diagnostic"]
+        if diag is not None:
+            _count(diag["allocations"], "allocation")
+            unfolds = _count(diag["unfolds"], "unfold")
+            # Only the most frequent reductions may have been recorded.
+            if sum(_count(item["count"], "reduction") for item in diag["reductions"]) > unfolds:
+                raise Rejected("explain", f"reduction counts exceed unfolds for {name}")
+    return section, by_name
+
+
+_TACTIC_WORD = re.compile(rb"[A-Za-z_][A-Za-z0-9_']*")
+
+
+def _span(row, size):
+    """Validate byte intervals independently of the optional source file."""
+    span = row.get("span")
+    if span is None:
+        return
+    name = row["name"]
+    lo, hi, line = span["body_start"], span["body_end"], span["line"]
+    start, end = span.get("start", 0), span.get("end", hi)
+    if (span.get("name", name) != name or any(type(x) is not int for x in (start, end, lo, hi, line))
+            or not 0 <= start <= lo < hi <= end or line < 1 or (size is not None and end > size)):
+        raise Rejected("explain", f"invalid source span for {name}")
+    tactics = span.get("tactics", [])
+    if not isinstance(tactics, list):
+        raise Rejected("explain", f"expected tactic spans for {name}")
+    # Lean records tactics across the command, including proofs in binder types.
+    previous = span.get("start", lo)
+    for site in tactics:
+        if not isinstance(site, dict):
+            raise Rejected("explain", f"invalid tactic entry for {name}")
+        a, b, label = site.get("start"), site.get("end"), site.get("tactic")
+        if (type(a) is not int or type(b) is not int or not previous <= a < b <= hi or a < lo < b
+                or not isinstance(label, str) or not label):
+            raise Rejected("explain", f"invalid or overlapping tactic span for {name}")
+        previous = b
+
+
+def _source(section, path):
+    raw = path.read_bytes()
+    if digest(raw) != section["source"]["sha256"]:
+        raise Rejected("explain", "source digest differs from the measured source")
+    if section["source"].get("bytes", len(raw)) != len(raw):
+        raise Rejected("explain", "source length differs from the measured source")
+    for row in section["profile"]["declarations"]:
+        span = row.get("span")
+        if not span:
+            continue
+        if span.get("end", span["body_end"]) > len(raw):
+            raise Rejected("explain", f"invalid source span for {row['name']}")
+        for site in span.get("tactics", []):
+            start, end = site["start"], site["end"]
+            if end <= span["body_start"] and b":=" not in raw[end:span["body_start"]]:
+                raise Rejected("explain", f"tactic outside the recorded proof for {row['name']}")
+            label = _TACTIC_WORD.match(raw, start)
+            if (not label or label.end() > end or label[0].decode() != site["tactic"]
+                    or raw[end-1:end].isspace() or (end < len(raw) and raw[end] & 0xc0 == 0x80)):
+                raise Rejected("explain", f"tactic differs from measured source for {row['name']} at byte {start}")
+    return raw
+
+
+def _excerpt(row, raw, *, complete=False):
+    span = row["span"]
+    lo, hi, line = span["body_start"], span["body_end"], span["line"]
+    if not 1 + raw.count(b"\n", 0, span.get("start", 0)) <= line <= 1 + raw.count(b"\n", 0, lo):
+        raise Rejected("explain", f"invalid source span for {row['name']}")
+    try:
+        excerpt = raw[lo:hi].decode()
+    except UnicodeDecodeError as exc:
+        raise Rejected("explain", f"invalid UTF-8 proof span for {row['name']}") from exc
+    return excerpt if complete or len(excerpt) <= 320 else excerpt[:320] + "…"
+
+
+def _check_edits(data, before, after):
+    """Reconcile edits with their source owners, even when a helper's value changed."""
+    offset = previous = 0
+    projected, replacements = {}, []
+    edits = sorted(data["edits"], key=lambda edit: edit["start"])
+    if not edits and data["contract"]["changed"]:
+        raise Rejected("explain", "missing edits for changed proofs")
+    for edit in edits:
+        name, a, b = edit["name"], edit["start"], edit["end"]
+        owner = before.get(name)
+        span = owner and owner.get("span")
+        if (not span or type(a) is not int or type(b) is not int or a < previous
+                or not span["body_start"] <= a < b <= span["body_end"]):
+            raise Rejected("explain", f"edit lies outside the recorded proof or overlaps another edit for {name}")
+        if edit["rule"] == "certificate" and "tactics" in span and not any(
+                (a, b) == (site["start"], site["end"]) for site in span["tactics"]):
+            raise Rejected("explain", f"edit differs from the parsed tactic span for {name}")
+        target = after[name].get("span")
+        replacement = edit["replacement"].encode()
+        end = a + offset + len(replacement)
+        if not target or not target["body_start"] <= a + offset < end <= target["body_end"]:
+            raise Rejected("explain", f"edit differs from the measured source span of candidate {name}")
+        replacements.append((a + offset, end, replacement))
+        start = projected[name][0] if name in projected else span["body_start"] + offset
+        offset = end - b
+        projected[name] = (start, span["body_end"] + offset)
+        previous = b
+    for name, expected in projected.items():
+        span = after[name]["span"]
+        if (span["body_start"], span["body_end"]) != expected:
+            raise Rejected("explain", f"edits do not match the measured source span for {name}")
+    rules = {row["name"]: row["rule"] for row in declaration_map(data)}
+    for row in data["declarations"]:
+        if "rule" in row and row["rule"] != rules[row["name"]]:
+            raise Rejected("explain", f"edit rule differs from the recorded owner for {row['name']}")
+    return replacements
+
+
+def _check_owners(rows):
+    # Repeat the compiler's dependency walk on private row copies, including
+    # helpers that acquired or lost a caller in the candidate.
+    copies = [row.copy() for row in rows.values()]
+    annotate({"declarations": copies}, {"spans": [r["span"] for r in copies if r["span"]]})
+    for derived in copies:
+        name = derived["name"]
+        if any(derived[key] != rows[name][key] for key in ("owners", "owner_lines")):
+            raise Rejected("explain", f"helper attribution differs from dependencies for {name}")
+        if derived.get("closure_allocations") != rows[name].get("closure_allocations"):
+            raise Rejected("explain", f"inconsistent diagnostic allocation total for {name}")
+
+
+def _accepted_report(data):
+    """Use identical admission rules for every view of a recorded accepted report."""
+    if not isinstance(data, dict) or data.get("accepted") is not True or data.get("reasons") != []:
+        raise Rejected("explain", "comparison needs an accepted compiler report, use --candidate for a trial")
+    original, before = _section(data, "original")
+    candidate, after = _section(data, "candidate")
+    a, b = original["profile"], candidate["profile"]
+    if (a["lean"] != data["lean"] or a["lean"] != b["lean"]
+            or not a["lean_commit"] or a["lean_commit"] != b["lean_commit"]):
+        raise Rejected("explain", "compiler versions differ between profiles")
+    contract = data["contract"]
+    changed = contract["changed"]
+    if (not isinstance(changed, list) or len(set(changed)) != len(changed)
+            or _count(contract["checked"], "contract") != len(before)):
+        raise Rejected("explain", "incomplete or ambiguous change record")
+    check_map(data["declarations"], a, b, changed, False, data["module"])
+    if set(changed) != {key for key in before if before[key]["value_hash"] != after[key]["value_hash"]}:
+        raise Rejected("explain", "recorded changes differ from declaration value hashes")
+    _check_owners(before)
+    _check_owners(after)
+    replacements = _check_edits(data, before, after)
+    return {"original": (original, before), "candidate": (candidate, after)}, replacements
+
+
+def compare_declarations(data, name):
+    """Pair one declaration and its helper group in an accepted, recorded report."""
+    if not name:
+        raise Rejected("usage", "--compare requires --name")
+    pair, _ = _accepted_report(data)
+    before, after = pair["original"][1], pair["candidate"][1]
+    changed = data["contract"]["changed"]
+    if name not in before:
+        raise Rejected("explain", f"unknown declaration {name}")
+    helpers = sorted(key for key in before if name in before[key]["owners"] or name in after[key]["owners"])
+    return [{"name": key, "changed": key in changed, "original": before[key], "candidate": after[key]}
+            for key in (name, *helpers)]
+
+
+def _check_source_pair(data, *, original=None, candidate=None):
+    """Check every supplied side against the measured edit result, without reopening files."""
+    notice = 0
+    target = data["candidate"]["source"]["sha256"]
+    if data.get("verification_only"):
+        evidence = data["performance_evidence"]
+        notice = _count(evidence["release_notice_bytes"], "release notice byte")
+        target = evidence["measured_source"]
+    if original is not None:
+        edited = apply(original, [Edit(**edit) for edit in data["edits"]])
+        if digest(edited) != target:
+            raise Rejected("explain", "recorded edits differ from the measured source digest")
+        size = data["candidate"]["source"].get("bytes")
+        if size is not None and len(edited) + notice != size:
+            raise Rejected("explain", "recorded edits do not reproduce the candidate length")
+    if candidate is not None:
+        length = len(candidate) - notice
+        if length < 0 or digest(candidate[:length]) != target:
+            raise Rejected("explain", "recorded edits do not reproduce the candidate")
+        if original is not None and candidate[:length] != edited:
+            raise Rejected("explain", "recorded edits do not reproduce the candidate")
+        return length, notice
+
+
+def comparison_text(data, *, name, source=None, candidate_source=None):
+    if (source is None) != (candidate_source is None):
+        raise Rejected("usage", "provide both --source and --candidate-source or neither")
+    pairs = compare_declarations(data, name)
+    lines = [f"{data['module']}  Recorded comparison  original → candidate"]
+    if data.get("verification_only"):
+        lines.append("Packaged verification profile. Timing evidence is separate.")
+    sources = {}
+    if source is not None:
+        sources = {"original": _source(data["original"], source),
+                   "candidate": _source(data["candidate"], candidate_source)}
+        length, notice = _check_source_pair(data, **sources)
+        lines.append(f"Reapplied edits match {length:,} bytes" +
+                     (f" before the {notice:,}-byte release notice." if notice else "."))
+    for pair in pairs:
+        a, b = pair["original"], pair["candidate"]
+        label = "value hash changed" if pair["changed"] else "value hash unchanged"
+        lines.append(f"\n{pair['name']}  {locations(a)} → {locations(b)}  {label}")
+        if pair["name"] != name:
+            sides = [side for side in ("original", "candidate") if name in pair[side]["owners"]]
+            lines.append("  Generated helper used in " + " and ".join(sides))
+        elif a["owners"] or b["owners"]:
+            for side in ("original", "candidate"):
+                owners = ", ".join(pair[side]["owners"]) or "none"
+                lines.append(f"  {side.capitalize()} source owners  {owners}")
+        lines.append(f"  Value nodes  {a['value_nodes']:,} → {b['value_nodes']:,}")
+        for key in ("allocations", "unfolds"):
+            values = ["unmeasured" if row["diagnostic"] is None else f"{row['diagnostic'][key]:,}"
+                      for row in (a, b)]
+            lines.append(f"  Diagnostic {key}  " + " → ".join(values))
+        axioms = [", ".join(row["axioms"]) or "none" for row in (a, b)]
+        lines.append("  Recorded axioms  " + (axioms[0] if axioms[0] == axioms[1] else " → ".join(axioms)))
+        for side, raw in sources.items():
+            if pair[side]["span"]:
+                text = _excerpt(pair[side], raw, complete=True).replace("\n", "\n    ")
+                lines.append(f"  {side.capitalize()} proof\n    {text}")
+    lines.append("\nDiagnostic counts are outside timed replay. No rebuild or proof check was run.")
+    return "\n".join(lines)
+
+
+def explanations(data, *, name=None, top=8, part="original", source=None):
+    """Show attribution evidence without eliding expensive generated helpers."""
+    accepted = data.get("accepted", False) if isinstance(data, dict) else False
+    if type(accepted) is not bool:
+        raise Rejected("explain", "expected a boolean acceptance decision")
+    if accepted:
+        pair, replacements = _accepted_report(data)
+        section, by_name = pair[part]
+    else:
+        section, by_name = _section(data, part)
+    raw = _source(section, source) if source else None
+    if accepted and raw is not None:
+        _check_source_pair(data, **{part: raw})
+        if part == "candidate" and any(raw[a:b] != replacement for a, b, replacement in replacements):
+            raise Rejected("explain", "recorded edit differs from the candidate proof bytes")
+    prof = section["profile"]
+    rows = prof["declarations"]
     if name and name not in by_name:
         raise Rejected("explain", f"unknown declaration {name}")
-    if source:
-        if sha(source) != section["source"]["sha256"]:
-            raise Rejected("explain", "source digest differs from the measured source")
-        raw = source.read_bytes()
     raw_lines = raw.split(b"\n") if source else []
     lines = [f"{data['module']}  {part}  {prof['count']} declarations  "
              f"{prof['closure_count']:,} reachable constants"]
@@ -154,13 +420,13 @@ def explanations(data, *, name=None, top=8, part="original", source=None):
             lines.append("  Generated helper used by " + ", ".join(row["owners"]))
         if source and row.get("span"):
             span = row["span"]
-            excerpt = raw[span["body_start"]:span["body_end"]].decode()
-            lines.append("  " + excerpt[:320].replace("\n", "\n  ") + ("…" if len(excerpt) > 320 else ""))
-            sites = [(t["tactic"], 1 + raw.count(b"\n", 0, t["start"]))
-                     for t in span.get("tactics", []) if span["body_start"] <= t["start"] < span["body_end"]]
-            if sites:
-                names = ", ".join(f"{kind} L{line}" for kind, line in sites[:top])
-                lines.append("  Parsed tactics  " + names + ("…" if len(sites) > top else ""))
+            lines.append("  " + _excerpt(row, raw, complete=bool(name)).replace("\n", "\n  "))
+            for label, body in (("Header tactics", False), ("Parsed tactics", True)):
+                sites = [(t["tactic"], 1 + raw.count(b"\n", 0, t["start"]))
+                         for t in span.get("tactics", []) if (t["start"] >= span["body_start"]) == body]
+                if sites:
+                    names = ", ".join(f"{kind} L{line}" for kind, line in sites[:top])
+                    lines.append(f"  {label}  " + names + ("…" if len(sites) > top else ""))
         if source and not row.get("span") and position(row):
             line = position(row)["line"]
             if type(line) is not int or not 1 <= line <= len(raw_lines):
