@@ -120,6 +120,12 @@ measurement digest. Its last 154 bytes contain the attribution notice.
 Restore the packaged revision if a file differs. A damaged profile checkpoint
 can be rebuilt with `profile --fresh`.
 
+For an accepted compiler report, both single-side views check the complete
+map and projected edit ranges even when inspecting only one source. With
+`--source` the original view reapplies edits against the recorded digest.
+The candidate view checks the emitted bytes at every replacement. Standalone
+profiles and rejected trials remain inspectable without a paired map.
+
 For a named declaration, `--source` shows the whole recorded proof body.
 The overview still limits excerpts to 320 characters. The inspector checks
 the order and byte ranges of recorded tactics and matches their names

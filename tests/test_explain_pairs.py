@@ -182,3 +182,40 @@ class Comparisons(unittest.TestCase):
         self.assertIn("\n    simp", shown)
         del row["span"]["tactics"]
         self.assertIn("\n    simp", explanations(profile, name="α", source=source))
+
+    def test_accepted_single_sides_check_map_projected_ranges_and_replacements(self):
+        for part, source in (("original", ORIGINAL), ("candidate", CANDIDATE)):
+            options = ["--candidate"] if part == "candidate" else []
+            for case in ("unsynced", "synced", "wrong_bytes"):
+                data = read(REPORT)
+                span = next(d["span"] for d in data[part]["profile"]["declarations"] if d["name"] == THEOREM)
+                if case == "wrong_bytes":
+                    edit = data["edits"][0]
+                    edit["replacement"] = "x" * len(edit["replacement"].encode())
+                else:
+                    if part == "candidate":
+                        span["body_end"] = span["tactics"][0]["end"]
+                    else:
+                        span["body_start"] = span["tactics"][0]["start"]
+                    if case == "synced":
+                        field = "emitted_source" if part == "candidate" else "source"
+                        next(d for d in data["declarations"] if d["name"] == THEOREM)[field] = deepcopy(span)
+                with self.subTest(part=part, case=case), patch(
+                    "proofspeed_cli.__main__.read", return_value=data
+                ), redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err:
+                    code = main(["explain", str(REPORT), "--name", THEOREM, "--source", str(source), *options])
+                    self.assertEqual(code, 1)
+                    self.assertEqual(out.getvalue(), "")
+                    self.assertRegex(err.getvalue(), "edit|map")
+
+    def test_each_genuine_single_side_and_unaccepted_trial_is_still_inspectable(self):
+        for project in ("Raft", "Counts"):
+            root = CHECKED / project
+            report = read(root / "proofspeed/report.json")
+            candidate = root / (report["module"].replace(".", "/") + ".lean")
+            for part, path in (("original", root / "proofspeed/original.txt"), ("candidate", candidate)):
+                for declaration in report["declarations"]:
+                    name = declaration["name"]
+                    self.assertIn(name, explanations(report, part=part, name=name, source=path))
+            trial = {"module": report["module"], "accepted": False, "candidate": report["candidate"]}
+            self.assertIn("candidate", explanations(trial, part="candidate", source=candidate))

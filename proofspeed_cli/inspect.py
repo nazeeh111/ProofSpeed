@@ -224,10 +224,10 @@ def _excerpt(row, raw, *, complete=False):
     return excerpt if complete or len(excerpt) <= 320 else excerpt[:320] + "…"
 
 
-def _check_edits(data, before, after=None):
+def _check_edits(data, before, after):
     """Reconcile edits with their source owners, even when a helper's value changed."""
     offset = previous = 0
-    projected = {}
+    projected, replacements = {}, []
     edits = sorted(data["edits"], key=lambda edit: edit["start"])
     if not edits and data["contract"]["changed"]:
         raise Rejected("explain", "missing edits for changed proofs")
@@ -241,24 +241,25 @@ def _check_edits(data, before, after=None):
         if edit["rule"] == "certificate" and "tactics" in span and not any(
                 (a, b) == (site["start"], site["end"]) for site in span["tactics"]):
             raise Rejected("explain", f"edit differs from the parsed tactic span for {name}")
-        if after is not None:
-            target = after[name].get("span")
-            end = a + offset + len(edit["replacement"].encode())
-            if not target or not target["body_start"] <= a + offset < end <= target["body_end"]:
-                raise Rejected("explain", f"edit differs from the measured source span of candidate {name}")
-            start = projected[name][0] if name in projected else span["body_start"] + offset
-            offset = end - b
-            projected[name] = (start, span["body_end"] + offset)
+        target = after[name].get("span")
+        replacement = edit["replacement"].encode()
+        end = a + offset + len(replacement)
+        if not target or not target["body_start"] <= a + offset < end <= target["body_end"]:
+            raise Rejected("explain", f"edit differs from the measured source span of candidate {name}")
+        replacements.append((a + offset, end, replacement))
+        start = projected[name][0] if name in projected else span["body_start"] + offset
+        offset = end - b
+        projected[name] = (start, span["body_end"] + offset)
         previous = b
-    if after is not None:
-        for name, expected in projected.items():
-            span = after[name]["span"]
-            if (span["body_start"], span["body_end"]) != expected:
-                raise Rejected("explain", f"edits do not match the measured source span for {name}")
-        rules = {row["name"]: row["rule"] for row in declaration_map(data)}
-        for row in data["declarations"]:
-            if "rule" in row and row["rule"] != rules[row["name"]]:
-                raise Rejected("explain", f"edit rule differs from the recorded owner for {row['name']}")
+    for name, expected in projected.items():
+        span = after[name]["span"]
+        if (span["body_start"], span["body_end"]) != expected:
+            raise Rejected("explain", f"edits do not match the measured source span for {name}")
+    rules = {row["name"]: row["rule"] for row in declaration_map(data)}
+    for row in data["declarations"]:
+        if "rule" in row and row["rule"] != rules[row["name"]]:
+            raise Rejected("explain", f"edit rule differs from the recorded owner for {row['name']}")
+    return replacements
 
 
 def _check_owners(rows):
@@ -274,10 +275,8 @@ def _check_owners(rows):
             raise Rejected("explain", f"inconsistent diagnostic allocation total for {name}")
 
 
-def compare_declarations(data, name):
-    """Pair one declaration and its helper group in an accepted, recorded report."""
-    if not name:
-        raise Rejected("usage", "--compare requires --name")
+def _accepted_report(data):
+    """Use identical admission rules for every view of a recorded accepted report."""
     if not isinstance(data, dict) or data.get("accepted") is not True or data.get("reasons") != []:
         raise Rejected("explain", "comparison needs an accepted compiler report, use --candidate for a trial")
     original, before = _section(data, "original")
@@ -294,14 +293,48 @@ def compare_declarations(data, name):
     check_map(data["declarations"], a, b, changed, False, data["module"])
     if set(changed) != {key for key in before if before[key]["value_hash"] != after[key]["value_hash"]}:
         raise Rejected("explain", "recorded changes differ from declaration value hashes")
-    if name not in before:
-        raise Rejected("explain", f"unknown declaration {name}")
     _check_owners(before)
     _check_owners(after)
-    _check_edits(data, before, after)
+    replacements = _check_edits(data, before, after)
+    return {"original": (original, before), "candidate": (candidate, after)}, replacements
+
+
+def compare_declarations(data, name):
+    """Pair one declaration and its helper group in an accepted, recorded report."""
+    if not name:
+        raise Rejected("usage", "--compare requires --name")
+    pair, _ = _accepted_report(data)
+    before, after = pair["original"][1], pair["candidate"][1]
+    changed = data["contract"]["changed"]
+    if name not in before:
+        raise Rejected("explain", f"unknown declaration {name}")
     helpers = sorted(key for key in before if name in before[key]["owners"] or name in after[key]["owners"])
     return [{"name": key, "changed": key in changed, "original": before[key], "candidate": after[key]}
             for key in (name, *helpers)]
+
+
+def _check_source_pair(data, *, original=None, candidate=None):
+    """Check every supplied side against the measured edit result, without reopening files."""
+    notice = 0
+    target = data["candidate"]["source"]["sha256"]
+    if data.get("verification_only"):
+        evidence = data["performance_evidence"]
+        notice = _count(evidence["release_notice_bytes"], "release notice byte")
+        target = evidence["measured_source"]
+    if original is not None:
+        edited = apply(original, [Edit(**edit) for edit in data["edits"]])
+        if digest(edited) != target:
+            raise Rejected("explain", "recorded edits differ from the measured source digest")
+        size = data["candidate"]["source"].get("bytes")
+        if size is not None and len(edited) + notice != size:
+            raise Rejected("explain", "recorded edits do not reproduce the candidate length")
+    if candidate is not None:
+        length = len(candidate) - notice
+        if length < 0 or digest(candidate[:length]) != target:
+            raise Rejected("explain", "recorded edits do not reproduce the candidate")
+        if original is not None and candidate[:length] != edited:
+            raise Rejected("explain", "recorded edits do not reproduce the candidate")
+        return length, notice
 
 
 def comparison_text(data, *, name, source=None, candidate_source=None):
@@ -315,16 +348,8 @@ def comparison_text(data, *, name, source=None, candidate_source=None):
     if source is not None:
         sources = {"original": _source(data["original"], source),
                    "candidate": _source(data["candidate"], candidate_source)}
-        edited = apply(sources["original"], [Edit(**edit) for edit in data["edits"]])
-        notice = 0
-        if data.get("verification_only"):
-            evidence = data["performance_evidence"]
-            notice = _count(evidence["release_notice_bytes"], "release notice byte")
-            if digest(edited) != evidence["measured_source"]:
-                raise Rejected("explain", "recorded edits differ from the measured source digest")
-        if not sources["candidate"].startswith(edited) or len(sources["candidate"]) != len(edited) + notice:
-            raise Rejected("explain", "recorded edits do not reproduce the candidate")
-        lines.append(f"Reapplied edits match {len(edited):,} bytes" +
+        length, notice = _check_source_pair(data, **sources)
+        lines.append(f"Reapplied edits match {length:,} bytes" +
                      (f" before the {notice:,}-byte release notice." if notice else "."))
     for pair in pairs:
         a, b = pair["original"], pair["candidate"]
@@ -354,14 +379,23 @@ def comparison_text(data, *, name, source=None, candidate_source=None):
 
 def explanations(data, *, name=None, top=8, part="original", source=None):
     """Show attribution evidence without eliding expensive generated helpers."""
-    section, by_name = _section(data, part)
-    if part == "original" and data.get("accepted") is True and "edits" in data:
-        _check_edits(data, by_name)
+    accepted = data.get("accepted", False) if isinstance(data, dict) else False
+    if type(accepted) is not bool:
+        raise Rejected("explain", "expected a boolean acceptance decision")
+    if accepted:
+        pair, replacements = _accepted_report(data)
+        section, by_name = pair[part]
+    else:
+        section, by_name = _section(data, part)
+    raw = _source(section, source) if source else None
+    if accepted and raw is not None:
+        _check_source_pair(data, **{part: raw})
+        if part == "candidate" and any(raw[a:b] != replacement for a, b, replacement in replacements):
+            raise Rejected("explain", "recorded edit differs from the candidate proof bytes")
     prof = section["profile"]
     rows = prof["declarations"]
     if name and name not in by_name:
         raise Rejected("explain", f"unknown declaration {name}")
-    raw = _source(section, source) if source else b""
     raw_lines = raw.split(b"\n") if source else []
     lines = [f"{data['module']}  {part}  {prof['count']} declarations  "
              f"{prof['closure_count']:,} reachable constants"]
