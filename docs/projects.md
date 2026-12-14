@@ -56,7 +56,7 @@ contains these inventories independently of the source distribution.
 
 | Comparison | Theorems | Original → trial proof nodes | Original → trial value nodes | Fewer axioms¹ | Full library |
 | --- | ---: | ---: | ---: | ---: | --- |
-| [Readable · lift](../results/downstream/48965626689.json) | 54,308 | 88,749,503 → 88,752,337 | 93,474,569 → 93,477,403 | 0 | Pending |
+| [Readable · lift](../results/downstream/48965626689.json) | 54,308 | 88,749,503 → 88,752,337 | 93,474,569 → 93,477,403 | 0 | Withheld. Lean4Lean did not complete all pairs for Lib.PadicComparison.Primitive.PeriodCoefficients |
 | [Readable · pullbacks](../results/downstream/48972206047.json) | 54,308 | 88,749,503 → 88,751,709 | 93,474,569 → 93,476,775 | 0 | Module only |
 | [Compact · combined](../results/downstream/48972218920.json) | 43,426 | 89,870,075 → 89,871,320 | 96,856,964 → 96,858,209 | 0 | Module only |
 | [Compact · lift](../results/downstream/48965626960.json) | 43,426 | 89,870,075 → 89,872,854 | 96,856,964 → 96,859,743 | 0 | [Checked](../results/full-libraries/grh-compact.json) |
@@ -145,6 +145,7 @@ the [stock comparison](#four-pairs-on-the-same-host). See the
 
 | Comparison | Processes per round and side | Process sum | Changed modules | Largest peak RSS |
 | --- | ---: | ---: | ---: | ---: |
+| [Readable · lift](../results/downstream/49012683659.json) (incomplete) | 802 | 7,189.03 → 7,146.15 s | 107.92 → 94.08 s | 7,231.66 → 7,248.71 MiB |
 | [Compact · lift](../results/downstream/48980039588.json) | 794 | 6,423.47 → 6,383.69 s | 65.55 → 59.87 s | 7,493.60 → 7,506.11 MiB |
 
 Negative changes mean faster checks. The summary compares the two medians.
@@ -152,7 +153,23 @@ The other columns show each pair’s change from its own original, in order.
 
 | Comparison | Total medians | Total pairs | Subtotal medians | Subtotal pairs |
 | --- | ---: | ---: | ---: | ---: |
+| [Readable · lift](../results/downstream/49012683659.json) (incomplete) | −0.60% | −0.29%, −0.65%, −0.69% | −12.83% | −12.83%, −12.34%, −12.67% |
 | [Compact · lift](../results/downstream/48980039588.json) | −0.62% | −0.31%, −0.62%, −0.59% | −8.67% | −9.46%, −8.67%, −8.66% |
+
+### Separate workers for the high-memory module
+
+[Readable · lift](../results/downstream/49012683659.json) assigned each round of `Lib.PadicComparison.Primitive.PeriodCoefficients` to its own machine. Both versions ran on that machine in the scheduled order.
+
+The sum excludes the entire module on both sides because at least one check stopped. These partial results cannot approve a complete library.
+
+| Round | Build | Result | Process time | Peak RSS |
+| ---: | --- | --- | ---: | ---: |
+| 1 | original | timeout | 9,600.02 s | 14,310.77 MiB |
+| 1 | rewrite | timeout | 9,602.52 s | 14,566.52 MiB |
+| 2 | rewrite | timeout | 9,605.11 s | 14,312.18 MiB |
+| 2 | original | timeout | 9,602.59 s | 14,564.16 MiB |
+| 3 | original | timeout | 9,602.59 s | 14,696.44 MiB |
+| 3 | rewrite | timeout | 9,602.58 s | 14,789.27 MiB |
 
 ## Single observations on separate runners
 

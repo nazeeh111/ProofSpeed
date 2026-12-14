@@ -150,6 +150,12 @@ The archives contain ordinary Lean sources, a pinned Lake manifest, local import
 map, a diff, a consumer and rollback data. They depend on the pinned
 external packages. They contain no built Mathlib cache.
 
+The complete readable build falls back to the
+[pinned upstream source](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh).
+Lean4Lean [timed out on both versions](projects.md#separate-workers-for-the-high-memory-module)
+of `PeriodCoefficients` in every round. The readable geometry packages
+remain available under their separate module checks.
+
 ### Import the complete compact edition
 
 `grh-compact-full.tar.gz` contains the automatic rewrite and all 794

@@ -17,6 +17,18 @@ higher median kernel time across all 794 modules and a 38.6% lower median
 in the eight changed modules. There is no whole-project speedup claim for
 this case.
 
+**The complete readable archive is withheld.** Lean4Lean reached its
+160-minute limit on `PeriodCoefficients` in all three original and all
+three rewritten checks. The [802-module subtotal](https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/docs/projects.md#separate-workers-for-the-high-memory-module)
+excludes those attempts. Use the [pinned original](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh)
+for the complete readable project. Its two geometry packages passed their
+own checks.
+
+For the complete compact archive, a [fresh comparison with upstream](https://github.com/nazeeh111/ProofSpeed/blob/v0.1.0/results/distributions/grh-compact.json)
+reproduced the map for 52,272 local entries. Nanoda accepted 209,640
+declarations reachable from the five public results. Lean4Lean finished
+three paired rounds across all 794 modules.
+
 Five supplied proof terms reduced median kernel replay in the compact GRH
 `ProjectiveSpace` module from **7.84 to 2.55 seconds** over five Linux pairs.
 The full Lean replay process fell from 10.56 to 5.21 seconds and Nanoda from

@@ -66,6 +66,9 @@ for (const [n, row] of rows.entries()) {
         assert(rendered.includes(r.allocations.toLocaleString("en-US")+" allocations"));
       }
     }
+    if (row.run === "49012683659") {
+      assert.match(ids.get("finding").textContent, /802 of 803 modules.*withheld/);
+    }
     assert(ids.get("metrics").innerHTML.includes("<tr>"));
   }
 }

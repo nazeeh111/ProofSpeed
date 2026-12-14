@@ -1,14 +1,13 @@
 """GitHub tables from the release receipts, with the same units and scopes as the CSV."""
 from __future__ import annotations
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from bench.report import GROUPS, PRETTY, ROOT, catalog, measure
 from bench.costs import CASES_TO_READ, source_case, validate
+from bench.report import GROUPS, PRETTY, ROOT, catalog, measure
 from proofspeed_cli.run import read
-
 
 ORDER = ["GRH", *(GROUPS[k] for k in ("held_out", "follow_up", "transfer", "development", "exploratory"))]
 
@@ -46,7 +45,8 @@ def link(row):
 def title(row):
     if row["method"] == "Upstream editions":
         return "Readable → compact"
-    return row["revision"] + " · " + row["method"]
+    scope = f" ({row['partial_scope']})" if "partial_scope" in row else ""
+    return row["revision"] + " · " + row["method"] + scope
 
 
 def source_table():

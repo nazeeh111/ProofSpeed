@@ -389,6 +389,18 @@ to Nanoda. The five-root export must have the original measured digest
 for that variant. Finally the test restores the edited file on its
 disposable copy.
 
+A [separate rebuild of the compact distribution](../results/distributions/grh-compact.json)
+used the archived source, shared only the external packages and checked
+the resulting graph against the original build. It compared all 52,272
+map entries, found 15 changed proof bodies and checked a consumer on
+each side. Nanoda accepted the five-root export. This check sorts the
+roots by name, so the export can differ byte-for-byte from the cold
+installation's export in its pinned order. The release verifier checks the
+archive digest, the original build identity, the changes, the consumer,
+the declaration counts and the axiom sets against the recorded trials.
+See `grh_distribution_checks` in `release.json` and the
+[commands for a local comparison](grh.md#import-the-complete-compact-edition).
+
 A missing run cannot approve a library. A conclusive installation failure
 can be recorded with `python3 bench/fullcheck.py --collect-rejection RUN`
 after diagnosis. Only a completed check of the exact archive with a

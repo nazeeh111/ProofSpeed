@@ -229,6 +229,7 @@ function render(){
  if(d.whole)el("finding").textContent="All local modules · "+d.left+" "+d.modules[0]+" / "+d.right+" "+d.modules[1]+". Separate runners for each build.";
  if(d.same_host)el("finding").textContent="All "+d.modules[0]+" local modules · median kernel replay "+relative(diff(a,b))+" across four pairs. Whole Lean process time "+relative(percent(d,"lean"))+".";
  if(d.paired_modules)el("finding").textContent="Lean4Lean · median sum of process times "+relative(percent(d,"lean4lean_files"))+" across three paired rounds. Maximum process RSS "+relative(percent(d,"lean4lean_files_rss"))+".";
+ if(d.partial_scope)el("finding").textContent="Incomplete check of "+d.partial_scope+". The full library is withheld. "+el("finding").textContent;
  if(d.independent_pairs)el("finding").textContent="Five public roots · Nanoda time "+relative(percent(d,"nanoda"))+" across three pairs. Export time "+relative(percent(d,"export"))+".";
  if(d.module==="Main")el("finding").textContent="Lean and Lean4Lean replay the five final declarations only. Nanoda checks their exported dependency closure.";
  const keys=Object.keys(fields).filter(k=>{const u=fields[k][0];return tab==="time"?u==="ns":tab==="memory"?u==="bytes_rss":["bytes","count"].includes(u)});

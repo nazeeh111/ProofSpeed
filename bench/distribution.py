@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import argparse
 import os
-from pathlib import Path
 import re
 import sys
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.bundles import client
@@ -25,6 +25,20 @@ from proofspeed_cli.tree import verify_tree
 
 def change_set(rows):
     return digest({k: sorted(v["changed"]) for k, v in rows.items()})
+
+
+def released_checks(complete, runs):
+    """Bind each shipped full archive to its comparison with the pinned original."""
+    checks = {}
+    for name, package in complete.items():
+        ed = package["assembly"]["edition"]
+        record = read(ROOT / "results/distributions" / (ed + ".json"))
+        parts = resolve(ed, runs)
+        need(name == parts["library"]["library"]["archive"] and
+             package["assembly"] == parts["library"], "different complete archive")
+        validate(record, parts, package["installation"])
+        checks[name] = record
+    return checks
 
 
 def validate(check, parts, assembly):

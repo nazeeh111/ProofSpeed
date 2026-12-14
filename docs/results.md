@@ -33,6 +33,7 @@ measured inside the Lean process. Timing components overlap.
 | [GRH project · pairs](../results/downstream/48965143185.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired Nanoda | 3 | 13 | Observed |
 | [GRH project · pairs](../results/downstream/48963073286.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired graph replay | 4 | 13 | Observed |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | 1 | 13 | Partial. Missing comparable Lean4Lean measurement |
+| [GRH project · pairs](../results/downstream/49012683659.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired Lean4Lean (802 of 803 modules) | 3 | 13 | Flagged. Lean4Lean did not complete all pairs for Lib.PadicComparison.Primitive.PeriodCoefficients |
 | [GRH project · pairs](../results/downstream/48965066330.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired Nanoda | 3 | 13 | Observed |
 | [GRH project · pairs](../results/downstream/48963086268.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired graph replay | 4 | 13 | Observed |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 1 | 15 | Observed |
@@ -293,6 +294,7 @@ most frequently unfolded constant need not be the most expensive one.
 | Project | Comparison | Reported modules | Changed modules |
 | --- | --- | ---: | ---: |
 | [GRH project · readable](../results/downstream/48956984652.json) · [compact](../results/downstream/48960677717.json) | Readable → compact | — → 4,357.66 | — |
+| [GRH project · pairs](../results/downstream/49012683659.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired Lean4Lean (802 of 803 modules) | 7,189.03 → 7,146.15 | 107.92 → 94.08 |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 4,357.66 → 5,878.20 | — |
 | [GRH project · pairs](../results/downstream/48980039588.json) · [interfaces](../results/downstream/48960552874.json) | Compact · lift · Paired Lean4Lean | 6,423.47 → 6,383.69 | 65.55 → 59.87 |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960681275.json) | Compact · combined · Complete builds | 4,357.66 → 4,898.79 | — |
@@ -317,6 +319,7 @@ most frequently unfolded constant need not be the most expensive one.
 | [GRH project · pairs](../results/downstream/48965143185.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired Nanoda | — | — | — | 5,731.81 → 5,731.87 | — | 12,237.40 → 12,182.16 |
 | [GRH project · pairs](../results/downstream/48963073286.json) · [interfaces](../results/downstream/48955910290.json) | Readable · pullbacks · Paired graph replay | 9,964.38 → 9,135.93 | — | — | — | — | — |
 | [GRH project · original](../results/downstream/48956984652.json) · [rewrite](../results/downstream/48959947648.json) | Readable · lift · Complete builds | 9,734.14 → 9,087.64 | — | — | 5,731.68 → 5,731.92 | — | 12,376.43 → 12,374.57 |
+| [GRH project · pairs](../results/downstream/49012683659.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired Lean4Lean (802 of 803 modules) | — | — | 7,231.66 → 7,248.71 | — | — | — |
 | [GRH project · pairs](../results/downstream/48965066330.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired Nanoda | — | — | — | 5,731.78 → 5,731.89 | — | 12,304.18 → 12,303.52 |
 | [GRH project · pairs](../results/downstream/48963086268.json) · [interfaces](../results/downstream/48959959358.json) | Readable · lift · Paired graph replay | 9,879.17 → 9,096.81 | — | — | — | — | — |
 | [GRH project · original](../results/downstream/48960677717.json) · [rewrite](../results/downstream/48960674614.json) | Compact · lift · Complete builds | 9,976.18 → 9,923.00 | — | 7,623.45 → 7,627.73 | 7,036.58 → 7,045.57 | — | 13,073.00 → 12,970.76 |

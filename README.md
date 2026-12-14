@@ -34,6 +34,12 @@ faster in three of four pairs. Its median across all 794 modules rose
 affected modules took 38.6% less kernel time. The complete compact result
 is too close to call.
 
+**Which GRH builds ship?** The [complete compact archive](docs/grh.md#import-the-complete-compact-edition)
+passed the comparison against its pinned original. The readable edition
+ships as geometry modules only. Lean4Lean [timed out in all six attempts](docs/projects.md#separate-workers-for-the-high-memory-module)
+on `PeriodCoefficients`, including the original. For a complete readable
+build use the [pinned upstream project](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh).
+
 A [separate five-term trial](docs/grh.md) with supplied proofs reduced
 compact `ProjectiveSpace` kernel time by 67.5%. The source grew by 38
 lines. An [unrelated Raft module](checked/Raft/) saw a 45.1% kernel

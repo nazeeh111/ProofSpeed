@@ -4,12 +4,12 @@ from __future__ import annotations
 import re
 
 from bench.cases import ROOT
+from bench.checker_pairs import slowdowns as checker_slowdowns
 from bench.evidence import need
+from bench.export_pairs import slowdowns as export_slowdowns
 from bench.geometry.rebuild import recipe
 from bench.graph import BASE, check_link
 from bench.paired import slowdowns
-from bench.export_pairs import slowdowns as export_slowdowns
-from bench.checker_pairs import slowdowns as checker_slowdowns
 from proofspeed_cli.run import read
 
 
@@ -169,7 +169,8 @@ def comparisons():
                       "extra": {"A": {"graph": path(a["graph"])}, "B": {"graph": path(b["graph"])}}}
             if "checker_partial" in trial:
                 covered = trial["checker_partial"][0]["modules"]
-                labels.update(module=f"Main · {covered} of {left['total']} modules", modules=[covered, covered])
+                labels.update(module=f"Main · {covered} of {left['total']} modules", modules=[covered, covered],
+                              partial_scope=f"{covered} of {left['total']} modules")
             yield labels, checker_observation(trial, "original"), checker_observation(trial, "rewrite")
         if not editions and "export_pairs" in b:
             trial = b["export_pairs"]
@@ -179,7 +180,7 @@ def comparisons():
                       "reasons": issues, "record": path(trial), "second": path(b["interfaces"]),
                       "run": trial["source_run"], "extra": {"A": {"Nanoda": path(a["nanoda"])},
                                                            "B": {"Nanoda": path(b["nanoda"])}}}
-            def rooted(side):
+            def rooted(side, trial=trial):
                 samples = [r["result"] for r in trial["export_pairs"] if r["side"] == side]
                 return {"export_count": samples[0]["nanoda"]["declarations"]}, samples
             yield labels, rooted("original"), rooted("rewrite")

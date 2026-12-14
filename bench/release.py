@@ -9,23 +9,25 @@ import argparse
 import gzip
 import io
 import os
-from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
+from pathlib import Path, PurePosixPath
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench import maps
-from bench.cases import ROOT
 from bench.bundles import verify_archive
-from bench.fullcheck import selection as complete_libraries
-from bench.projects import project_runs, run_index
-from bench.recheck import entries as proof_entries, require
+from bench.cases import ROOT
+from bench.distribution import released_checks
 from bench.evidence import distribution
+from bench.fullcheck import selection as complete_libraries
 from bench.geometry.archives import downstream_checks, registered, validate, withheld
 from bench.geometry.standalone import installations
+from bench.projects import project_runs, run_index
+from bench.recheck import entries as proof_entries
+from bench.recheck import require
 from proofspeed_cli import __version__
 from proofspeed_cli.run import digest, read, save, sha
 
@@ -167,7 +169,7 @@ def verify(out, ref, *, compare_git=False):
     packages = registered()
     runs = project_runs()
     complete, vetoes = complete_libraries(runs)
-    files = set(p.name for p in out.iterdir())
+    files = {p.name for p in out.iterdir()}
     require(files == FIXED | packages.keys() | complete.keys() | {arc_name(k) for k in (*ARCS, "maps")}
             | {k + ".ndjson.gz" for k in PROOFS},
             f"unexpected file list {sorted(files)}")
@@ -181,6 +183,8 @@ def verify(out, ref, *, compare_git=False):
     require(record["withheld"] == withheld(), "incorrect fallback record")
     require(record["grh_complete"] == complete and record["grh_complete_withheld"] == vetoes,
             "unexpected complete GRH package choices")
+    require(record["grh_distribution_checks"] == released_checks(complete, runs),
+            "wrong comparison of the full distribution with upstream")
     for name, pair in complete.items():
         verify_archive(out / name, pair["assembly"])
     require(record["grh_projects"] == run_index(runs), "wrong project verification index")
@@ -255,6 +259,7 @@ def build(out, work, grh=None):
             "grh_libraries": packages, "grh_imports": downstream_checks(packages),
             "grh_installs": installations(packages), "grh_projects": run_index(runs), "grh_maps": maps.index(runs),
             "grh_complete": complete, "grh_complete_withheld": vetoes,
+            "grh_distribution_checks": released_checks(complete, runs),
             "withheld": withheld()})
     (out / "SHA256SUMS").write_text("".join(f"{sha(p)}  {p.name}\n" for p in sorted(out.iterdir())))
     verify(out, ref, compare_git=True)
