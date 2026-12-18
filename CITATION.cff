@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+title: "ProofSpeed"
+type: software
+authors:
+  - family-names: "Abdul-Hadi"
+    given-names: "Nazeeh"
+    orcid: "https://orcid.org/0009-0002-8713-2577"
+repository-code: "https://github.com/nazeeh111/ProofSpeed"
+version: "0.1.0"
+date-released: "2026-12-14"
+license: Apache-2.0
+abstract: "ProofSpeed profiles Lean 4 proof checking costs, rewrites expensive proof bodies, and replays the result with Lean, Lean4Lean and Nanoda."
+keywords:
+  - "Lean 4"
+  - "proof checking"
+  - "kernel reduction"
+  - "profiling"
