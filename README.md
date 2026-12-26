@@ -10,6 +10,15 @@ kernel replay. Otherwise the original proof stays in the package.
 [CLI and Lean integration](docs/cli.md) · [Verification](docs/contract.md) ·
 [GRH case study](docs/grh.md) · [Full builds](docs/projects.md) · [Results and fallbacks](docs/results.md)
 
+**See one changed proof before installing Lean.** This reads the checked-in Raft report. It needs Python 3.11 or newer, and it does not build Lean.
+
+```sh
+git clone https://github.com/nazeeh111/ProofSpeed.git
+cd ProofSpeed
+bin/proofspeed explain checked/Raft/proofspeed/report.json --compare \
+  --name FVSquad.IsContinuousEnts.ICE4_gap_false
+```
+
 ![Automatic optimization of readable GRH LineBundles. Median Lean kernel replay fell from 4.02 to 1.41 seconds. Whole Lean replay went from 5.73 to 3.13 seconds.](docs/automatic.svg)
 
 In [readable GRH](results/geometry/grh-lift.json), ProofSpeed found four
